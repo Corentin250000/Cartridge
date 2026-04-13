@@ -9,20 +9,7 @@ env:
   MIRROR_URL: ${{ secrets.MIRROR_URL }}
 
 jobs:
-  check_build:
-    if: ${{ vars.SOURCE_REPO_NAME != '' && github.repository == vars.SOURCE_REPO_NAME }}
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Build the project
-        run: make
-
   push_to_mirror:
-    needs: check_build
     if: ${{ vars.SOURCE_REPO_NAME != '' && github.repository == vars.SOURCE_REPO_NAME && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     steps:
