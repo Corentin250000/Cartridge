@@ -21,7 +21,7 @@ jobs:
           ssh-private-key: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
 
       - name: Push to repo
-        if: github.repository != 'git@github.com:EpitechPGE2-2025/G-ING-401-MLH-4-1-cartridge-3.git'
+        if: github.repository != 'EpitechPGE2-2025/G-ING-401-MLH-4-1-cartridge-3.git'
         run: |
-          git remote add TRepo git@github.com:EpitechPGE2-2025/G-ING-401-MLH-4-1-cartridge-3.git
+          git remote add TRepo EpitechPGE2-2025/G-ING-401-MLH-4-1-cartridge-3.git
           git push TRepo main
