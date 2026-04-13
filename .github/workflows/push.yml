@@ -12,6 +12,7 @@ env:
 jobs:
   mirror:
     runs-on: ubuntu-latest
+    if: ${{ vars.SOURCE_REPO_NAME != '' && github.repository == vars.SOURCE_REPO_NAME && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     steps:
       - uses: actions/checkout@v6
         with:
