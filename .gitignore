@@ -1,0 +1,6 @@
+*.map
+*noi
+*.DS_Store
+*.o
+*.gcno
+*.gcda
