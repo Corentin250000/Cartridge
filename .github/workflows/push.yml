@@ -5,23 +5,23 @@ on:
     branches-ignore:
       - 'ga-ignore-**'
 
-env:
-  MIRROR_URL: ${{ secrets.MIRROR_URL }}
-
 jobs:
   push_to_mirror:
     if: ${{ vars.SOURCE_REPO_NAME != '' && github.repository == vars.SOURCE_REPO_NAME && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout code
+      - name: Checkout repo
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      - name: Push to mirror
-        uses: pixta-dev/repository-mirroring-action@v1
+      - name: Setup SSH
+        uses: webfactory/ssh-agent@v0.9.0
         with:
-          target_repo_url: ${{ env.MIRROR_URL }}
-          ssh_private_key: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
+          ssh-private-key: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
 
-          
+      - name: Push to repo
+        if: github.repository != 'git@github.com:EpitechPGE2-2025/G-ING-401-MLH-4-1-cartridge-3.git'
+        run: |
+          git remote add TRepo git@github.com:EpitechPGE2-2025/G-ING-401-MLH-4-1-cartridge-3.git
+          git push TRepo main
