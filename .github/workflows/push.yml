@@ -4,12 +4,36 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
 
 env:
     TARGET_REPO_URL: ${{ secrets.MIRROR_URL }}
     EPITECH_SSH_KEY: ${{ secrets.GIT_SSH_PRIVATE_KEY }}
 
 jobs:
+  require-doc-updates:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Ensure doc changes are included
+        run: |
+          BASE_SHA="${{ github.event.pull_request.base.sha }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          CHANGED_FILES="$(git diff --name-only "$BASE_SHA" "$HEAD_SHA")"
+
+          if echo "$CHANGED_FILES" | grep -qE '^doc/'; then
+            echo "doc/ changes detected."
+          else
+            echo "This PR must include at least one change inside doc/."
+            exit 1
+          fi
+
   mirror:
     runs-on: ubuntu-latest
     if: ${{ vars.SOURCE_REPO_NAME != '' && github.repository == vars.SOURCE_REPO_NAME && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
