@@ -1,0 +1,15 @@
+# Changelogs
+
+Each changelog entry should be added as a dedicated page in `changelogs/`.
+
+## Pages
+
+- [Unreleased](changelogs/UNRELEASED.md)
+- [2026-04-14 - Initial Docsify Changelog Pages](changelogs/2026-04-14-initial-docsify-changelog-pages.md)
+
+## How to add a new changelog page
+
+1. Create a new file in `changelogs/` named like `YYYY-MM-DD-short-title.md`.
+2. Add your sections (`Added`, `Changed`, `Fixed`).
+3. Add a link to that new page in this file.
+4. Add a link in `_sidebar.md` under `Changelogs`.
