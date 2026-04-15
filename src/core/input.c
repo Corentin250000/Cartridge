@@ -9,6 +9,8 @@
 
 bool input_ctor(input_t *input)
 {
+    input->last_keys = 0;
+    input->keys = joypad();
     return true;
 }
 
@@ -19,5 +21,7 @@ void input_dtor(input_t *input)
 
 void input_poll(input_t *input)
 {
+    input->last_keys = input->keys;
+    input->keys = joypad();
     return;
 }
