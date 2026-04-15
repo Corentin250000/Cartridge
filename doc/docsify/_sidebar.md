@@ -2,3 +2,4 @@
 - [Changelogs](CHANGELOGS.md)
 	- [Unreleased](changelogs/UNRELEASED.md)
 	- [2026-04-14](changelogs/2026-04-14-initial-docsify-changelog-pages.md)
+	- [2026-04-14](changelogs/2026-04-14-global-file-architecture.md)
