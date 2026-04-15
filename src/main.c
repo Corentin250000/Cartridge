@@ -6,8 +6,26 @@
 */
 
 #include <gb/gb.h>
+#include "app.h"
+#include "scene_manager.h"
+#include "input.h"
+#include "render.h"
+#include "main_menu_scene.h"
 
 int main(void)
 {
+    app_t app;
+
+    if (!app_ctor(&app))
+        return 84;
+    scene_manager_set(&app.scenes, main_menu_scene_create());
+    while (app.running) {
+        input_poll(&app.input);
+        scene_manager_update(&app.scenes, &app);
+        render_begin(&app.render);
+        scene_manager_render(&app.scenes, &app);
+        render_end(&app.render);
+    }
+    app_dtor(&app);
     return 0;
 }
