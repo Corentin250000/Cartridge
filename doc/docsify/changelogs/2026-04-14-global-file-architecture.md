@@ -1,4 +1,4 @@
-# 2026-04-14 - Initial Docsify Changelog Pages
+# 2026-04-14 - Global File Architecture
 
 ## Added
 

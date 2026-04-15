@@ -16,6 +16,12 @@ To preview locally:
 npx docsify-cli serve doc/docsify
 ```
 
+or
+
+```sh
+make doc
+```
+
 Then open `http://localhost:3000`.
 
 ### How to use this docs

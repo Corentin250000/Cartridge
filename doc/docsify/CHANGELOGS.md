@@ -6,6 +6,7 @@ Each changelog entry should be added as a dedicated page in `changelogs/`.
 
 - [Unreleased](changelogs/UNRELEASED.md)
 - [2026-04-14 - Initial Docsify Changelog Pages](changelogs/2026-04-14-initial-docsify-changelog-pages.md)
+- [2026-04-14 - Global File Architecture](changelogs/2026-04-14-global-file-architecture.md)
 
 ## How to add a new changelog page
 
