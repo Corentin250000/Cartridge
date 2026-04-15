@@ -33,6 +33,18 @@ jobs:
             echo "This PR must include at least one change inside doc/."
             exit 1
           fi
+    
+  check-compilation:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Check compilation
+        run: |
+          make
 
   mirror:
     runs-on: ubuntu-latest
