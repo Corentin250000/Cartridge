@@ -1,6 +1,6 @@
 /*
 ** EPITECH PROJECT, 2026
-** Cartridge_mirror
-** File description:
 ** error.h
+** File description:
+** Cartridge_mirror
 */

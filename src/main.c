@@ -1,8 +1,8 @@
 /*
 ** EPITECH PROJECT, 2026
-** Cartridge_mirror
-** File description:
 ** main.c
+** File description:
+** Cartridge_mirror
 */
 
 #include <gb/gb.h>
