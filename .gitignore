@@ -4,4 +4,6 @@
 *.o
 *.gcno
 *.gcda
+*.pdf
+.vscode/
 *.gb
