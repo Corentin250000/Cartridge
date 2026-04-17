@@ -25,6 +25,9 @@ SRC = src/main.c \
 	src/core/render.c \
 	src/core/scene_manager.c \
 	src/scenes/main_menu_scene.c \
+	src/games/qix/qix_game.c \
+	src/games/qix/qix_logic.c \
+	src/games/qix/qix_render.c \
 
 CFLAGS = -Iinclude -Iinclude/core -Iinclude/games -Iinclude/scenes -Iinclude/utils -I$(GBDK_HOME)/include
 LDFLAGS = -Wl-m -Wl-j

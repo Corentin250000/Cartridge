@@ -9,12 +9,11 @@
 #define SCENE_MANAGER_H_
 
 #include <stdbool.h>
+#include <stddef.h>
 #include "scene.h"
 
-typedef struct app_s app_t;
-
 typedef struct scene_manager_s {
-    bool running;
+    scene_t *current_scene;
 } scene_manager_t;
 
 bool scene_manager_ctor(scene_manager_t *scene_manager);
