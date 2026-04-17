@@ -3,3 +3,6 @@
 	- [Unreleased](changelogs/UNRELEASED.md)
 	- [2026-04-14](changelogs/2026-04-14-initial-docsify-changelog-pages.md)
 	- [2026-04-14](changelogs/2026-04-14-global-file-architecture.md)
+	- [2026-04-17](changelogs/2026-04-17-coding-guideline.md)
+- [Technical](TECHNICAL.md)
+	- [coding-guideline](technical/coding-guideline.md)
