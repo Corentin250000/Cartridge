@@ -11,6 +11,7 @@
 #include "input.h"
 #include "render.h"
 #include "qix_game.h"
+#include "main_menu_scene.h"
 
 int main(void)
 {
@@ -18,7 +19,7 @@ int main(void)
 
     if (!app_ctor(&app))
         return 84;
-    scene_manager_set(&app.scenes, qix_game_create());
+    scene_manager_set(&app.scenes, main_menu_scene_create());
     while (app.running) {
         input_poll(&app.input);
         scene_manager_update(&app.scenes, &app);

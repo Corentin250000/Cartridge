@@ -17,17 +17,7 @@ $(error Could not find GBDK lcc. Install GBDK-2020 or set GBDK_HOME/LCC)
 endif
 
 ROM = game_name.gb
-SRC = src/main.c \
-	src/core/app.c \
-	src/core/audio.c \
-	src/core/input.c \
-	src/core/memory.c \
-	src/core/render.c \
-	src/core/scene_manager.c \
-	src/scenes/main_menu_scene.c \
-	src/games/qix/qix_game.c \
-	src/games/qix/qix_logic.c \
-	src/games/qix/qix_render.c \
+SRC = $(shell find src/ -name "*.c")
 
 CFLAGS = -Iinclude -Iinclude/core -Iinclude/games -Iinclude/scenes -Iinclude/utils -I$(GBDK_HOME)/include
 LDFLAGS = -Wl-m -Wl-j
