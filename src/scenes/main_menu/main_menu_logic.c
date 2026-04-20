@@ -25,7 +25,7 @@ void main_menu_scene_update(main_menu_state_t *state, input_t *input, app_t *app
             (uint8_t)((state->selected_option + 1) % state->nb_of_options);
     if (input_pressed(input, J_A)) {
         if (state->selected_option == 0)
-            scene_manager_set(&app->scenes, qix_game_create());
+            scene_manager_transition_to(&app->scenes, qix_game_create());
         else if (state->selected_option == 1)
             app_quit(app);
     }

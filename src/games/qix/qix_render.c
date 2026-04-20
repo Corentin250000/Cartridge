@@ -31,7 +31,6 @@ void qix_game_ctor(qix_state_t *state)
     state->initialized = true;
     state->player_x = 84;
     state->player_y = 88;
-    DISPLAY_OFF;
     BGP_REG = 0xFF;
     OBP0_REG = 0x00;
     SPRITES_8x8;
@@ -42,7 +41,6 @@ void qix_game_ctor(qix_state_t *state)
     move_sprite(0, state->player_x, state->player_y);
     SHOW_BKG;
     SHOW_SPRITES;
-    DISPLAY_ON;
 }
 
 void qix_game_dtor(qix_state_t *state)

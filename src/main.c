@@ -23,9 +23,9 @@ int main(void)
     while (app.running) {
         input_poll(&app.input);
         scene_manager_update(&app.scenes, &app);
-        render_begin(&app.render);
+        render_begin(&app.render, &app.scenes);
         scene_manager_render(&app.scenes, &app);
-        render_end(&app.render);
+        render_end(&app.render, &app.scenes);
     }
     app_dtor(&app);
     return 0;

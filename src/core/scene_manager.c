@@ -6,12 +6,94 @@
 */
 
 #include "scene_manager.h"
+#include <gb/gb.h>
+#include "app.h"
+
+static void scene_manager_set_now(scene_manager_t *scene_manager, scene_t *new_scene)
+{
+    if (scene_manager->current_scene && scene_manager->current_scene->dtor)
+        scene_manager->current_scene->dtor(scene_manager->current_scene);
+    scene_manager->current_scene = new_scene;
+}
+
+static void scene_manager_capture_target_palette(scene_manager_t *scene_manager,
+    app_t *app)
+{
+    input_t saved_input;
+
+    if (!scene_manager || !app)
+        return;
+    saved_input = app->input;
+    app->input.last_keys = 0;
+    app->input.keys = 0;
+    if (scene_manager->current_scene && scene_manager->current_scene->update)
+        scene_manager->current_scene->update(scene_manager->current_scene, app);
+    app->input = saved_input;
+    scene_manager->target_bgp = BGP_REG;
+    scene_manager->target_obp0 = OBP0_REG;
+    scene_manager->target_obp1 = OBP1_REG;
+}
+
+static void scene_manager_update_fade_to_black(scene_manager_t *scene_manager,
+    app_t *app)
+{
+    scene_manager->transition_counter++;
+    if (scene_manager->transition_counter < SCENE_TRANSITION_STEP_FRAMES)
+        return;
+    scene_manager->transition_counter = 0;
+    if (scene_manager->transition_step < SCENE_TRANSITION_MAX_STEP)
+        scene_manager->transition_step++;
+    if (scene_manager->transition_step != SCENE_TRANSITION_MAX_STEP)
+        return;
+    scene_manager->transition_phase = SCENE_TRANSITION_HOLD_BLACK;
+    if (scene_manager->pending_scene) {
+        scene_manager_set_now(scene_manager, scene_manager->pending_scene);
+        scene_manager->pending_scene = NULL;
+        scene_manager_capture_target_palette(scene_manager, app);
+    }
+}
+
+static void scene_manager_update_hold_black(scene_manager_t *scene_manager)
+{
+    scene_manager->transition_counter++;
+    if (scene_manager->transition_counter < SCENE_TRANSITION_HOLD_FRAMES)
+        return;
+    scene_manager->transition_counter = 0;
+    scene_manager->transition_phase = SCENE_TRANSITION_FADE_FROM_BLACK;
+    scene_manager->transition_step = SCENE_TRANSITION_MAX_STEP;
+}
+
+static void scene_manager_update_fade_from_black(scene_manager_t *scene_manager)
+{
+    scene_manager->transition_counter++;
+    if (scene_manager->transition_counter < SCENE_TRANSITION_STEP_FRAMES)
+        return;
+    scene_manager->transition_counter = 0;
+    if (scene_manager->transition_step > 0)
+        scene_manager->transition_step--;
+    if (scene_manager->transition_step != 0)
+        return;
+    scene_manager->transition_phase = SCENE_TRANSITION_DONE;
+    BGP_REG = scene_manager->target_bgp;
+    OBP0_REG = scene_manager->target_obp0;
+    OBP1_REG = scene_manager->target_obp1;
+}
 
 bool scene_manager_ctor(scene_manager_t *scene_manager)
 {
     if (!scene_manager)
         return false;
     scene_manager->current_scene = NULL;
+    scene_manager->pending_scene = NULL;
+    scene_manager->transition_phase = SCENE_TRANSITION_DONE;
+    scene_manager->transition_step = 0;
+    scene_manager->transition_counter = 0;
+    scene_manager->source_bgp = 0xE4;
+    scene_manager->source_obp0 = 0xE4;
+    scene_manager->source_obp1 = 0xE4;
+    scene_manager->target_bgp = 0xE4;
+    scene_manager->target_obp0 = 0xE4;
+    scene_manager->target_obp1 = 0xE4;
     return true;
 }
 
@@ -22,6 +104,8 @@ void scene_manager_dtor(scene_manager_t *scene_manager)
     if (scene_manager->current_scene && scene_manager->current_scene->dtor)
         scene_manager->current_scene->dtor(scene_manager->current_scene);
     scene_manager->current_scene = NULL;
+    scene_manager->pending_scene = NULL;
+    scene_manager->transition_phase = SCENE_TRANSITION_DONE;
     return;
 }
 
@@ -29,16 +113,51 @@ bool scene_manager_set(scene_manager_t *scene_manager, scene_t *new_scene)
 {
     if (!scene_manager || !new_scene)
         return false;
-    if (scene_manager->current_scene && scene_manager->current_scene->dtor)
-        scene_manager->current_scene->dtor(scene_manager->current_scene);
-    scene_manager->current_scene = new_scene;
+    scene_manager_set_now(scene_manager, new_scene);
+    scene_manager->pending_scene = NULL;
+    scene_manager->transition_phase = SCENE_TRANSITION_DONE;
     return true;
+}
+
+bool scene_manager_transition_to(scene_manager_t *scene_manager, scene_t *new_scene)
+{
+    if (!scene_manager || !new_scene ||
+        scene_manager->transition_phase != SCENE_TRANSITION_DONE)
+        return false;
+    scene_manager->pending_scene = new_scene;
+    scene_manager->transition_phase = SCENE_TRANSITION_FADE_TO_BLACK;
+    scene_manager->transition_step = 0;
+    scene_manager->transition_counter = 0;
+    scene_manager->source_bgp = BGP_REG;
+    scene_manager->source_obp0 = OBP0_REG;
+    scene_manager->source_obp1 = OBP1_REG;
+    scene_manager->target_bgp = BGP_REG;
+    scene_manager->target_obp0 = OBP0_REG;
+    scene_manager->target_obp1 = OBP1_REG;
+    return true;
+}
+
+static void scene_manager_update_transition(scene_manager_t *scene_manager, app_t *app)
+{
+    if (scene_manager->transition_phase == SCENE_TRANSITION_FADE_TO_BLACK) {
+        scene_manager_update_fade_to_black(scene_manager, app);
+        return;
+    }
+    if (scene_manager->transition_phase == SCENE_TRANSITION_HOLD_BLACK) {
+        scene_manager_update_hold_black(scene_manager);
+        return;
+    }
+    scene_manager_update_fade_from_black(scene_manager);
 }
 
 void scene_manager_update(scene_manager_t *scene_manager, app_t *app)
 {
     if (!scene_manager || !scene_manager->current_scene)
         return;
+    if (scene_manager->transition_phase != SCENE_TRANSITION_DONE) {
+        scene_manager_update_transition(scene_manager, app);
+        return;
+    }
     if (scene_manager->current_scene->update)
         scene_manager->current_scene->update(scene_manager->current_scene, app);
     return;
