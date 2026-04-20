@@ -18,8 +18,6 @@ typedef struct main_menu_state_s {
     bool initialized;
     uint8_t nb_of_options;
     uint8_t selected_option;
-    uint8_t cursor_x;
-    uint8_t cursor_y;
 } main_menu_state_t;
 
 scene_t *main_menu_scene_create(void);

@@ -9,6 +9,7 @@
 #define RENDER_H_
 
 #include <stdbool.h>
+#include <stdint.h>
 
 typedef struct render_s {
     bool running;
@@ -18,5 +19,6 @@ bool render_ctor(render_t *render);
 void render_dtor(render_t *render);
 void render_begin(render_t *render);
 void render_end(render_t *render);
+void render_draw_text(uint8_t tile_x, uint8_t tile_y, const char *text);
 
 #endif /* RENDER_H_ */
