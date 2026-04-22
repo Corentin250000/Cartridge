@@ -26,19 +26,28 @@ static unsigned char g_dark_bg_map[20 * 18] = {0};
 
 void qix_game_ctor(qix_state_t *state)
 {
+    qix_sprite_t *player = NULL;
+
     if (!state)
         return;
     state->initialized = true;
-    state->player_x = 84;
-    state->player_y = 88;
+    state->sprites[QIX_PLAYER_SPRITE_INDEX].id = 0;
+    state->sprites[QIX_PLAYER_SPRITE_INDEX].tile = 0;
+    state->sprites[QIX_PLAYER_SPRITE_INDEX].x = 84;
+    state->sprites[QIX_PLAYER_SPRITE_INDEX].y = 88;
+    state->sprites[QIX_PLAYER_SPRITE_INDEX].visible = true;
     BGP_REG = 0xFF;
     OBP0_REG = 0x00;
     SPRITES_8x8;
     set_bkg_data(0, 1, g_dark_bg_tile);
     set_bkg_tiles(0, 0, 20, 18, g_dark_bg_map);
     set_sprite_data(0, 1, g_white_sprite_tile);
-    set_sprite_tile(0, 0);
-    move_sprite(0, state->player_x, state->player_y);
+    player = &state->sprites[QIX_PLAYER_SPRITE_INDEX];
+    set_sprite_tile(player->id, player->tile);
+    if (player->visible)
+        move_sprite(player->id, player->x, player->y);
+    else
+        move_sprite(player->id, 0, 0);
     SHOW_BKG;
     SHOW_SPRITES;
 }
@@ -53,7 +62,13 @@ void qix_game_dtor(qix_state_t *state)
 
 void qix_game_render(qix_state_t *state)
 {
+    qix_sprite_t *player = NULL;
+
     if (!state || !state->initialized)
         return;
-    move_sprite(0, state->player_x, state->player_y);
+    player = &state->sprites[QIX_PLAYER_SPRITE_INDEX];
+    if (player->visible)
+        move_sprite(player->id, player->x, player->y);
+    else
+        move_sprite(player->id, 0, 0);
 }

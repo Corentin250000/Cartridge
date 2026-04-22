@@ -17,11 +17,20 @@
 #define QIX_MAX_X ((uint8_t)160u)
 #define QIX_MIN_Y ((uint8_t)16u)
 #define QIX_MAX_Y ((uint8_t)152u)
+#define QIX_PLAYER_SPRITE_INDEX ((uint8_t)0u)
+#define QIX_SPRITE_COUNT ((uint8_t)1u)
+
+typedef struct qix_sprite_s {
+    uint8_t id;
+    uint8_t tile;
+    uint8_t x;
+    uint8_t y;
+    bool visible;
+} qix_sprite_t;
 
 typedef struct qix_state_s {
     bool initialized;
-    uint8_t player_x;
-    uint8_t player_y;
+    qix_sprite_t sprites[QIX_SPRITE_COUNT];
 } qix_state_t;
 
 scene_t *qix_game_create(void);

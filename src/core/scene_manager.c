@@ -9,6 +9,31 @@
 #include <gb/gb.h>
 #include "app.h"
 
+static const unsigned char g_empty_tile_data[] = {
+    0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00
+};
+
+static void scene_manager_clear_video_state(void)
+{
+    uint8_t sprite_id = 0;
+    uint16_t tile_id = 0;
+
+    DISPLAY_OFF;
+    HIDE_BKG;
+    HIDE_WIN;
+    HIDE_SPRITES;
+    for (sprite_id = 0; sprite_id < 40u; sprite_id++)
+        move_sprite(sprite_id, 0, 0);
+    for (tile_id = 0; tile_id < 256u; tile_id++) {
+        set_sprite_data((uint8_t)tile_id, 1, g_empty_tile_data);
+        set_bkg_data((uint8_t)tile_id, 1, g_empty_tile_data);
+    }
+    DISPLAY_ON;
+}
+
 static void scene_manager_set_now(scene_manager_t *scene_manager, scene_t *new_scene)
 {
     if (scene_manager->current_scene && scene_manager->current_scene->dtor)
@@ -47,6 +72,8 @@ static void scene_manager_update_fade_to_black(scene_manager_t *scene_manager,
         return;
     scene_manager->transition_phase = SCENE_TRANSITION_HOLD_BLACK;
     if (scene_manager->pending_scene) {
+        scene_manager_clear_video_state();
+        render_reload_custom_font(&app->render);
         scene_manager_set_now(scene_manager, scene_manager->pending_scene);
         scene_manager->pending_scene = NULL;
         scene_manager_capture_target_palette(scene_manager, app);

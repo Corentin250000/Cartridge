@@ -11,6 +11,7 @@
 #include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 #include "scene.h"
 
 #define SCENE_TRANSITION_STEP_FRAMES ((uint8_t)5u)

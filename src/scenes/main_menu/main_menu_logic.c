@@ -10,11 +10,6 @@
 #include "scene_manager.h"
 #include "game.h"
 
-static uint8_t main_menu_exit_option_index(main_menu_state_t *state)
-{
-    return (uint8_t)state->game_count;
-}
-
 void main_menu_scene_update(main_menu_state_t *state, input_t *input, app_t *app)
 {
     const game_descriptor_t *selected_game = NULL;
@@ -22,7 +17,7 @@ void main_menu_scene_update(main_menu_state_t *state, input_t *input, app_t *app
 
     if (!state || !state->initialized || !input || !app)
         return;
-    option_count = (uint8_t)(state->game_count + 1u);
+    option_count = state->game_count;
     if (option_count == 0)
         return;
     if (input_pressed(input, J_UP)) {
@@ -35,10 +30,6 @@ void main_menu_scene_update(main_menu_state_t *state, input_t *input, app_t *app
         state->selected_option =
             (uint8_t)((state->selected_option + 1u) % option_count);
     if (input_pressed(input, J_A)) {
-        if (state->selected_option == main_menu_exit_option_index(state)) {
-            app_quit(app);
-            return;
-        }
         selected_game = game_registry_get((size_t)state->selected_option);
         if (selected_game && selected_game->create_scene)
             scene_manager_transition_to(&app->scenes,
