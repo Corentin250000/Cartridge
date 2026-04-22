@@ -10,7 +10,6 @@
 #include "scene_manager.h"
 #include "input.h"
 #include "render.h"
-#include "qix_game.h"
 #include "main_menu_scene.h"
 
 int main(void)

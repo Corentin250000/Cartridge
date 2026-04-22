@@ -14,9 +14,15 @@
 #include "scene.h"
 #include "input.h"
 
+#define MAIN_MENU_TITLE_X ((uint8_t)6u)
+#define MAIN_MENU_TITLE_Y ((uint8_t)4u)
+#define MAIN_MENU_OPTION_X ((uint8_t)3u)
+
 typedef struct main_menu_state_s {
     bool initialized;
-    uint8_t nb_of_options;
+    uint8_t game_count;
+    uint8_t first_option_row;
+    uint8_t max_visible_games;
     uint8_t selected_option;
 } main_menu_state_t;
 

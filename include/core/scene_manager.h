@@ -13,8 +13,8 @@
 #include <stdint.h>
 #include "scene.h"
 
-#define SCENE_TRANSITION_STEP_FRAMES ((uint8_t)15u)
-#define SCENE_TRANSITION_HOLD_FRAMES ((uint8_t)60u)
+#define SCENE_TRANSITION_STEP_FRAMES ((uint8_t)5u)
+#define SCENE_TRANSITION_HOLD_FRAMES ((uint8_t)10u)
 #define SCENE_TRANSITION_MAX_STEP ((uint8_t)3u)
 
 typedef enum scene_transition_phase_e {
