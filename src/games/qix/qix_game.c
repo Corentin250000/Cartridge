@@ -4,3 +4,46 @@
 ** File description:
 ** Cartridge_mirror
 */
+
+#include "qix_game.h"
+#include "app.h"
+
+static void qix_scene_update(scene_t *scene, app_t *app)
+{
+    qix_state_t *state = (qix_state_t *)scene->state;
+
+    if (!app)
+        return;
+    if (!state->initialized)
+        qix_game_ctor(state);
+    qix_game_update(state, &app->input);
+}
+
+static void qix_scene_render(scene_t *scene, app_t *app)
+{
+    qix_state_t *state = (qix_state_t *)scene->state;
+
+    (void)app;
+    qix_game_render(state);
+}
+
+static void qix_scene_dtor(scene_t *scene)
+{
+    qix_state_t *state = (qix_state_t *)scene->state;
+
+    qix_game_dtor(state);
+}
+
+scene_t *qix_game_create(void)
+{
+    static qix_state_t qix_state;
+    static scene_t qix_scene = {
+        "qix",
+        &qix_state,
+        qix_scene_update,
+        qix_scene_render,
+        qix_scene_dtor
+    };
+
+    return &qix_scene;
+}

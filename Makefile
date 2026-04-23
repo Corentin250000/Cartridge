@@ -5,22 +5,30 @@
 ## Makefile
 ##
 
-GBDK_HOME = /opt/gbdk
-LCC = $(GBDK_HOME)/bin/lcc
+GBDK_HOME ?= /opt/gbdk
+LCC ?= $(GBDK_HOME)/bin/lcc
 
-ROM = game_name.gb
-SRC = src/main.c \
+ifeq ($(wildcard $(LCC)),)
+LCC := $(shell command -v lcc 2>/dev/null)
+endif
 
-CFLAGS = -I$(GBDK_HOME)/include
-LDFLAGS = -Wl-m -Wl-j
+ifeq ($(strip $(LCC)),)
+$(error Could not find GBDK lcc. Install GBDK-2020 or set GBDK_HOME/LCC)
+endif
+
+ROM = Cartridge.gb
+SRC = $(shell find src/ -name "*.c")
+
+CFLAGS = -Iinclude -Iinclude/core -Iinclude/games -Iinclude/scenes -Iinclude/utils -I$(GBDK_HOME)/include
+LDFLAGS = -Wl-m -Wl-j -Wm-yt0x1B -Wm-yo32 -Wm-ya1
 
 all: $(ROM)
 
 $(ROM): $(SRC)
-	$(LCC) $(CFLAGS) $(LDFLAGS) -o $(ROM)
+	$(LCC) $(CFLAGS) $(LDFLAGS) -o $(ROM) $(SRC)
 
 clean:
-	rm -f *.o
+	find src -name '*.o' -type f -delete
 	rm -f *.lst
 	rm -f *.map
 	rm -f *.noi

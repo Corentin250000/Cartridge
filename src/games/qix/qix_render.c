@@ -4,3 +4,74 @@
 ** File description:
 ** Cartridge_mirror
 */
+
+#include <gb/gb.h>
+#include "qix_game.h"
+
+static const unsigned char g_dark_bg_tile[] = {
+    0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00
+};
+
+static const unsigned char g_white_sprite_tile[] = {
+    0xFF, 0xFF, 0xFF, 0xFF,
+    0xFF, 0xFF, 0xFF, 0xFF,
+    0xFF, 0xFF, 0xFF, 0xFF,
+    0xFF, 0xFF, 0xFF, 0xFF
+};
+
+static unsigned char g_dark_bg_map[20 * 18] = {0};
+
+void qix_game_ctor(qix_state_t *state)
+{
+    qix_sprite_t *player = NULL;
+
+    if (!state)
+        return;
+    state->initialized = true;
+    state->sprites[QIX_PLAYER_SPRITE_INDEX].id = 0;
+    state->sprites[QIX_PLAYER_SPRITE_INDEX].tile = 0;
+    state->sprites[QIX_PLAYER_SPRITE_INDEX].x = 84;
+    state->sprites[QIX_PLAYER_SPRITE_INDEX].y = 88;
+    state->sprites[QIX_PLAYER_SPRITE_INDEX].visible = true;
+    BGP_REG = 0xFF;
+    OBP0_REG = 0x00;
+    SPRITES_8x8;
+    wait_vbl_done();
+    DISPLAY_OFF;
+    set_bkg_data(0, 1, g_dark_bg_tile);
+    set_bkg_tiles(0, 0, 20, 18, g_dark_bg_map);
+    set_sprite_data(0, 1, g_white_sprite_tile);
+    player = &state->sprites[QIX_PLAYER_SPRITE_INDEX];
+    set_sprite_tile(player->id, player->tile);
+    if (player->visible)
+        move_sprite(player->id, player->x, player->y);
+    else
+        move_sprite(player->id, 0, 0);
+    DISPLAY_ON;
+    SHOW_BKG;
+    SHOW_SPRITES;
+}
+
+void qix_game_dtor(qix_state_t *state)
+{
+    if (!state)
+        return;
+    HIDE_SPRITES;
+    state->initialized = false;
+}
+
+void qix_game_render(qix_state_t *state)
+{
+    qix_sprite_t *player = NULL;
+
+    if (!state || !state->initialized)
+        return;
+    player = &state->sprites[QIX_PLAYER_SPRITE_INDEX];
+    if (player->visible)
+        move_sprite(player->id, player->x, player->y);
+    else
+        move_sprite(player->id, 0, 0);
+}

@@ -8,6 +8,7 @@ Each changelog entry should be added as a dedicated page in `changelogs/`.
 - [2026-04-14 - Initial Docsify Changelog Pages](changelogs/2026-04-14-initial-docsify-changelog-pages.md)
 - [2026-04-14 - Global File Architecture](changelogs/2026-04-14-global-file-architecture.md)
 - [2026-04-17 - Coding Guideline](changelogs/2026-04-17-coding-guideline.md)
+- [2026-04-17 - Implementation of pseudo classes and core](changelogs/2026-04-17-implementation-of-pseudo-classes.md)
 
 ## How to add a new changelog page
 

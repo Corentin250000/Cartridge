@@ -6,3 +6,5 @@
 *.gcda
 *.pdf
 .vscode/
+*.gb
+*.sav
