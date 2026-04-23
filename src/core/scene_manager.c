@@ -16,21 +16,22 @@ static const unsigned char g_empty_tile_data[] = {
     0x00, 0x00, 0x00, 0x00
 };
 
+static unsigned char g_empty_tile_map[20 * 18] = {0};
+
 static void scene_manager_clear_video_state(void)
 {
     uint8_t sprite_id = 0;
-    uint16_t tile_id = 0;
 
+    wait_vbl_done();
     DISPLAY_OFF;
     HIDE_BKG;
     HIDE_WIN;
     HIDE_SPRITES;
     for (sprite_id = 0; sprite_id < 40u; sprite_id++)
         move_sprite(sprite_id, 0, 0);
-    for (tile_id = 0; tile_id < 256u; tile_id++) {
-        set_sprite_data((uint8_t)tile_id, 1, g_empty_tile_data);
-        set_bkg_data((uint8_t)tile_id, 1, g_empty_tile_data);
-    }
+    set_bkg_data(0, 1, g_empty_tile_data);
+    set_sprite_data(0, 1, g_empty_tile_data);
+    set_bkg_tiles(0, 0, 20, 18, g_empty_tile_map);
     DISPLAY_ON;
 }
 

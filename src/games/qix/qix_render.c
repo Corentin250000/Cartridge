@@ -39,6 +39,8 @@ void qix_game_ctor(qix_state_t *state)
     BGP_REG = 0xFF;
     OBP0_REG = 0x00;
     SPRITES_8x8;
+    wait_vbl_done();
+    DISPLAY_OFF;
     set_bkg_data(0, 1, g_dark_bg_tile);
     set_bkg_tiles(0, 0, 20, 18, g_dark_bg_map);
     set_sprite_data(0, 1, g_white_sprite_tile);
@@ -48,6 +50,7 @@ void qix_game_ctor(qix_state_t *state)
         move_sprite(player->id, player->x, player->y);
     else
         move_sprite(player->id, 0, 0);
+    DISPLAY_ON;
     SHOW_BKG;
     SHOW_SPRITES;
 }

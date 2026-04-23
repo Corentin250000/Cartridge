@@ -19,19 +19,6 @@ static const unsigned char g_white_bg_tile[] = {
 
 static unsigned char g_white_bg_map[20 * 18] = {0};
 
-static uint8_t main_menu_scroll_offset(main_menu_state_t *state)
-{
-    if (!state)
-        return 0;
-    if (state->max_visible_games == 0 || state->game_count <= state->max_visible_games)
-        return 0;
-    if (state->selected_option <= state->max_visible_games / 2u)
-        return 0;
-    if (state->selected_option >= (uint8_t)(state->game_count - (state->max_visible_games / 2u) - 1u))
-        return (uint8_t)(state->game_count - state->max_visible_games);
-    return (uint8_t)(state->selected_option - (state->max_visible_games / 2u));
-}
-
 static void main_menu_render_option(uint8_t row, const char *name, bool selected)
 {
     char line[19] = {0};
@@ -61,6 +48,7 @@ void main_menu_scene_ctor(main_menu_state_t *state)
     state->first_option_row = 8;
     state->max_visible_games = 8;
     state->selected_option = 0;
+    wait_vbl_done();
     DISPLAY_OFF;
     BGP_REG = 0xE4;
     set_bkg_data(0, 1, g_white_bg_tile);
@@ -80,7 +68,9 @@ void main_menu_scene_render(main_menu_state_t *state)
 {
     uint8_t visible_count = 0;
     uint8_t max_visible = 0;
+    uint8_t offset = 0;
     uint8_t i = 0;
+    uint8_t index = 0;
     uint8_t row = 0;
     const game_descriptor_t *game = NULL;
 
@@ -90,13 +80,20 @@ void main_menu_scene_render(main_menu_state_t *state)
     if (max_visible == 0)
         max_visible = 1;
     visible_count = (state->game_count < max_visible) ? state->game_count : max_visible;
+    if (state->selected_option < visible_count)
+        offset = 0;
+    else
+        offset = (uint8_t)(state->selected_option - visible_count + 1u);
+    if (offset > state->game_count - visible_count)
+        offset = (uint8_t)(state->game_count - visible_count);
     render_draw_text(MAIN_MENU_TITLE_X, MAIN_MENU_TITLE_Y, "CARTRIDGE");
     for (i = 0; i < visible_count; i++) {
         row = (uint8_t)(state->first_option_row + i);
-        game = game_registry_get((size_t)i);
+        index = (uint8_t)(offset + i);
+        game = game_registry_get((size_t)index);
         if (!game)
-            main_menu_render_option(row, "Unknown", i == state->selected_option);
+            main_menu_render_option(row, "Unknown", index == state->selected_option);
         else
-            main_menu_render_option(row, game->name, i == state->selected_option);
+            main_menu_render_option(row, game->name, index == state->selected_option);
     }
 }
