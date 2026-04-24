@@ -16,10 +16,10 @@ static const unsigned char g_dark_bg_tile[] = {
 };
 
 static const unsigned char g_white_sprite_tile[] = {
-    0xFF, 0xFF, 0xFF, 0xFF,
-    0xFF, 0xFF, 0xFF, 0xFF,
-    0xFF, 0xFF, 0xFF, 0xFF,
-    0xFF, 0xFF, 0xFF, 0xFF
+    0x10, 0x10, 0x28, 0x28,
+    0x44, 0x44, 0x92, 0x92, 
+    0x44, 0x44, 0x28, 0x28,
+    0x10, 0x10, 0x00, 0x00
 };
 
 static unsigned char g_dark_bg_map[20 * 18] = {0};
@@ -33,11 +33,11 @@ void qix_game_ctor(qix_state_t *state)
     state->initialized = true;
     state->sprites[QIX_PLAYER_SPRITE_INDEX].id = 0;
     state->sprites[QIX_PLAYER_SPRITE_INDEX].tile = 0;
-    state->sprites[QIX_PLAYER_SPRITE_INDEX].x = 84;
-    state->sprites[QIX_PLAYER_SPRITE_INDEX].y = 88;
+    state->sprites[QIX_PLAYER_SPRITE_INDEX].x = ((QIX_MAX_X + 4) >> 1) + 1;
+    state->sprites[QIX_PLAYER_SPRITE_INDEX].y = QIX_MAX_Y + 4;
     state->sprites[QIX_PLAYER_SPRITE_INDEX].visible = true;
-    BGP_REG = 0xFF;
-    OBP0_REG = 0x00;
+    BGP_REG = 0xE4;
+    OBP0_REG = 0xE4;
     SPRITES_8x8;
     vsync();
     DISPLAY_OFF;
