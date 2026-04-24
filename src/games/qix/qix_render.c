@@ -15,7 +15,7 @@ static const unsigned char g_dark_bg_tile[] = {
     0x00, 0x00, 0x00, 0x00
 };
 
-static const unsigned char g_white_sprite_tile[] = {
+static const unsigned char g_player_sprite_tile[] = {
     0x10, 0x10, 0x28, 0x28,
     0x44, 0x44, 0x92, 0x92, 
     0x44, 0x44, 0x28, 0x28,
@@ -43,7 +43,7 @@ void qix_game_ctor(qix_state_t *state)
     DISPLAY_OFF;
     set_bkg_data(0, 1, g_dark_bg_tile);
     set_bkg_tiles(0, 0, 20, 18, g_dark_bg_map);
-    set_sprite_data(0, 1, g_white_sprite_tile);
+    set_sprite_data(0, 1, g_player_sprite_tile);
     player = &state->sprites[QIX_PLAYER_SPRITE_INDEX];
     set_sprite_tile(player->id, player->tile);
     if (player->visible)
