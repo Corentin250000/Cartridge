@@ -39,7 +39,7 @@ void qix_game_ctor(qix_state_t *state)
     BGP_REG = 0xFF;
     OBP0_REG = 0x00;
     SPRITES_8x8;
-    wait_vbl_done();
+    vsync();
     DISPLAY_OFF;
     set_bkg_data(0, 1, g_dark_bg_tile);
     set_bkg_tiles(0, 0, 20, 18, g_dark_bg_map);

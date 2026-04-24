@@ -22,7 +22,7 @@ static void scene_manager_clear_video_state(void)
 {
     uint8_t sprite_id = 0;
 
-    wait_vbl_done();
+    vsync();
     DISPLAY_OFF;
     HIDE_BKG;
     HIDE_WIN;

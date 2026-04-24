@@ -48,7 +48,7 @@ void main_menu_scene_ctor(main_menu_state_t *state)
     state->first_option_row = 8;
     state->max_visible_games = 8;
     state->selected_option = 0;
-    wait_vbl_done();
+    vsync();
     DISPLAY_OFF;
     BGP_REG = 0xE4;
     set_bkg_data(0, 1, g_white_bg_tile);

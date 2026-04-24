@@ -176,7 +176,7 @@ void render_begin(render_t *render, scene_manager_t *scene_manager)
 void render_end(render_t *render, scene_manager_t *scene_manager)
 {
     (void)render;
-    wait_vbl_done();
+    vsync();
     render_apply_scene_transition(scene_manager);
     return;
 }
