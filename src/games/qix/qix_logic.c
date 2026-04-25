@@ -18,7 +18,7 @@ void qix_game_update(qix_state_t *state, input_t *input)
         player->x--;
     if (input_held(input, J_RIGHT) && player->x <= QIX_MAX_X + 3)
         player->x++;
-    if (input_held(input, J_UP) && player->y > QIX_MIN_Y - 3)
+    if (input_held(input, J_UP) && player->y > QIX_ARENA_MIN_Y - 3)
         player->y--;
     if (input_held(input, J_DOWN) && player->y <= QIX_MAX_Y + 3)
         player->y++;

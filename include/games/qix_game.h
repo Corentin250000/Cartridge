@@ -17,6 +17,7 @@
 #define QIX_MAX_X ((uint8_t)160u)
 #define QIX_MIN_Y ((uint8_t)16u)
 #define QIX_MAX_Y ((uint8_t)152u)
+#define QIX_ARENA_MIN_Y ((uint8_t)32u)
 #define QIX_PLAYER_SPRITE_INDEX ((uint8_t)0u)
 #define QIX_SPRITE_COUNT ((uint8_t)1u)
 
