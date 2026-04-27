@@ -513,7 +513,24 @@ void termina_game_ctor(termina_state_t *state)
     if (!state)
         return;
     state->initialized = true;
-    termina_game_reset(state);
+    if (state->start_in_combat) {
+        state->mode = TERMINA_MODE_ACTION;
+        state->cursor = 0;
+        state->player_hp = TERMINA_PLAYER_MAX_HP;
+        state->enemy_hp = TERMINA_ENEMY_MAX_HP;
+        state->result_timer = 0;
+        state->rng = 91u;
+        state->message = "";
+        state->sub_message = "";
+        state->quit_requested = false;
+        state->menu_requested = false;
+        state->game_requested = false;
+    } else {
+        termina_game_reset(state);
+    }
     g_current_video = TERMINA_VIDEO_NONE;
-    termina_init_menu_video();
+    if (state->mode == TERMINA_MODE_MENU)
+        termina_init_menu_video();
+    else
+        termina_init_combat_video();
 }

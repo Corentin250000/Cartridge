@@ -37,6 +37,8 @@ void termina_game_reset(termina_state_t *state)
     state->message = "";
     state->sub_message = "";
     state->quit_requested = false;
+    state->menu_requested = false;
+    state->game_requested = false;
 }
 
 static void termina_start_combat(termina_state_t *state)
@@ -50,6 +52,8 @@ static void termina_start_combat(termina_state_t *state)
     state->message = "";
     state->sub_message = "";
     state->quit_requested = false;
+    state->menu_requested = false;
+    state->game_requested = false;
 }
 
 static void termina_move_cursor(termina_state_t *state, input_t *input,
@@ -137,7 +141,7 @@ static void termina_choose_action(termina_state_t *state)
         termina_finish_turn(state);
         return;
     }
-    termina_game_reset(state);
+    state->menu_requested = true;
 }
 
 static void termina_update_action(termina_state_t *state, input_t *input)
@@ -150,7 +154,7 @@ static void termina_update_action(termina_state_t *state, input_t *input)
 static void termina_choose_menu(termina_state_t *state)
 {
     if (state->cursor == TERMINA_MENU_NEW_GAME) {
-        termina_start_combat(state);
+        state->game_requested = true;
         return;
     }
     if (state->cursor == TERMINA_MENU_LEAVE)

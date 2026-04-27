@@ -72,6 +72,13 @@ so the two screens do not need to keep all graphics in VRAM at once.
 The Termina menu video state is initialized in the scene constructor so scene
 transitions capture the same palette as the normal in-game return path.
 
+Scene transitions call the shared scene manager video clear. `NEW GAME`
+transitions from the Termina menu to the combat scene through
+`scene_manager_transition_to`, and combat `LEAVE` transitions back to the
+Termina menu through the same path. The transition blanks the tile map, hides
+sprites, and resets all tile slots before the next Termina video state loads
+its own graphics.
+
 Combat text is cached and only rewritten when the combat mode, cursor, HP, or
 message changes. This avoids clearing and redrawing the lower UI every frame.
 

@@ -45,6 +45,9 @@ typedef enum termina_menu_option_e {
 typedef struct termina_state_s {
     bool initialized;
     bool quit_requested;
+    bool menu_requested;
+    bool game_requested;
+    bool start_in_combat;
     uint8_t mode;
     uint8_t cursor;
     uint8_t player_hp;
@@ -56,6 +59,7 @@ typedef struct termina_state_s {
 } termina_state_t;
 
 scene_t *termina_game_create(void);
+scene_t *termina_game_create_combat(void);
 void termina_game_ctor(termina_state_t *state);
 void termina_game_dtor(termina_state_t *state);
 void termina_game_reset(termina_state_t *state);

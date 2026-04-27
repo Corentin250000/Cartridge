@@ -18,6 +18,17 @@ static const unsigned char g_empty_tile_data[] = {
 
 static unsigned char g_empty_tile_map[20 * 18] = {0};
 
+static void scene_manager_clear_tile_data(void)
+{
+    uint8_t tile = 0;
+
+    do {
+        set_bkg_data(tile, 1, g_empty_tile_data);
+        set_sprite_data(tile, 1, g_empty_tile_data);
+        tile++;
+    } while (tile != 0u);
+}
+
 static void scene_manager_clear_video_state(void)
 {
     uint8_t sprite_id = 0;
@@ -29,8 +40,7 @@ static void scene_manager_clear_video_state(void)
     HIDE_SPRITES;
     for (sprite_id = 0; sprite_id < 40u; sprite_id++)
         move_sprite(sprite_id, 0, 0);
-    set_bkg_data(0, 1, g_empty_tile_data);
-    set_sprite_data(0, 1, g_empty_tile_data);
+    scene_manager_clear_tile_data();
     set_bkg_tiles(0, 0, 20, 18, g_empty_tile_map);
     DISPLAY_ON;
 }
