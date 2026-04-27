@@ -5,6 +5,7 @@ Each changelog entry should be added as a dedicated page in `technical/`.
 ## Pages
 
 - [Coding Guideline](technical/coding-guideline.md)
+- [Termina Combat UI](technical/termina-combat-ui.md)
 
 ## How to add a new changelog page
 

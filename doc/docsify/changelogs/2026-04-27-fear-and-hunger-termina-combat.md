@@ -29,12 +29,15 @@ state, sprite/tile based rendering, and a simple turn-based combat loop.
 - Preserved the player character sprite and rendered it on the left side using
   background tiles.
 - Rendered Henry on the right side using hardware sprites.
-- Added battle UI text for:
-  - enemy name
-  - player HP
-  - enemy HP
-  - combat messages
-  - action menu
+- Moved Henry higher on the screen so the enemy is visually separated from
+  Marco.
+- Added enemy HP directly under Henry.
+- Added a cleaner action screen without debug prompts, top-left enemy labels,
+  or global player/enemy HP text.
+- Added a target selection screen opened from `ATTACK`, with:
+  - Henry as the current target
+  - Marco's name
+  - Marco's HP displayed as `xxx/100`
 
 ### Combat loop
 
@@ -44,7 +47,8 @@ state, sprite/tile based rendering, and a simple turn-based combat loop.
   - `BLOCK`
   - `DODGE`
   - `GIVEUP`
-- `ATTACK` now directly damages Henry.
+- `ATTACK` now opens the target selection interface.
+- Confirming Henry in the target interface damages the enemy.
 - `BLOCK` reduces incoming enemy damage.
 - `DODGE` gives a chance to avoid the enemy attack.
 - `GIVEUP` ends the fight.
@@ -55,12 +59,15 @@ state, sprite/tile based rendering, and a simple turn-based combat loop.
 - Added `START` validation support in the main menu so the game can be entered
   with the keyboard Enter key in SameBoy.
 - Added `START` validation support inside combat actions.
+- Added `B` support to leave the target selection screen and return to the
+  action menu.
 
 ## Changed
 
 - Simplified the initial combat design by removing targeted body-part attacks.
 - Replaced body-part HP tracking with a single enemy HP value.
-- Updated battle status text from `BODY` to `ENEMY`.
+- Moved player HP from the main action screen to the target selection screen.
+- Moved enemy HP from the main status text to the space under Henry.
 - Kept data compact by using `uint8_t` state values and static tile data.
 
 ## Technical Notes
@@ -70,6 +77,8 @@ state, sprite/tile based rendering, and a simple turn-based combat loop.
 - Henry is rendered with sprites so the enemy can remain visually separated
   from the background.
 - The implementation avoids dynamic allocation and keeps the combat state small.
+- The combat mode is split into action selection, target selection, result, and
+  end states to keep input handling simple.
 
 ## Files
 

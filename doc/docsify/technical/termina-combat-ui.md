@@ -1,0 +1,79 @@
+# Termina Combat UI
+
+## Goal
+
+The Termina mini-game is a compact Game Boy combat prototype inspired by Fear
+and Hunger 2 Termina. The current implementation focuses on a readable combat
+screen, small state, and a rendering strategy that stays compatible with the
+Game Boy sprite limit.
+
+## Screen layout
+
+### Action screen
+
+- Marco is displayed on the left side of the battle scene.
+- Henry is displayed on the right side and slightly higher than Marco.
+- Henry's HP is displayed directly under Henry.
+- The action menu displays:
+  - `ATTACK`
+  - `BLOCK`
+  - `DODGE`
+  - `GIVEUP`
+- The main action screen intentionally does not display debug prompts, top-left
+  enemy labels, or global player/enemy HP text.
+
+### Target screen
+
+Selecting `ATTACK` opens a target selection interface instead of applying
+damage immediately.
+
+The target screen displays:
+
+- the selected target, currently `HENRY`
+- Marco's name
+- Marco's HP as `xxx/100`
+
+Confirming the target attacks Henry. Pressing `B` returns to the action menu.
+
+## Rendering strategy
+
+Marco is rendered as background tiles. This keeps the player visible without
+using hardware sprite slots.
+
+Henry is rendered with hardware sprites. The enemy uses 32 sprites from a
+32x64 asset split into 8x8 Game Boy tiles.
+
+This split is important because the Game Boy can only display 40 hardware
+sprites at once. Keeping Marco in the background leaves enough sprite budget
+for Henry and future combat feedback.
+
+## Combat states
+
+The combat loop uses small mode values:
+
+- `TERMINA_MODE_ACTION` for the action menu
+- `TERMINA_MODE_TARGET` for target selection after `ATTACK`
+- `TERMINA_MODE_RESULT` for short combat feedback
+- `TERMINA_MODE_END` for win/loss and retry
+
+The state stores HP, current mode, cursor position, result timer, and short
+message pointers. The values are intentionally compact for Game Boy memory
+constraints.
+
+## Controls
+
+- `UP` and `DOWN` move inside the action menu.
+- `A` or `START` confirms the current action.
+- `ATTACK` opens the target screen.
+- `A` or `START` confirms Henry as the target.
+- `B` leaves the target screen.
+- `START` restarts after a win or loss.
+
+## Files
+
+- `include/games/termina_game.h`
+- `src/games/termina/termina_game.c`
+- `src/games/termina/termina_logic.c`
+- `src/games/termina/termina_render.c`
+- `src/games/game_registry.c`
+- `src/scenes/main_menu/main_menu_logic.c`

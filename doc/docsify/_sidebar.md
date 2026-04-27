@@ -8,3 +8,4 @@
 	- [2026-04-27](changelogs/2026-04-27-fear-and-hunger-termina-combat.md)
 - [Technical](TECHNICAL.md)
 	- [coding-guideline](technical/coding-guideline.md)
+	- [termina-combat-ui](technical/termina-combat-ui.md)
