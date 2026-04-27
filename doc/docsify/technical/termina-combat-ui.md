@@ -9,6 +9,24 @@ Game Boy sprite limit.
 
 ## Screen layout
 
+### Termina menu
+
+The Termina scene starts on a dedicated title menu before combat.
+
+The menu uses the provided 160x144 background image converted to Game Boy
+2bpp tiles. The tile set is deduplicated to stay under the available VRAM
+budget while leaving space for the shared text font.
+
+The menu displays:
+
+- `TERMINA` in the top-right area
+- `NEW GAME`
+- `OPTIONS`
+- `LEAVE`
+
+`NEW GAME` starts the combat. `OPTIONS` is reserved for later. `LEAVE` returns
+to the global game menu.
+
 ### Action screen
 
 - Marco is displayed on the left side of the battle scene.
@@ -47,10 +65,15 @@ This split is important because the Game Boy can only display 40 hardware
 sprites at once. Keeping Marco in the background leaves enough sprite budget
 for Henry and future combat feedback.
 
+The menu background, Marco tiles, Henry tiles, and text font are loaded as
+separate video states. Entering combat reloads the combat tiles after the menu
+so the two screens do not need to keep all graphics in VRAM at once.
+
 ## Combat states
 
 The combat loop uses small mode values:
 
+- `TERMINA_MODE_MENU` for the dedicated Termina menu
 - `TERMINA_MODE_ACTION` for the action menu
 - `TERMINA_MODE_TARGET` for target selection after `ATTACK`
 - `TERMINA_MODE_RESULT` for short combat feedback
@@ -62,6 +85,8 @@ constraints.
 
 ## Controls
 
+- On the Termina menu, `UP` and `DOWN` move between entries.
+- On the Termina menu, `A` or `START` confirms the selected entry.
 - `UP` and `DOWN` move inside the action menu.
 - `A` or `START` confirms the current action.
 - `ATTACK` opens the target screen.
@@ -72,8 +97,10 @@ constraints.
 ## Files
 
 - `include/games/termina_game.h`
+- `include/games/termina_menu_data.h`
 - `src/games/termina/termina_game.c`
 - `src/games/termina/termina_logic.c`
+- `src/games/termina/termina_menu_data.c`
 - `src/games/termina/termina_render.c`
 - `src/games/game_registry.c`
 - `src/scenes/main_menu/main_menu_logic.c`

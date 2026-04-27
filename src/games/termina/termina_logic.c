@@ -28,6 +28,19 @@ static void termina_sub_hp(uint8_t *value, uint8_t damage)
 
 void termina_game_reset(termina_state_t *state)
 {
+    state->mode = TERMINA_MODE_MENU;
+    state->cursor = 0;
+    state->player_hp = TERMINA_PLAYER_MAX_HP;
+    state->enemy_hp = TERMINA_ENEMY_MAX_HP;
+    state->result_timer = 0;
+    state->rng = 91u;
+    state->message = "";
+    state->sub_message = "";
+    state->quit_requested = false;
+}
+
+static void termina_start_combat(termina_state_t *state)
+{
     state->mode = TERMINA_MODE_ACTION;
     state->cursor = 0;
     state->player_hp = TERMINA_PLAYER_MAX_HP;
@@ -36,6 +49,7 @@ void termina_game_reset(termina_state_t *state)
     state->rng = 91u;
     state->message = "";
     state->sub_message = "";
+    state->quit_requested = false;
 }
 
 static void termina_move_cursor(termina_state_t *state, input_t *input,
@@ -136,6 +150,23 @@ static void termina_update_action(termina_state_t *state, input_t *input)
         termina_choose_action(state);
 }
 
+static void termina_choose_menu(termina_state_t *state)
+{
+    if (state->cursor == TERMINA_MENU_NEW_GAME) {
+        termina_start_combat(state);
+        return;
+    }
+    if (state->cursor == TERMINA_MENU_LEAVE)
+        state->quit_requested = true;
+}
+
+static void termina_update_menu(termina_state_t *state, input_t *input)
+{
+    termina_move_cursor(state, input, TERMINA_MENU_OPTION_COUNT);
+    if (input_pressed(input, J_A) || input_pressed(input, J_START))
+        termina_choose_menu(state);
+}
+
 static void termina_update_result(termina_state_t *state)
 {
     if (state->result_timer > 0u)
@@ -162,13 +193,17 @@ static void termina_update_target(termina_state_t *state, input_t *input)
 static void termina_update_end(termina_state_t *state, input_t *input)
 {
     if (input_pressed(input, J_START))
-        termina_game_reset(state);
+        termina_start_combat(state);
 }
 
 void termina_game_update(termina_state_t *state, input_t *input)
 {
     if (!state || !input)
         return;
+    if (state->mode == TERMINA_MODE_MENU) {
+        termina_update_menu(state, input);
+        return;
+    }
     if (state->mode == TERMINA_MODE_END) {
         termina_update_end(state, input);
         return;

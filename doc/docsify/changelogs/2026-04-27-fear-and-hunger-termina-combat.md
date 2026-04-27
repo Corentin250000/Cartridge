@@ -39,6 +39,18 @@ state, sprite/tile based rendering, and a simple turn-based combat loop.
   - Marco's name
   - Marco's HP displayed as `xxx/100`
 
+### Termina menu
+
+- Added a dedicated Termina title menu before the combat screen.
+- Added the provided 160x144 menu background as compressed Game Boy tile data.
+- Added menu entries:
+  - `NEW GAME`
+  - `OPTIONS`
+  - `LEAVE`
+- `NEW GAME` starts the Termina combat.
+- `OPTIONS` is present but intentionally has no behavior yet.
+- `LEAVE` returns to the global game menu.
+
 ### Combat loop
 
 - Added a compact turn-based combat state.
@@ -79,12 +91,18 @@ state, sprite/tile based rendering, and a simple turn-based combat loop.
 - The implementation avoids dynamic allocation and keeps the combat state small.
 - The combat mode is split into action selection, target selection, result, and
   end states to keep input handling simple.
+- The menu background is tile-deduplicated to fit in VRAM while keeping room
+  for the shared text font.
+- Henry's sprite tile indices are loaded after the text font and player tiles
+  so combat text stays readable.
 
 ## Files
 
 - `include/games/termina_game.h`
+- `include/games/termina_menu_data.h`
 - `src/games/termina/termina_game.c`
 - `src/games/termina/termina_logic.c`
+- `src/games/termina/termina_menu_data.c`
 - `src/games/termina/termina_render.c`
 - `src/games/game_registry.c`
 - `src/scenes/main_menu/main_menu_logic.c`

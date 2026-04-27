@@ -7,6 +7,8 @@
 
 #include "termina_game.h"
 #include "app.h"
+#include "main_menu_scene.h"
+#include "scene_manager.h"
 
 static void termina_scene_update(scene_t *scene, app_t *app)
 {
@@ -17,6 +19,8 @@ static void termina_scene_update(scene_t *scene, app_t *app)
     if (!state->initialized)
         termina_game_ctor(state);
     termina_game_update(state, &app->input);
+    if (state->quit_requested)
+        scene_manager_transition_to(&app->scenes, main_menu_scene_create());
 }
 
 static void termina_scene_render(scene_t *scene, app_t *app)

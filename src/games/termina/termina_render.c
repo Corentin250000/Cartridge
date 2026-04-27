@@ -7,6 +7,7 @@
 
 #include <gb/gb.h>
 #include "termina_game.h"
+#include "termina_menu_data.h"
 #include "render.h"
 
 #define TERMINA_ENEMY_START_X ((uint8_t)112u)
@@ -15,7 +16,12 @@
 #define TERMINA_PLAYER_TILE_Y ((uint8_t)4u)
 #define TERMINA_PLAYER_TILE_START \
     ((uint8_t)(CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_COUNT))
+#define TERMINA_ENEMY_TILE_START \
+    ((uint8_t)(TERMINA_PLAYER_TILE_START + TERMINA_ENEMY_TILE_COUNT))
 #define TERMINA_TEXT_WIDTH ((uint8_t)20u)
+#define TERMINA_VIDEO_NONE ((uint8_t)0u)
+#define TERMINA_VIDEO_MENU ((uint8_t)1u)
+#define TERMINA_VIDEO_COMBAT ((uint8_t)2u)
 
 static const unsigned char g_blank_bg_tile[] = {
     0x00, 0x00, 0x00, 0x00,
@@ -200,7 +206,17 @@ static const char *g_action_labels[TERMINA_ACTION_COUNT] = {
     "GIVEUP"
 };
 
+static const char *g_menu_labels[TERMINA_MENU_OPTION_COUNT] = {
+    "NEW GAME",
+    "OPTIONS",
+    "LEAVE"
+};
+
 static unsigned char g_blank_bg_map[20 * 18] = {0};
+static uint8_t g_current_video = TERMINA_VIDEO_NONE;
+
+static void termina_init_menu_video(void);
+static void termina_init_combat_video(void);
 
 static uint8_t termina_enemy_dead(termina_state_t *state)
 {
@@ -286,6 +302,26 @@ static void termina_draw_actions(termina_state_t *state)
         termina_draw_action_line((uint8_t)(14u + i), i, state->cursor);
 }
 
+static void termina_draw_menu_line(uint8_t row, uint8_t index, uint8_t cursor)
+{
+    char line[9u];
+
+    line[0] = (index == cursor) ? '>' : ' ';
+    line[1] = ' ';
+    line[2] = '\0';
+    render_draw_text(10u, row, line);
+    render_draw_text(12u, row, g_menu_labels[index]);
+}
+
+static void termina_draw_menu(termina_state_t *state)
+{
+    uint8_t i = 0;
+
+    render_draw_text(12u, 1u, "TERMINA");
+    for (i = 0; i < TERMINA_MENU_OPTION_COUNT; i++)
+        termina_draw_menu_line((uint8_t)(4u + (i << 1u)), i, state->cursor);
+}
+
 static void termina_clear_bottom_rows(void)
 {
     char line[TERMINA_TEXT_WIDTH + 1u];
@@ -334,7 +370,7 @@ static void termina_move_enemy_sprites(uint8_t visible)
     for (row = 0; row < 8u; row++) {
         for (col = 0; col < 4u; col++) {
             id = (uint8_t)((row << 2u) + col);
-            set_sprite_tile(id, id);
+            set_sprite_tile(id, (uint8_t)(TERMINA_ENEMY_TILE_START + id));
             if (visible)
                 move_sprite(id, (uint8_t)(TERMINA_ENEMY_START_X + (col << 3u)),
                     (uint8_t)(TERMINA_ENEMY_START_Y + (row << 3u)));
@@ -356,6 +392,7 @@ void termina_game_dtor(termina_state_t *state)
         return;
     termina_move_enemy_sprites(0u);
     HIDE_SPRITES;
+    g_current_video = TERMINA_VIDEO_NONE;
     state->initialized = false;
 }
 
@@ -363,6 +400,12 @@ void termina_game_render(termina_state_t *state)
 {
     if (!state || !state->initialized)
         return;
+    if (state->mode == TERMINA_MODE_MENU) {
+        termina_init_menu_video();
+        termina_draw_menu(state);
+        return;
+    }
+    termina_init_combat_video();
     termina_draw_enemy_hp(state);
     termina_clear_bottom_rows();
     if (state->mode == TERMINA_MODE_TARGET)
@@ -376,8 +419,32 @@ void termina_game_render(termina_state_t *state)
     termina_move_enemy_sprites(!termina_enemy_dead(state));
 }
 
-static void termina_init_video(void)
+static void termina_init_menu_video(void)
 {
+    if (g_current_video == TERMINA_VIDEO_MENU)
+        return;
+    BGP_REG = 0xE4;
+    OBP0_REG = 0xE4;
+    OBP1_REG = 0xE4;
+    wait_vbl_done();
+    DISPLAY_OFF;
+    set_bkg_data(0, 1, g_blank_bg_tile);
+    render_reload_custom_font(NULL);
+    set_bkg_data(TERMINA_MENU_BG_TILE_START, TERMINA_MENU_BG_TILE_COUNT,
+        g_termina_menu_bg_tiles);
+    set_bkg_tiles(0, 0, TERMINA_MENU_BG_MAP_WIDTH, TERMINA_MENU_BG_MAP_HEIGHT,
+        g_termina_menu_bg_map);
+    termina_move_enemy_sprites(0u);
+    DISPLAY_ON;
+    SHOW_BKG;
+    HIDE_SPRITES;
+    g_current_video = TERMINA_VIDEO_MENU;
+}
+
+static void termina_init_combat_video(void)
+{
+    if (g_current_video == TERMINA_VIDEO_COMBAT)
+        return;
     BGP_REG = 0xE4;
     OBP0_REG = 0xE4;
     OBP1_REG = 0xE4;
@@ -385,15 +452,18 @@ static void termina_init_video(void)
     wait_vbl_done();
     DISPLAY_OFF;
     set_bkg_data(0, 1, g_blank_bg_tile);
+    render_reload_custom_font(NULL);
     set_bkg_data(TERMINA_PLAYER_TILE_START, TERMINA_ENEMY_TILE_COUNT,
         g_player_tiles);
     set_bkg_tiles(0, 0, 20, 18, g_blank_bg_map);
-    set_sprite_data(0, TERMINA_ENEMY_TILE_COUNT, g_henry_tiles);
+    set_sprite_data(TERMINA_ENEMY_TILE_START, TERMINA_ENEMY_TILE_COUNT,
+        g_henry_tiles);
     termina_draw_player();
     termina_move_enemy_sprites(1u);
     DISPLAY_ON;
     SHOW_BKG;
     SHOW_SPRITES;
+    g_current_video = TERMINA_VIDEO_COMBAT;
 }
 
 void termina_game_ctor(termina_state_t *state)
@@ -402,5 +472,5 @@ void termina_game_ctor(termina_state_t *state)
         return;
     state->initialized = true;
     termina_game_reset(state);
-    termina_init_video();
+    g_current_video = TERMINA_VIDEO_NONE;
 }

@@ -19,8 +19,10 @@
 #define TERMINA_ENEMY_MAX_HP ((uint8_t)80u)
 #define TERMINA_ENEMY_SPRITE_COUNT ((uint8_t)32u)
 #define TERMINA_ENEMY_TILE_COUNT ((uint8_t)32u)
+#define TERMINA_MENU_OPTION_COUNT ((uint8_t)3u)
 
 typedef enum termina_mode_e {
+    TERMINA_MODE_MENU,
     TERMINA_MODE_ACTION,
     TERMINA_MODE_TARGET,
     TERMINA_MODE_RESULT,
@@ -34,8 +36,15 @@ typedef enum termina_action_e {
     TERMINA_ACTION_GIVEUP
 } termina_action_t;
 
+typedef enum termina_menu_option_e {
+    TERMINA_MENU_NEW_GAME,
+    TERMINA_MENU_OPTIONS,
+    TERMINA_MENU_LEAVE
+} termina_menu_option_t;
+
 typedef struct termina_state_s {
     bool initialized;
+    bool quit_requested;
     uint8_t mode;
     uint8_t cursor;
     uint8_t player_hp;
