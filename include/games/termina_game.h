@@ -1,0 +1,55 @@
+/*
+** EPITECH PROJECT, 2026
+** termina_game.h
+** File description:
+** Cartridge_mirror
+*/
+
+#ifndef TERMINA_GAME_H_
+#define TERMINA_GAME_H_
+
+#include <stdbool.h>
+#include <stdint.h>
+#include "scene.h"
+#include "input.h"
+
+#define TERMINA_ACTION_COUNT ((uint8_t)4u)
+#define TERMINA_RESULT_FRAMES ((uint8_t)55u)
+#define TERMINA_PLAYER_MAX_HP ((uint8_t)100u)
+#define TERMINA_ENEMY_MAX_HP ((uint8_t)80u)
+#define TERMINA_ENEMY_SPRITE_COUNT ((uint8_t)32u)
+#define TERMINA_ENEMY_TILE_COUNT ((uint8_t)32u)
+
+typedef enum termina_mode_e {
+    TERMINA_MODE_ACTION,
+    TERMINA_MODE_RESULT,
+    TERMINA_MODE_END
+} termina_mode_t;
+
+typedef enum termina_action_e {
+    TERMINA_ACTION_ATTACK,
+    TERMINA_ACTION_BLOCK,
+    TERMINA_ACTION_DODGE,
+    TERMINA_ACTION_GIVEUP
+} termina_action_t;
+
+typedef struct termina_state_s {
+    bool initialized;
+    uint8_t mode;
+    uint8_t cursor;
+    uint8_t player_hp;
+    uint8_t enemy_hp;
+    uint8_t result_timer;
+    uint8_t rng;
+    const char *message;
+    const char *sub_message;
+} termina_state_t;
+
+scene_t *termina_game_create(void);
+void termina_game_ctor(termina_state_t *state);
+void termina_game_dtor(termina_state_t *state);
+void termina_game_reset(termina_state_t *state);
+void termina_game_update(termina_state_t *state, input_t *input);
+void termina_game_render(termina_state_t *state);
+
+#endif /* TERMINA_GAME_H_ */

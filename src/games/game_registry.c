@@ -7,8 +7,10 @@
 
 #include "game.h"
 #include "qix_game.h"
+#include "termina_game.h"
 
 static const game_descriptor_t g_games[] = {
+    {"Termina", termina_game_create},
     {"Qix", qix_game_create},
 };
 
