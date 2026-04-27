@@ -36,7 +36,7 @@ to the global game menu.
   - `ATTACK`
   - `BLOCK`
   - `DODGE`
-  - `GIVEUP`
+  - `LEAVE`
 - The main action screen intentionally does not display debug prompts, top-left
   enemy labels, or global player/enemy HP text.
 
@@ -69,6 +69,12 @@ The menu background, Marco tiles, Henry tiles, and text font are loaded as
 separate video states. Entering combat reloads the combat tiles after the menu
 so the two screens do not need to keep all graphics in VRAM at once.
 
+The Termina menu video state is initialized in the scene constructor so scene
+transitions capture the same palette as the normal in-game return path.
+
+Combat text is cached and only rewritten when the combat mode, cursor, HP, or
+message changes. This avoids clearing and redrawing the lower UI every frame.
+
 ## Combat states
 
 The combat loop uses small mode values:
@@ -92,6 +98,7 @@ constraints.
 - `ATTACK` opens the target screen.
 - `A` or `START` confirms Henry as the target.
 - `B` leaves the target screen.
+- `LEAVE` returns from combat to the Termina title menu.
 - `START` restarts after a win or loss.
 
 ## Files

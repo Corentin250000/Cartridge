@@ -203,7 +203,7 @@ static const char *g_action_labels[TERMINA_ACTION_COUNT] = {
     "ATTACK",
     "BLOCK",
     "DODGE",
-    "GIVEUP"
+    "LEAVE"
 };
 
 static const char *g_menu_labels[TERMINA_MENU_OPTION_COUNT] = {
@@ -214,9 +214,25 @@ static const char *g_menu_labels[TERMINA_MENU_OPTION_COUNT] = {
 
 static unsigned char g_blank_bg_map[20 * 18] = {0};
 static uint8_t g_current_video = TERMINA_VIDEO_NONE;
+static uint8_t g_last_text_mode = 0xFFu;
+static uint8_t g_last_cursor = 0xFFu;
+static uint8_t g_last_enemy_hp = 0xFFu;
+static uint8_t g_last_player_hp = 0xFFu;
+static const char *g_last_message = 0;
+static const char *g_last_sub_message = 0;
 
 static void termina_init_menu_video(void);
 static void termina_init_combat_video(void);
+
+static void termina_invalidate_text(void)
+{
+    g_last_text_mode = 0xFFu;
+    g_last_cursor = 0xFFu;
+    g_last_enemy_hp = 0xFFu;
+    g_last_player_hp = 0xFFu;
+    g_last_message = 0;
+    g_last_sub_message = 0;
+}
 
 static uint8_t termina_enemy_dead(termina_state_t *state)
 {
@@ -286,12 +302,13 @@ static void termina_draw_result(termina_state_t *state)
 
 static void termina_draw_action_line(uint8_t row, uint8_t index, uint8_t cursor)
 {
-    char line[TERMINA_TEXT_WIDTH + 1u];
+    char cursor_line[3u];
 
-    termina_fill_line(line);
-    line[0] = (index == cursor) ? '>' : ' ';
-    termina_copy_text(line, 2u, g_action_labels[index]);
-    render_draw_text(0u, row, line);
+    cursor_line[0] = (index == cursor) ? '>' : ' ';
+    cursor_line[1] = ' ';
+    cursor_line[2] = '\0';
+    render_draw_text(0u, row, cursor_line);
+    render_draw_text(2u, row, g_action_labels[index]);
 }
 
 static void termina_draw_actions(termina_state_t *state)
@@ -398,6 +415,9 @@ void termina_game_dtor(termina_state_t *state)
 
 void termina_game_render(termina_state_t *state)
 {
+    uint8_t redraw_text = 0;
+    uint8_t redraw_hp = 0;
+
     if (!state || !state->initialized)
         return;
     if (state->mode == TERMINA_MODE_MENU) {
@@ -406,8 +426,22 @@ void termina_game_render(termina_state_t *state)
         return;
     }
     termina_init_combat_video();
-    termina_draw_enemy_hp(state);
-    termina_clear_bottom_rows();
+    redraw_hp = (state->enemy_hp != g_last_enemy_hp);
+    redraw_text = (state->mode != g_last_text_mode ||
+        state->cursor != g_last_cursor ||
+        state->player_hp != g_last_player_hp ||
+        state->message != g_last_message ||
+        state->sub_message != g_last_sub_message);
+    if (redraw_hp) {
+        termina_draw_enemy_hp(state);
+        g_last_enemy_hp = state->enemy_hp;
+    }
+    if (!redraw_text) {
+        termina_move_enemy_sprites(!termina_enemy_dead(state));
+        return;
+    }
+    if (state->mode != g_last_text_mode)
+        termina_clear_bottom_rows();
     if (state->mode == TERMINA_MODE_TARGET)
         termina_draw_target(state);
     else if (state->mode == TERMINA_MODE_RESULT)
@@ -416,6 +450,12 @@ void termina_game_render(termina_state_t *state)
         termina_draw_end(state);
     else
         termina_draw_actions(state);
+    g_last_text_mode = state->mode;
+    g_last_cursor = state->cursor;
+    g_last_enemy_hp = state->enemy_hp;
+    g_last_player_hp = state->player_hp;
+    g_last_message = state->message;
+    g_last_sub_message = state->sub_message;
     termina_move_enemy_sprites(!termina_enemy_dead(state));
 }
 
@@ -438,6 +478,7 @@ static void termina_init_menu_video(void)
     DISPLAY_ON;
     SHOW_BKG;
     HIDE_SPRITES;
+    termina_invalidate_text();
     g_current_video = TERMINA_VIDEO_MENU;
 }
 
@@ -463,6 +504,7 @@ static void termina_init_combat_video(void)
     DISPLAY_ON;
     SHOW_BKG;
     SHOW_SPRITES;
+    termina_invalidate_text();
     g_current_video = TERMINA_VIDEO_COMBAT;
 }
 
@@ -473,4 +515,5 @@ void termina_game_ctor(termina_state_t *state)
     state->initialized = true;
     termina_game_reset(state);
     g_current_video = TERMINA_VIDEO_NONE;
+    termina_init_menu_video();
 }

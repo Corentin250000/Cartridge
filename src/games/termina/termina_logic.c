@@ -137,10 +137,7 @@ static void termina_choose_action(termina_state_t *state)
         termina_finish_turn(state);
         return;
     }
-    state->player_hp = 0u;
-    state->mode = TERMINA_MODE_END;
-    state->message = "GAVE UP";
-    state->sub_message = "START RETRY";
+    termina_game_reset(state);
 }
 
 static void termina_update_action(termina_state_t *state, input_t *input)

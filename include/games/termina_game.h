@@ -33,7 +33,7 @@ typedef enum termina_action_e {
     TERMINA_ACTION_ATTACK,
     TERMINA_ACTION_BLOCK,
     TERMINA_ACTION_DODGE,
-    TERMINA_ACTION_GIVEUP
+    TERMINA_ACTION_LEAVE
 } termina_action_t;
 
 typedef enum termina_menu_option_e {

@@ -49,7 +49,7 @@ state, sprite/tile based rendering, and a simple turn-based combat loop.
   - `LEAVE`
 - `NEW GAME` starts the Termina combat.
 - `OPTIONS` is present but intentionally has no behavior yet.
-- `LEAVE` returns to the global game menu.
+- `LEAVE` returns to the Termina title menu during combat.
 
 ### Combat loop
 
@@ -58,12 +58,12 @@ state, sprite/tile based rendering, and a simple turn-based combat loop.
   - `ATTACK`
   - `BLOCK`
   - `DODGE`
-  - `GIVEUP`
+  - `LEAVE`
 - `ATTACK` now opens the target selection interface.
 - Confirming Henry in the target interface damages the enemy.
 - `BLOCK` reduces incoming enemy damage.
 - `DODGE` gives a chance to avoid the enemy attack.
-- `GIVEUP` ends the fight.
+- `LEAVE` returns to the global game menu.
 - Added win/loss state handling and `START` retry.
 
 ### Controls
@@ -80,6 +80,9 @@ state, sprite/tile based rendering, and a simple turn-based combat loop.
 - Replaced body-part HP tracking with a single enemy HP value.
 - Moved player HP from the main action screen to the target selection screen.
 - Moved enemy HP from the main status text to the space under Henry.
+- Replaced the old `GIVEUP` combat action with `LEAVE`.
+- Cached combat text rendering so in-game text is only rewritten when the state
+  changes, matching the Termina menu behavior and avoiding flicker.
 - Kept data compact by using `uint8_t` state values and static tile data.
 
 ## Technical Notes
