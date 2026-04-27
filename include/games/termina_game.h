@@ -22,6 +22,7 @@
 
 typedef enum termina_mode_e {
     TERMINA_MODE_ACTION,
+    TERMINA_MODE_TARGET,
     TERMINA_MODE_RESULT,
     TERMINA_MODE_END
 } termina_mode_t;

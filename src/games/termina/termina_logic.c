@@ -34,8 +34,8 @@ void termina_game_reset(termina_state_t *state)
     state->enemy_hp = TERMINA_ENEMY_MAX_HP;
     state->result_timer = 0;
     state->rng = 91u;
-    state->message = "CHOOSE ACTION";
-    state->sub_message = "START OK";
+    state->message = "";
+    state->sub_message = "";
 }
 
 static void termina_move_cursor(termina_state_t *state, input_t *input,
@@ -107,7 +107,8 @@ static void termina_attack_enemy(termina_state_t *state)
 static void termina_choose_action(termina_state_t *state)
 {
     if (state->cursor == TERMINA_ACTION_ATTACK) {
-        termina_attack_enemy(state);
+        state->mode = TERMINA_MODE_TARGET;
+        state->cursor = 0;
         return;
     }
     if (state->cursor == TERMINA_ACTION_BLOCK) {
@@ -143,8 +144,19 @@ static void termina_update_result(termina_state_t *state)
         return;
     state->mode = TERMINA_MODE_ACTION;
     state->cursor = 0;
-    state->message = "CHOOSE ACTION";
-    state->sub_message = "START OK";
+    state->message = "";
+    state->sub_message = "";
+}
+
+static void termina_update_target(termina_state_t *state, input_t *input)
+{
+    if (input_pressed(input, J_B)) {
+        state->mode = TERMINA_MODE_ACTION;
+        state->cursor = TERMINA_ACTION_ATTACK;
+        return;
+    }
+    if (input_pressed(input, J_A) || input_pressed(input, J_START))
+        termina_attack_enemy(state);
 }
 
 static void termina_update_end(termina_state_t *state, input_t *input)
@@ -165,6 +177,10 @@ void termina_game_update(termina_state_t *state, input_t *input)
         if (input_pressed(input, J_A) || input_pressed(input, J_START))
             state->result_timer = 1u;
         termina_update_result(state);
+        return;
+    }
+    if (state->mode == TERMINA_MODE_TARGET) {
+        termina_update_target(state, input);
         return;
     }
     termina_update_action(state, input);

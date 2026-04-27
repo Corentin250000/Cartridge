@@ -10,9 +10,9 @@
 #include "render.h"
 
 #define TERMINA_ENEMY_START_X ((uint8_t)112u)
-#define TERMINA_ENEMY_START_Y ((uint8_t)32u)
+#define TERMINA_ENEMY_START_Y ((uint8_t)24u)
 #define TERMINA_PLAYER_TILE_X ((uint8_t)1u)
-#define TERMINA_PLAYER_TILE_Y ((uint8_t)2u)
+#define TERMINA_PLAYER_TILE_Y ((uint8_t)4u)
 #define TERMINA_PLAYER_TILE_START \
     ((uint8_t)(CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_COUNT))
 #define TERMINA_TEXT_WIDTH ((uint8_t)20u)
@@ -247,37 +247,25 @@ static void termina_write_u8(char *line, uint8_t offset, uint8_t value)
     line[(uint8_t)(offset + 2u)] = (char)('0' + value);
 }
 
-static void termina_draw_enemy_name(void)
+static void termina_draw_enemy_hp(termina_state_t *state)
 {
-    char line[TERMINA_TEXT_WIDTH + 1u];
+    char line[4u];
 
-    termina_fill_line(line);
-    termina_copy_text(line, 0u, "HENRY");
-    render_draw_text(0u, 0u, line);
+    line[3] = '\0';
+    termina_write_u8(line, 0u, state->enemy_hp);
+    render_draw_text(14u, 10u, line);
 }
 
-static void termina_draw_messages(termina_state_t *state)
+static void termina_draw_result(termina_state_t *state)
 {
     char line[TERMINA_TEXT_WIDTH + 1u];
 
     termina_fill_line(line);
     termina_copy_text(line, 0u, state->message);
-    render_draw_text(0u, 10u, line);
+    render_draw_text(0u, 13u, line);
     termina_fill_line(line);
     termina_copy_text(line, 0u, state->sub_message);
-    render_draw_text(0u, 11u, line);
-}
-
-static void termina_draw_status(termina_state_t *state)
-{
-    char line[TERMINA_TEXT_WIDTH + 1u];
-
-    termina_fill_line(line);
-    termina_copy_text(line, 0u, "HP");
-    termina_write_u8(line, 2u, state->player_hp);
-    termina_copy_text(line, 7u, "ENEMY");
-    termina_write_u8(line, 13u, state->enemy_hp);
-    render_draw_text(0u, 12u, line);
+    render_draw_text(0u, 14u, line);
 }
 
 static void termina_draw_action_line(uint8_t row, uint8_t index, uint8_t cursor)
@@ -298,14 +286,28 @@ static void termina_draw_actions(termina_state_t *state)
         termina_draw_action_line((uint8_t)(14u + i), i, state->cursor);
 }
 
-static void termina_clear_menu_rows(void)
+static void termina_clear_bottom_rows(void)
 {
     char line[TERMINA_TEXT_WIDTH + 1u];
     uint8_t row = 0;
 
     termina_fill_line(line);
-    for (row = 13u; row < 18u; row++)
+    for (row = 12u; row < 18u; row++)
         render_draw_text(0u, row, line);
+}
+
+static void termina_draw_target(termina_state_t *state)
+{
+    char line[TERMINA_TEXT_WIDTH + 1u];
+
+    termina_fill_line(line);
+    termina_copy_text(line, 0u, "> HENRY");
+    render_draw_text(0u, 13u, line);
+    termina_fill_line(line);
+    termina_copy_text(line, 0u, "MARCO HP ");
+    termina_write_u8(line, 9u, state->player_hp);
+    termina_copy_text(line, 12u, "/100");
+    render_draw_text(0u, 15u, line);
 }
 
 static void termina_draw_end(termina_state_t *state)
@@ -361,11 +363,13 @@ void termina_game_render(termina_state_t *state)
 {
     if (!state || !state->initialized)
         return;
-    termina_draw_enemy_name();
-    termina_draw_messages(state);
-    termina_draw_status(state);
-    termina_clear_menu_rows();
-    if (state->mode == TERMINA_MODE_END)
+    termina_draw_enemy_hp(state);
+    termina_clear_bottom_rows();
+    if (state->mode == TERMINA_MODE_TARGET)
+        termina_draw_target(state);
+    else if (state->mode == TERMINA_MODE_RESULT)
+        termina_draw_result(state);
+    else if (state->mode == TERMINA_MODE_END)
         termina_draw_end(state);
     else
         termina_draw_actions(state);
