@@ -12,8 +12,8 @@
 #include <gb/gb.h>
 
 #define MUSIC_MAX_LENGTH ((uint8_t)50u)
-#define AUDIO_REG_COUNT ((uint8_t)5)
-#define AUDIO_MUSIC_STEP_FRAMES ((uint8_t)12)
+#define AUDIO_REG_COUNT ((uint8_t)5u)
+#define AUDIO_MUSIC_STEP_FRAMES ((uint8_t)12u)
 
 #define SOUND_VOLUME ((uint8_t)0x77)
 

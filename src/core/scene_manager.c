@@ -117,17 +117,17 @@ static void scene_manager_update_fade_from_black(scene_manager_t *scene_manager)
     if (scene_manager->transition_counter < SCENE_TRANSITION_STEP_FRAMES)
         return;
     scene_manager->transition_counter = 0;
-    if (scene_manager->transition_step > 0)
-        scene_manager->transition_step--;
     if (scene_manager->transition_step <= SCENE_TRANSITION_MAX_STEP)
         audio_play_sound(
             g_fade_from_black_sounds[scene_manager->transition_step]);
-    if (scene_manager->transition_step != 0)
+    if (scene_manager->transition_step == 0) {
+        scene_manager->transition_phase = SCENE_TRANSITION_DONE;
+        BGP_REG = scene_manager->target_bgp;
+        OBP0_REG = scene_manager->target_obp0;
+        OBP1_REG = scene_manager->target_obp1;
         return;
-    scene_manager->transition_phase = SCENE_TRANSITION_DONE;
-    BGP_REG = scene_manager->target_bgp;
-    OBP0_REG = scene_manager->target_obp0;
-    OBP1_REG = scene_manager->target_obp1;
+    }
+    scene_manager->transition_step--;
 }
 
 bool scene_manager_ctor(scene_manager_t *scene_manager)

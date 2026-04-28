@@ -12,7 +12,7 @@
 
 #define MAIN_MENU_MUSIC_LENGTH ((uint8_t)32u)
 
-static const uint8_t g_main_menu_music[MUSIC_MAX_LENGTH][AUDIO_REG_COUNT] = {
+static const uint8_t g_main_menu_music[MAIN_MENU_MUSIC_LENGTH][AUDIO_REG_COUNT] = {
     {0x00, 0x80, 0xF2, 0x05, 0x87},
     {0x00, 0x80, 0xF2, 0x11, 0x87},
     {0x00, 0x80, 0xF2, 0x21, 0x87},
