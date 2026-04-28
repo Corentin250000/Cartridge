@@ -9,6 +9,7 @@
 #define QIX_GAME_H_
 
 #include <stdbool.h>
+#include <string.h>
 #include <stdint.h>
 #include "scene.h"
 #include "input.h"
@@ -17,7 +18,7 @@
 #define QIX_MAX_X ((uint8_t)160u)
 #define QIX_MIN_Y ((uint8_t)16u)
 #define QIX_MAX_Y ((uint8_t)152u)
-#define QIX_ARENA_MIN_Y ((uint8_t)32u)
+#define QIX_ARENA_MIN_Y ((uint8_t)35u)
 #define QIX_PLAYER_SPRITE_INDEX ((uint8_t)0u)
 #define QIX_SPRITE_COUNT ((uint8_t)1u)
 
@@ -32,6 +33,8 @@ typedef struct qix_sprite_s {
 typedef struct qix_state_s {
     bool initialized;
     qix_sprite_t sprites[QIX_SPRITE_COUNT];
+    uint8_t nb_lifes;
+    uint8_t captured_zone;
 } qix_state_t;
 
 scene_t *qix_game_create(void);

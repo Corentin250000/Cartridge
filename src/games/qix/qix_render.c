@@ -7,6 +7,8 @@
 
 #include <gb/gb.h>
 #include "qix_game.h"
+#include "render.h"
+#include "config.h"
 
 static const unsigned char g_dark_bg_tile[] = {
     0x00, 0x00, 0x00, 0x00,
@@ -36,6 +38,8 @@ void qix_game_ctor(qix_state_t *state)
     state->sprites[QIX_PLAYER_SPRITE_INDEX].x = ((QIX_MAX_X + 4) >> 1) + 1;
     state->sprites[QIX_PLAYER_SPRITE_INDEX].y = QIX_MAX_Y + 4;
     state->sprites[QIX_PLAYER_SPRITE_INDEX].visible = true;
+    state->nb_lifes = 3;
+    state->captured_zone = 100;
     BGP_REG = 0xE4;
     OBP0_REG = 0xE4;
     SPRITES_8x8;
@@ -66,6 +70,7 @@ void qix_game_dtor(qix_state_t *state)
 void qix_game_render(qix_state_t *state)
 {
     qix_sprite_t *player = NULL;
+    char captured_zone[4];
 
     if (!state || !state->initialized)
         return;
@@ -74,4 +79,11 @@ void qix_game_render(qix_state_t *state)
         move_sprite(player->id, player->x, player->y);
     else
         move_sprite(player->id, 0, 0);
+    render_draw_text(0, 1, "QIX 75%");
+    for (uint8_t i = 0; i < state->nb_lifes; i++) {
+        set_sprite_tile(i + 1, 0);
+        move_sprite(i + 1, 62 + ((i + 1) << 3), 24);
+    }
+    render_draw_text(14 - strlen(captured_zone), 1, uint8_to_str(state->captured_zone, captured_zone));
+    render_draw_text(17 - strlen(captured_zone), 1, "%");
 }
