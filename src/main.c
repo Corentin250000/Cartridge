@@ -22,6 +22,7 @@ int main(void)
     while (app.running) {
         input_poll(&app.input);
         scene_manager_update(&app.scenes, &app);
+        audio_play_music(&app.audio);
         render_begin(&app.render, &app.scenes);
         scene_manager_render(&app.scenes, &app);
         render_end(&app.render, &app.scenes);
