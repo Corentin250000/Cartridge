@@ -13,8 +13,9 @@
 #include <stdint.h>
 #include <string.h>
 #include "scene.h"
+#include "audio.h"
 
-#define SCENE_TRANSITION_STEP_FRAMES ((uint8_t)5u)
+#define SCENE_TRANSITION_STEP_FRAMES ((uint8_t)10u)
 #define SCENE_TRANSITION_HOLD_FRAMES ((uint8_t)10u)
 #define SCENE_TRANSITION_MAX_STEP ((uint8_t)3u)
 
@@ -42,7 +43,7 @@ typedef struct scene_manager_s {
 bool scene_manager_ctor(scene_manager_t *scene_manager);
 void scene_manager_dtor(scene_manager_t *scene_manager);
 bool scene_manager_set(scene_manager_t *scene_manager, scene_t *new_scene);
-bool scene_manager_transition_to(scene_manager_t *scene_manager, scene_t *new_scene);
+bool scene_manager_transition_to(scene_manager_t *scene_manager, scene_t *new_scene, audio_t *audio);
 void scene_manager_update(scene_manager_t *scene_manager, app_t *app);
 void scene_manager_render(scene_manager_t *scene_manager, app_t *app);
 
