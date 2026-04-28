@@ -35,11 +35,11 @@ void qix_game_ctor(qix_state_t *state)
     state->initialized = true;
     state->sprites[QIX_PLAYER_SPRITE_INDEX].id = 0;
     state->sprites[QIX_PLAYER_SPRITE_INDEX].tile = 0;
-    state->sprites[QIX_PLAYER_SPRITE_INDEX].x = ((QIX_MAX_X + 4) >> 1) + 1;
-    state->sprites[QIX_PLAYER_SPRITE_INDEX].y = QIX_MAX_Y + 4;
+    state->sprites[QIX_PLAYER_SPRITE_INDEX].x = ((QIX_MAX_X + 4u) >> 1) + 1u;
+    state->sprites[QIX_PLAYER_SPRITE_INDEX].y = QIX_MAX_Y + 4u;
     state->sprites[QIX_PLAYER_SPRITE_INDEX].visible = true;
-    state->nb_lifes = 3;
-    state->captured_zone = 0;
+    state->nb_lifes = 3u;
+    state->captured_zone = 0u;
     BGP_REG = 0xE4;
     OBP0_REG = 0xE4;
     SPRITES_8x8;
@@ -82,7 +82,7 @@ void qix_game_render(qix_state_t *state)
     render_draw_text(0, 1, "QIX 75%");
     for (uint8_t i = 0; i < state->nb_lifes; i++) {
         set_sprite_tile(i + 1, 0);
-        move_sprite(i + 1, 62 + ((i + 1) << 3), 24);
+        move_sprite(i + 1, 62u + ((i + 1) << 3), 24u);
     }
     render_draw_text(11, 1, uint8_to_str(state->captured_zone, captured_zone));
     render_draw_text(11 + my_strlen(captured_zone), 1, "%");
