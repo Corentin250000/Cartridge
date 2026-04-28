@@ -8,3 +8,6 @@
 	- [2026-04-28](changelogs/2026-04-28-audio-wrapper.md)
 - [Technical](TECHNICAL.md)
 	- [coding-guideline](technical/coding-guideline.md)
+	- [optimization-techniques](technical/optimization-techniques.md)
+	- [create-new-game](technical/create-new-game.md)
+	- [modules-overview](technical/modules-overview.md)

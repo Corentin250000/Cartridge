@@ -43,6 +43,9 @@ static void scene_manager_clear_video_state(void)
     HIDE_BKG;
     HIDE_WIN;
     HIDE_SPRITES;
+    BGP_REG = 0xFF;
+    OBP0_REG = 0xFF;
+    OBP1_REG = 0xFF;
     for (sprite_id = 0; sprite_id < 40u; sprite_id++)
         move_sprite(sprite_id, 0, 0);
     set_bkg_data(0, 1, g_empty_tile_data);
