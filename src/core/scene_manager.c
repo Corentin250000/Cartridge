@@ -18,6 +18,22 @@ static const unsigned char g_empty_tile_data[] = {
 
 static unsigned char g_empty_tile_map[20 * 18] = {0};
 
+static const uint8_t g_fade_to_black_sounds[SCENE_TRANSITION_MAX_STEP + 1u]
+[AUDIO_REG_COUNT] = {
+    {0x00, 0x00, 0x00, 0x00, 0x00},
+    {0x00, 0x80, 0xF1, 0x48, 0x87},
+    {0x00, 0x80, 0xF1, 0x38, 0x87},
+    {0x00, 0x80, 0xF1, 0x28, 0x87}
+};
+
+static const uint8_t g_fade_from_black_sounds[SCENE_TRANSITION_MAX_STEP + 1u]
+[AUDIO_REG_COUNT] = {
+    {0x00, 0x80, 0xF1, 0x48, 0x87},
+    {0x00, 0x80, 0xF1, 0x38, 0x87},
+    {0x00, 0x80, 0xF1, 0x28, 0x87},
+    {0x00, 0x80, 0xF1, 0x18, 0x87}
+};
+
 static void scene_manager_clear_video_state(void)
 {
     uint8_t sprite_id = 0;
@@ -69,6 +85,10 @@ static void scene_manager_update_fade_to_black(scene_manager_t *scene_manager,
     scene_manager->transition_counter = 0;
     if (scene_manager->transition_step < SCENE_TRANSITION_MAX_STEP)
         scene_manager->transition_step++;
+    if (scene_manager->transition_step != 0 &&
+        scene_manager->transition_step <= SCENE_TRANSITION_MAX_STEP)
+        audio_play_sound(
+            g_fade_to_black_sounds[scene_manager->transition_step]);
     if (scene_manager->transition_step != SCENE_TRANSITION_MAX_STEP)
         return;
     scene_manager->transition_phase = SCENE_TRANSITION_HOLD_BLACK;
@@ -99,6 +119,9 @@ static void scene_manager_update_fade_from_black(scene_manager_t *scene_manager)
     scene_manager->transition_counter = 0;
     if (scene_manager->transition_step > 0)
         scene_manager->transition_step--;
+    if (scene_manager->transition_step <= SCENE_TRANSITION_MAX_STEP)
+        audio_play_sound(
+            g_fade_from_black_sounds[scene_manager->transition_step]);
     if (scene_manager->transition_step != 0)
         return;
     scene_manager->transition_phase = SCENE_TRANSITION_DONE;
@@ -147,7 +170,7 @@ bool scene_manager_set(scene_manager_t *scene_manager, scene_t *new_scene)
     return true;
 }
 
-bool scene_manager_transition_to(scene_manager_t *scene_manager, scene_t *new_scene)
+bool scene_manager_transition_to(scene_manager_t *scene_manager, scene_t *new_scene, audio_t *audio)
 {
     if (!scene_manager || !new_scene ||
         scene_manager->transition_phase != SCENE_TRANSITION_DONE)
@@ -162,6 +185,7 @@ bool scene_manager_transition_to(scene_manager_t *scene_manager, scene_t *new_sc
     scene_manager->target_bgp = BGP_REG;
     scene_manager->target_obp0 = OBP0_REG;
     scene_manager->target_obp1 = OBP1_REG;
+    audio_stop_music(audio);
     return true;
 }
 
