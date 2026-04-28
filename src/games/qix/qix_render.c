@@ -39,7 +39,7 @@ void qix_game_ctor(qix_state_t *state)
     state->sprites[QIX_PLAYER_SPRITE_INDEX].y = QIX_MAX_Y + 4;
     state->sprites[QIX_PLAYER_SPRITE_INDEX].visible = true;
     state->nb_lifes = 3;
-    state->captured_zone = 100;
+    state->captured_zone = 0;
     BGP_REG = 0xE4;
     OBP0_REG = 0xE4;
     SPRITES_8x8;
@@ -84,6 +84,6 @@ void qix_game_render(qix_state_t *state)
         set_sprite_tile(i + 1, 0);
         move_sprite(i + 1, 62 + ((i + 1) << 3), 24);
     }
-    render_draw_text(14 - strlen(captured_zone), 1, uint8_to_str(state->captured_zone, captured_zone));
-    render_draw_text(17 - strlen(captured_zone), 1, "%");
+    render_draw_text(11, 1, uint8_to_str(state->captured_zone, captured_zone));
+    render_draw_text(11 + my_strlen(captured_zone), 1, "%");
 }

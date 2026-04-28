@@ -36,3 +36,11 @@ char *uint8_to_str(uint8_t value, char buffer[4])
 	buffer[1] = '\0';
 	return buffer;
 }
+
+uint8_t my_strlen(const char *str)
+{
+    uint8_t i = 0;
+
+    for (; str[i] != '\0'; ++i);
+    return i;
+}

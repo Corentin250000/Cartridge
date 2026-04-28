@@ -9,7 +9,6 @@
 #define QIX_GAME_H_
 
 #include <stdbool.h>
-#include <string.h>
 #include <stdint.h>
 #include "scene.h"
 #include "input.h"
