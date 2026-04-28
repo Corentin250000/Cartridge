@@ -18,6 +18,7 @@ bool input_ctor(input_t *input)
 
 void input_dtor(input_t *input)
 {
+    (void)input;
     return;
 }
 
