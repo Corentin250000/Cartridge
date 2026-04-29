@@ -7,9 +7,11 @@
 
 #include "game.h"
 #include "qix_game.h"
+#include <string.h>
 
 static const game_descriptor_t g_games[] = {
-    {"Qix", qix_game_create},
+    // [Name] [Scene Factory] [Save Offset] [Save Capacity]
+    {QIX_GAME_NAME, qix_game_create, 0x0000u, 0x0400u},
 };
 
 size_t game_registry_count(void)
@@ -22,4 +24,17 @@ const game_descriptor_t *game_registry_get(size_t index)
     if (index >= game_registry_count())
         return NULL;
     return &g_games[index];
+}
+
+const game_descriptor_t *game_registry_find(const char *name)
+{
+    size_t index = 0;
+
+    if (!name)
+        return NULL;
+    for (index = 0; index < game_registry_count(); index++) {
+        if (strcmp(g_games[index].name, name) == 0)
+            return &g_games[index];
+    }
+    return NULL;
 }

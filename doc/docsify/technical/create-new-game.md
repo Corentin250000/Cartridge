@@ -97,10 +97,29 @@ Edit `src/games/game_registry.c`:
 
 2. Add descriptor entry in `g_games`:
 ```c
-{"Pong", pong_game_create},
+// [Name] [Scene Factory] [Save Offset] [Save Capacity]
+{"Pong", pong_game_create, 0x0400u, 0x0400u},
 ```
 
 The main menu automatically reads `game_registry_count()` and `game_registry_get()`, so new entries appear without menu logic changes.
+
+Choose `save_offset` and `save_capacity` so that every game entry stays inside SRAM
+($A000-$BFFF, size `0x2000`) and does not overlap other saves.
+
+## 6.1 Add Save/Load Logic (Optional)
+
+If the game needs persistence, store a compact struct and use the memory helpers:
+
+```c
+pong_save_t save = {0};
+uint16_t out_size = 0;
+
+memory_save_data("Pong", &save, (uint16_t)sizeof(save));
+if (memory_load_data("Pong", &save, (uint16_t)sizeof(save), &out_size) &&
+    out_size == sizeof(save)) {
+    // apply loaded data
+}
+```
 
 ## 7. Build and Validate
 

@@ -13,12 +13,19 @@
 #include "scene.h"
 #include "input.h"
 
+#define QIX_GAME_NAME "Qix"
+
 #define QIX_MIN_X ((uint8_t)8u)
 #define QIX_MAX_X ((uint8_t)160u)
 #define QIX_MIN_Y ((uint8_t)16u)
 #define QIX_MAX_Y ((uint8_t)152u)
 #define QIX_PLAYER_SPRITE_INDEX ((uint8_t)0u)
 #define QIX_SPRITE_COUNT ((uint8_t)1u)
+
+typedef struct qix_save_s {
+    uint8_t x;
+    uint8_t y;
+} qix_save_t;
 
 typedef struct qix_sprite_s {
     uint8_t id;
