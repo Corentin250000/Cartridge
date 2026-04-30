@@ -134,7 +134,7 @@ make
 
 Validate:
 - Game appears in main menu list
-- Scene transition works when pressing `A`
+- Scene transition works when pressing the gameboy's `A` button
 - Game initializes once and renders correctly
 - Returning/re-entering scene does not leave stale sprites/tiles
 
