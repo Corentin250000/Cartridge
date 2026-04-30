@@ -119,6 +119,10 @@ if (memory_load_data("Pong", &save, (uint16_t)sizeof(save), &out_size) &&
     out_size == sizeof(save)) {
     // apply loaded data
 }
+
+if (memory_save_exists("Pong")) {
+    // show a "Continue" option in the menu
+}
 ```
 
 ## 7. Build and Validate

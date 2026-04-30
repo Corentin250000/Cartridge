@@ -25,5 +25,7 @@ bool memory_ctor(memory_t *memory);
 void memory_dtor(memory_t *memory);
 bool memory_save_data(const char *game_id, const void *data, uint16_t size);
 bool memory_load_data(const char *game_id, void *out, uint16_t max_size, uint16_t *out_size);
+void memory_clear_data(const char *game_id);
+bool memory_save_exists(const char *game_id);
 
 #endif /* MEMORY_H_ */

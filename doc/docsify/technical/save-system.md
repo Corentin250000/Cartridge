@@ -87,6 +87,18 @@ If any validation fails, the function returns `false` and performs no write.
 If validation fails, `out` is not modified beyond what was already copied, and
 `out_size` is not updated.
 
+## Additional Helpers
+
+`memory_save_exists(game_id)`:
+
+- Returns `true` if the save slot contains a valid header (magic + version).
+- Does not validate payload checksum or size beyond header fields.
+
+`memory_clear_data(game_id)`:
+
+- Zeroes the full slot (header + payload) for the given game.
+- Uses the slot capacity from `game_registry` and always targets bank 0.
+
 ## SRAM Layout Example
 
 ```mermaid

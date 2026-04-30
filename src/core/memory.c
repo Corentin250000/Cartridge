@@ -146,3 +146,41 @@ bool memory_load_data(const char *game_id, void *out, uint16_t max_size, uint16_
     *out_size = size;
     return true;
 }
+
+void memory_clear_data(const char *game_id)
+{
+    const game_descriptor_t *game = game_registry_find(game_id);
+    uint8_t *base = NULL;
+
+    if (!game)
+        return;
+    base = memory_entry_base(game);
+    if (!base)
+        return;
+    SRAM_ENABLE();
+    SRAM_BANK(0);
+    memset(base, 0, SAVE_HEADER_SIZE + game->save_capacity);
+    SRAM_DISABLE();
+}
+
+bool memory_save_exists(const char *game_id)
+{
+    const game_descriptor_t *game = game_registry_find(game_id);
+    const uint8_t *base = NULL;
+    uint16_t size = 0;
+    uint16_t checksum = 0;
+
+    if (!game)
+        return false;
+    base = memory_entry_base(game);
+    if (!base)
+        return false;
+    SRAM_ENABLE();
+    SRAM_BANK(0);
+    if (memory_read_header(base, &size, &checksum) == false) {
+        SRAM_DISABLE();
+        return false;
+    }
+    SRAM_DISABLE();
+    return true;
+}
