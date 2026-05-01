@@ -147,10 +147,22 @@ Files:
 ## `memory` Module
 
 Purpose:
-- Reserved subsystem slot for memory-related services.
+- Provide SRAM save/load helpers for games.
 
-Current state:
-- Stub implementation (`ctor` returns true, `dtor` no-op).
+Data:
+- Save header constants (`SAVE_MAGIC`, `SAVE_VERSION`, `SAVE_HEADER_SIZE`).
+
+API:
+- `memory_ctor`, `memory_dtor`
+- `memory_save_data`, `memory_load_data`
+- `memory_clear_data`, `memory_save_exists`
+
+Implementation details:
+- Uses MBC5 SRAM helpers (`ENABLE_RAM_MBC5`, `SWITCH_RAM_MBC5`).
+- Each game owns a fixed SRAM slice from `game_registry` (`save_offset`, `save_capacity`).
+- Header validation + checksum prevents loading invalid or corrupted data.
+- Writes header + payload in bank 0, then disables SRAM.
+- Clearing a save zeroes the entire slot, including header and payload.
 
 Files:
 - `include/core/memory.h`
