@@ -51,7 +51,6 @@ static void scene_manager_clear_video_state(void)
     set_bkg_data(0, 1, g_empty_tile_data);
     set_sprite_data(0, 1, g_empty_tile_data);
     set_bkg_tiles(0, 0, 20, 18, g_empty_tile_map);
-    DISPLAY_ON;
 }
 
 static void scene_manager_set_now(scene_manager_t *scene_manager, scene_t *new_scene)
@@ -101,6 +100,9 @@ static void scene_manager_update_fade_to_black(scene_manager_t *scene_manager,
         scene_manager_set_now(scene_manager, scene_manager->pending_scene);
         scene_manager->pending_scene = NULL;
         scene_manager_capture_target_palette(scene_manager, app);
+        BGP_REG = 0xFF;
+        OBP0_REG = 0xFF;
+        OBP1_REG = 0xFF;
     }
 }
 
@@ -112,6 +114,8 @@ static void scene_manager_update_hold_black(scene_manager_t *scene_manager)
     scene_manager->transition_counter = 0;
     scene_manager->transition_phase = SCENE_TRANSITION_FADE_FROM_BLACK;
     scene_manager->transition_step = SCENE_TRANSITION_MAX_STEP;
+    wait_vbl_done();
+    DISPLAY_ON;
 }
 
 static void scene_manager_update_fade_from_black(scene_manager_t *scene_manager)
@@ -221,6 +225,8 @@ void scene_manager_update(scene_manager_t *scene_manager, app_t *app)
 void scene_manager_render(scene_manager_t *scene_manager, app_t *app)
 {
     if (!scene_manager || !scene_manager->current_scene)
+        return;
+    if (scene_manager->transition_phase != SCENE_TRANSITION_DONE)
         return;
     if (scene_manager->current_scene->render)
         scene_manager->current_scene->render(scene_manager->current_scene, app);

@@ -38,7 +38,7 @@ scene_t *main_menu_scene_create(void)
 {
     static main_menu_state_t main_menu_state;
     static scene_t main_menu_scene = {
-        "main_menu",
+        MAIN_MENU_SCENE_NAME,
         &main_menu_state,
         main_menu_scene_update_cb,
         main_menu_scene_render_cb,
