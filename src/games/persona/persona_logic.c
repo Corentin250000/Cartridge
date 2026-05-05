@@ -62,12 +62,14 @@ static void persona_setup_player(battle_entity_t *player, persona_state_t *state
         return;
     
     player->persona_idx = persona_idx;
-    player->max_hp = g_personas[persona_idx].max_hp;
-    player->max_sp = g_personas[persona_idx].max_sp;
+    player->max_hp = state->data.max_hp;
+    player->max_sp = state->data.max_sp;
     player->hp = state->data.hp;
     player->sp = state->data.sp;
     
     if (player->hp == 0u)
+        player->hp = player->max_hp;
+    if (player->hp > player->max_hp)
         player->hp = player->max_hp;
     if (player->sp > player->max_sp)
         player->sp = player->max_sp;
