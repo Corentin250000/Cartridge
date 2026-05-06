@@ -127,7 +127,7 @@ void persona_draw_menu(const persona_state_t *state)
         persona_clear_menu_rows();
         if (state->data.current_fight_idx >= PERSONA_FIGHT_COUNT) {
             persona_copy(g_rows[12], PERSONA_MENU_X, "A:MENU", 6u);
-            persona_copy(g_rows[13], PERSONA_MENU_X, "You Win!", 8u);
+            persona_copy(g_rows[13], PERSONA_MENU_X, "You Win", 7u);
         } else {
             persona_copy(g_rows[12], PERSONA_MENU_X, "A:START", 7u);
         }
