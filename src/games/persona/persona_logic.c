@@ -105,6 +105,9 @@ static void persona_init_battle_state(battle_state_t *battle, bool in_fight)
     battle->player_anim = ATTACK_ANIM_NONE;
     battle->enemy_anim = ATTACK_ANIM_NONE;
     battle->action_is_enemy = false;
+    battle->last_affinity = 0;
+    battle->last_affinity_is_player = false;
+    battle->idle_anim_tick = 0u;
 }
 
 void persona_start_fight(persona_state_t *state, battle_state_t *battle)
@@ -133,6 +136,8 @@ void persona_start_fight(persona_state_t *state, battle_state_t *battle)
     
     persona_setup_enemy(&battle->enemy, enemy_idx, fights_ongoing);
     persona_init_battle_state(battle, fights_ongoing);
+    if (state)
+        state->message[0] = '\0';
 }
 
 void gain_victory_rewards(persona_state_t *state)

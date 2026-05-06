@@ -21,8 +21,8 @@
 #define PERSONA_MIN_Y ((uint8_t)16u)
 #define PERSONA_MAX_Y ((uint8_t)152u)
 #define PERSONA_PLAYER_SPRITE_INDEX ((uint8_t)0u)
-#define PERSONA_ENEMY_SPRITE_INDEX ((uint8_t)9u)
-#define PERSONA_SPRITE_COUNT ((uint8_t)18u)
+#define PERSONA_ENEMY_SPRITE_INDEX ((uint8_t)4u)
+#define PERSONA_SPRITE_COUNT ((uint8_t)8u)
 #define PERSONA_ACTION_COUNT 5u
 #define PERSONA_SPELL_SLOT_COUNT 3u
 #define PERSONA_ITEM_COUNT 4u
@@ -31,7 +31,7 @@
 #define PERSONA_ROW_COUNT 18u
 #define PERSONA_ROW_WIDTH 20u
 #define PERSONA_MENU_X 10u
-#define PERSONA_SPRITE_TILE_COUNT 20u
+#define PERSONA_SPRITE_TILE_COUNT 144u
 
 #define PERSONA_BG_TILE_START (CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_COUNT)
 #define PERSONA_BG_TILE_COUNT 3u
@@ -47,11 +47,23 @@
 #define PERSONA_ENEMY_NAME_ROW 1u
 #define PERSONA_ENEMY_HP_ROW 2u
 #define PERSONA_ENEMY_SP_ROW 3u
-#define PERSONA_PLAYER_HP_ROW 12u
-#define PERSONA_PLAYER_SP_ROW 13u
-#define PERSONA_PLAYER_LEVEL_ROW 14u
-#define PERSONA_PLAYER_PERSONA_ROW 16u
+#define PERSONA_PLAYER_PERSONA_ROW 12u
+#define PERSONA_PLAYER_HP_ROW 13u
+#define PERSONA_PLAYER_SP_ROW 14u
+#define PERSONA_PLAYER_LEVEL_ROW 15u
 #define PERSONA_MESSAGE_ROW 17u
+#define PERSONA_ENEMY_AFFINITY_ROW 3u
+#define PERSONA_ENEMY_AFFINITY_COL 12u
+#define PERSONA_PLAYER_AFFINITY_ROW 6u
+#define PERSONA_PLAYER_AFFINITY_COL 2u
+
+#define PERSONA_TILES_PER_FRAME 4u
+#define PERSONA_FRAMES_PER_ACTION 2u
+#define PERSONA_ACTION_COUNT_FRAMES 3u
+#define PERSONA_TILES_PER_PERSONA \
+    (PERSONA_TILES_PER_FRAME * PERSONA_FRAMES_PER_ACTION * PERSONA_ACTION_COUNT_FRAMES)
+
+#define PERSONA_MESSAGE_MAX 12u
 
 #define PERSONA_MENU_SEPARATOR_ROW 11u
 #define PERSONA_MENU_START_ROW 12u
@@ -138,6 +150,8 @@ typedef struct {
     attack_animation_t player_anim;
     attack_animation_t enemy_anim;
     bool action_is_enemy;
+    int8_t last_affinity;
+    bool last_affinity_is_player;
     bool player_turn;
     bool in_fight;
     bool in_persona_menu;
@@ -150,6 +164,7 @@ typedef struct {
     uint8_t anim_timer;
     uint8_t turn_delay_timer;
     bool enemy_turn_pending;
+    uint8_t idle_anim_tick;
 } battle_state_t;
 
 typedef struct persona_state_s {
@@ -171,6 +186,9 @@ typedef struct {
     uint8_t current_fight_idx;
     uint16_t unlocked_personas;
     uint8_t items[PERSONA_ITEM_COUNT];
+    char message[19];
+    int8_t last_affinity;
+    bool last_affinity_is_player;
     bool in_fight;
     bool in_persona_menu;
     bool in_spell_menu;
@@ -211,5 +229,7 @@ void persona_draw_enemy_block(const persona_state_t *state);
 void persona_draw_player_stats(const persona_state_t *state);
 void persona_draw_menu(const persona_state_t *state);
 void persona_draw_sprites(const persona_state_t *state);
+void persona_draw_message(const persona_state_t *state);
+void persona_draw_affinity(const persona_state_t *state);
 
 #endif /* PERSONA_GAME_H_ */

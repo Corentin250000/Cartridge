@@ -14,6 +14,15 @@ void gb_srand(unsigned int seed)
     g_seed = seed;
 }
 
+unsigned int gb_srand_from_hw(void)
+{
+    unsigned int seed = ((unsigned int)DIV_REG << 8) | (unsigned int)TIMA_REG;
+    if (seed == 0)
+        seed = 1;
+    gb_srand(seed);
+    return seed;
+}
+
 unsigned int gb_rand(void)
 {
     // Simple LCG: X_{n+1} = (aX_n + c) mod m

@@ -8,6 +8,7 @@
 #define GB_RANDOM_H_
 
 void gb_srand(unsigned int seed);
+unsigned int gb_srand_from_hw(void);
 unsigned int gb_rand(void);
 unsigned int gb_rand_range(unsigned int min, unsigned int max);
 

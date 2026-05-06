@@ -5,147 +5,94 @@
 ** Cartridge_mirror
 */
 
+#include <gb/gb.h>
 #include <gb/metasprites.h>
 #include "persona_game.h"
 
-static const metasprite_t g_tall_idle_metasprite[] = {
-    METASPR_ITEM(0, 0, 0, 0), METASPR_ITEM(0, 8, 1, 0),
-    METASPR_ITEM(0, 8, 2, 0), METASPR_ITEM(8, -16, 3, 0),
-    METASPR_ITEM(0, 8, 4, 0), METASPR_ITEM(0, 8, 5, 0),
-    METASPR_ITEM(8, -16, 6, 0), METASPR_ITEM(0, 8, 7, 0),
-    METASPR_ITEM(0, 8, 8, 0), METASPR_TERM
-};
+typedef enum {
+    PERSONA_ACTION_IDLE = 0,
+    PERSONA_ACTION_ATTACK = 1,
+    PERSONA_ACTION_HIT = 2
+} persona_action_frame_t;
 
-static const metasprite_t g_tall_charge_metasprite[] = {
-    METASPR_ITEM(0, 0, 0, 0), METASPR_ITEM(-1, 8, 1, 0),
-    METASPR_ITEM(-1, 8, 2, 0), METASPR_ITEM(7, -16, 3, 0),
-    METASPR_ITEM(1, 8, 4, 0), METASPR_ITEM(1, 8, 5, 0),
-    METASPR_ITEM(9, -16, 6, 0), METASPR_ITEM(1, 8, 7, 0),
-    METASPR_ITEM(1, 8, 8, 0), METASPR_TERM
-};
-
-static const metasprite_t g_tall_strike_metasprite[] = {
-    METASPR_ITEM(0, 0, 0, 0), METASPR_ITEM(1, 8, 1, 0),
-    METASPR_ITEM(1, 8, 2, 0), METASPR_ITEM(9, -16, 3, 0),
-    METASPR_ITEM(2, 8, 4, 0), METASPR_ITEM(2, 8, 5, 0),
-    METASPR_ITEM(10, -16, 6, 0), METASPR_ITEM(2, 8, 7, 0),
-    METASPR_ITEM(2, 8, 8, 0), METASPR_TERM
-};
-
-static const metasprite_t g_tall_recover_metasprite[] = {
-    METASPR_ITEM(0, 0, 0, 0), METASPR_ITEM(0, 8, 1, 0),
-    METASPR_ITEM(1, 8, 2, 0), METASPR_ITEM(8, -16, 3, 0),
-    METASPR_ITEM(1, 8, 4, 0), METASPR_ITEM(0, 8, 5, 0),
-    METASPR_ITEM(8, -16, 6, 0), METASPR_ITEM(0, 8, 7, 0),
-    METASPR_ITEM(0, 8, 8, 0), METASPR_TERM
-};
-
-static const metasprite_t g_tall_hit_metasprite[] = {
-    METASPR_ITEM(0, 0, 0, 0), METASPR_ITEM(0, 8, 1, 0),
-    METASPR_ITEM(2, 8, 2, 0), METASPR_ITEM(9, -16, 3, 0),
-    METASPR_ITEM(0, 8, 4, 0), METASPR_ITEM(1, 8, 5, 0),
-    METASPR_ITEM(9, -16, 6, 0), METASPR_ITEM(1, 8, 7, 0),
-    METASPR_ITEM(0, 8, 8, 0), METASPR_TERM
-};
-
-static const metasprite_t g_round_idle_metasprite[] = {
-    METASPR_ITEM(0, 0, 9, S_PALETTE), METASPR_ITEM(0, 8, 10, S_PALETTE),
-    METASPR_ITEM(0, 8, 11, S_PALETTE), METASPR_ITEM(8, -16, 12, S_PALETTE),
-    METASPR_ITEM(0, 8, 13, S_PALETTE), METASPR_ITEM(0, 8, 14, S_PALETTE),
-    METASPR_ITEM(8, -16, 15, S_PALETTE), METASPR_ITEM(0, 8, 16, S_PALETTE),
-    METASPR_ITEM(0, 8, 17, S_PALETTE), METASPR_TERM
-};
-
-static const metasprite_t g_round_charge_metasprite[] = {
-    METASPR_ITEM(0, 0, 9, S_PALETTE), METASPR_ITEM(-1, 8, 10, S_PALETTE),
-    METASPR_ITEM(-1, 8, 11, S_PALETTE), METASPR_ITEM(7, -16, 12, S_PALETTE),
-    METASPR_ITEM(1, 8, 13, S_PALETTE), METASPR_ITEM(1, 8, 14, S_PALETTE),
-    METASPR_ITEM(9, -16, 15, S_PALETTE), METASPR_ITEM(1, 8, 16, S_PALETTE),
-    METASPR_ITEM(1, 8, 17, S_PALETTE), METASPR_TERM
-};
-
-static const metasprite_t g_round_strike_metasprite[] = {
-    METASPR_ITEM(0, 0, 9, S_PALETTE), METASPR_ITEM(1, 8, 10, S_PALETTE),
-    METASPR_ITEM(1, 8, 11, S_PALETTE), METASPR_ITEM(9, -16, 12, S_PALETTE),
-    METASPR_ITEM(2, 8, 13, S_PALETTE), METASPR_ITEM(2, 8, 14, S_PALETTE),
-    METASPR_ITEM(10, -16, 15, S_PALETTE), METASPR_ITEM(2, 8, 16, S_PALETTE),
-    METASPR_ITEM(2, 8, 17, S_PALETTE), METASPR_TERM
-};
-
-static const metasprite_t g_round_recover_metasprite[] = {
-    METASPR_ITEM(0, 0, 9, S_PALETTE), METASPR_ITEM(0, 8, 10, S_PALETTE),
-    METASPR_ITEM(1, 8, 11, S_PALETTE), METASPR_ITEM(8, -16, 12, S_PALETTE),
-    METASPR_ITEM(1, 8, 13, S_PALETTE), METASPR_ITEM(0, 8, 14, S_PALETTE),
-    METASPR_ITEM(8, -16, 15, S_PALETTE), METASPR_ITEM(0, 8, 16, S_PALETTE),
-    METASPR_ITEM(0, 8, 17, S_PALETTE), METASPR_TERM
-};
-
-static const metasprite_t g_round_hit_metasprite[] = {
-    METASPR_ITEM(0, 0, 9, S_PALETTE), METASPR_ITEM(0, 8, 10, S_PALETTE),
-    METASPR_ITEM(2, 8, 11, S_PALETTE), METASPR_ITEM(9, -16, 12, S_PALETTE),
-    METASPR_ITEM(0, 8, 13, S_PALETTE), METASPR_ITEM(1, 8, 14, S_PALETTE),
-    METASPR_ITEM(9, -16, 15, S_PALETTE), METASPR_ITEM(1, 8, 16, S_PALETTE),
-    METASPR_ITEM(0, 8, 17, S_PALETTE), METASPR_TERM
-};
-
-static const metasprite_t *persona_sprite_idle_for(uint8_t persona_idx)
+static void persona_build_metasprite(metasprite_t *out, uint8_t base_tile, uint8_t attrs)
 {
-    return (persona_idx & 1u) == 0u ? g_tall_idle_metasprite : g_round_idle_metasprite;
+    out[0].dy = 0;
+    out[0].dx = 0;
+    out[0].dtile = base_tile;
+    out[0].props = attrs;
+
+    out[1].dy = 0;
+    out[1].dx = 8;
+    out[1].dtile = base_tile + 1u;
+    out[1].props = attrs;
+
+    out[2].dy = 8;
+    out[2].dx = -8;
+    out[2].dtile = base_tile + 2u;
+    out[2].props = attrs;
+
+    out[3].dy = 0;
+    out[3].dx = 8;
+    out[3].dtile = base_tile + 3u;
+    out[3].props = attrs;
+
+    /* terminator */
+    out[4].dy = 128; /* METASPR_TERM equivalent */
 }
 
-static const metasprite_t *persona_sprite_attack_for(uint8_t persona_idx,
-    attack_animation_t attack_anim)
+static const metasprite_t *persona_sprite_for(metasprite_t *out,
+    uint8_t persona_idx, attack_animation_t anim, uint8_t idle_tick, uint8_t anim_tick)
 {
-    switch (attack_anim) {
-        case ATTACK_ANIM_CHARGE:
-            return (persona_idx & 1u) == 0u
-                ? g_tall_charge_metasprite : g_round_charge_metasprite;
-        case ATTACK_ANIM_STRIKE:
-            return (persona_idx & 1u) == 0u
-                ? g_tall_strike_metasprite : g_round_strike_metasprite;
-        case ATTACK_ANIM_RECOVER:
-            return (persona_idx & 1u) == 0u
-                ? g_tall_recover_metasprite : g_round_recover_metasprite;
-        case ATTACK_ANIM_HIT:
-            return (persona_idx & 1u) == 0u
-                ? g_tall_hit_metasprite : g_round_hit_metasprite;
-        default:
-            return persona_sprite_idle_for(persona_idx);
-    }
+    uint8_t frame = 0u;
+    persona_action_frame_t action = PERSONA_ACTION_IDLE;
+    uint16_t base = 0u;
+
+    if (anim == ATTACK_ANIM_HIT)
+        action = PERSONA_ACTION_HIT;
+    else if (anim != ATTACK_ANIM_NONE)
+        action = PERSONA_ACTION_ATTACK;
+
+    if (action == PERSONA_ACTION_IDLE)
+        frame = (uint8_t)((idle_tick >> 4u) & 0x01u);
+    else
+        frame = (uint8_t)((anim_tick >> 1u) & 0x01u);
+
+    base = (uint16_t)(persona_idx * PERSONA_TILES_PER_PERSONA);
+    base += (uint16_t)(action * PERSONA_FRAMES_PER_ACTION * PERSONA_TILES_PER_FRAME);
+    base += (uint16_t)(frame * PERSONA_TILES_PER_FRAME);
+    persona_build_metasprite(out, (uint8_t)base, 0u);
+    return out;
 }
 
 void persona_draw_sprites(const persona_state_t *state)
 {
     if (!state)
         return;
-    const metasprite_t *player = persona_sprite_attack_for(state->battle.player.persona_idx,
-        state->battle.player_anim);
-    const metasprite_t *enemy = persona_sprite_attack_for(state->battle.enemy.persona_idx,
-        state->battle.enemy_anim);
+    static metasprite_t g_player_metasprite[5];
+    static metasprite_t g_enemy_metasprite[5];
+    const metasprite_t *player = persona_sprite_for(g_player_metasprite,
+        state->battle.player.persona_idx,
+        state->battle.player_anim,
+        state->battle.idle_anim_tick,
+        state->battle.anim_timer);
+    const metasprite_t *enemy = persona_sprite_for(g_enemy_metasprite,
+        state->battle.enemy.persona_idx,
+        state->battle.enemy_anim,
+        state->battle.idle_anim_tick,
+        state->battle.anim_timer);
     uint8_t player_x = PERSONA_PLAYER_BASE_X;
     uint8_t enemy_x = PERSONA_ENEMY_BASE_X;
-
-    if (state->battle.player_anim == ATTACK_ANIM_CHARGE)
-        player_x += PERSONA_ANIM_CHARGE_OFFSET;
-    else if (state->battle.player_anim == ATTACK_ANIM_STRIKE)
-        player_x += PERSONA_ANIM_STRIKE_OFFSET;
-    else if (state->battle.player_anim == ATTACK_ANIM_RECOVER)
-        player_x += PERSONA_ANIM_RECOVER_OFFSET;
-
-    if (state->battle.enemy_anim == ATTACK_ANIM_CHARGE)
-        enemy_x -= PERSONA_ANIM_CHARGE_OFFSET;
-    else if (state->battle.enemy_anim == ATTACK_ANIM_STRIKE)
-        enemy_x -= PERSONA_ANIM_STRIKE_OFFSET;
-    else if (state->battle.enemy_anim == ATTACK_ANIM_RECOVER)
-        enemy_x -= PERSONA_ANIM_RECOVER_OFFSET;
+    uint8_t player_y = PERSONA_PLAYER_BASE_Y;
+    uint8_t enemy_y = PERSONA_ENEMY_BASE_Y;
 
     if (state->battle.player.hp == 0u)
         hide_metasprite(player, PERSONA_PLAYER_SPRITE_INDEX);
     else
-        move_metasprite(player, 0u, PERSONA_PLAYER_SPRITE_INDEX, player_x, PERSONA_PLAYER_BASE_Y);
+        move_metasprite(player, 0u, PERSONA_PLAYER_SPRITE_INDEX, player_x, player_y);
 
     if (state->battle.enemy.hp == 0u)
         hide_metasprite(enemy, PERSONA_ENEMY_SPRITE_INDEX);
     else
-        move_metasprite(enemy, 0u, PERSONA_ENEMY_SPRITE_INDEX, enemy_x, PERSONA_ENEMY_BASE_Y);
+        move_metasprite(enemy, 0u, PERSONA_ENEMY_SPRITE_INDEX, enemy_x, enemy_y);
 }

@@ -58,6 +58,12 @@ static bool persona_text_dirty(const persona_state_t *state)
         dirty = true;
     if (g_text_cache.enemy_turn_pending != state->battle.enemy_turn_pending)
         dirty = true;
+    if (memcmp(g_text_cache.message, state->message, sizeof(state->message)) != 0)
+        dirty = true;
+    if (g_text_cache.last_affinity != state->battle.last_affinity)
+        dirty = true;
+    if (g_text_cache.last_affinity_is_player != state->battle.last_affinity_is_player)
+        dirty = true;
     for (uint8_t i = 0u; i < PERSONA_ITEM_COUNT; i++) {
         if (g_text_cache.items[i] != state->data.items[i]) {
             dirty = true;
@@ -84,6 +90,9 @@ static bool persona_text_dirty(const persona_state_t *state)
     g_text_cache.anim_timer = state->battle.anim_timer;
     g_text_cache.turn_delay_timer = state->battle.turn_delay_timer;
     g_text_cache.enemy_turn_pending = state->battle.enemy_turn_pending;
+    memcpy(g_text_cache.message, state->message, sizeof(state->message));
+    g_text_cache.last_affinity = state->battle.last_affinity;
+    g_text_cache.last_affinity_is_player = state->battle.last_affinity_is_player;
     g_text_cache.ready = true;
     return dirty;
 }
@@ -148,6 +157,8 @@ void persona_game_render(persona_state_t *state)
         persona_draw_enemy_block(state);
         persona_draw_player_stats(state);
         persona_draw_menu(state);
+        persona_draw_message(state);
+        persona_draw_affinity(state);
         persona_flush_rows();
     }
     persona_draw_sprites(state);

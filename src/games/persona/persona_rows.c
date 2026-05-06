@@ -100,3 +100,33 @@ void persona_draw_player_stats(const persona_state_t *state)
     persona_write_u2(g_rows[PERSONA_PLAYER_LEVEL_ROW], 4u, state->data.current_fight_idx + 1u);
     persona_copy(g_rows[PERSONA_PLAYER_PERSONA_ROW], 1u, g_personas[state->battle.player.persona_idx].name, 9u);
 }
+
+void persona_draw_message(const persona_state_t *state)
+{
+    if (!state)
+        return;
+    if (state->message[0] == '\0')
+        return;
+    persona_copy(g_rows[PERSONA_MESSAGE_ROW], 1u, state->message, PERSONA_MESSAGE_MAX);
+}
+
+void persona_draw_affinity(const persona_state_t *state)
+{
+    const char *label = NULL;
+    uint8_t row = 0u;
+    uint8_t col = 0u;
+
+    if (!state)
+        return;
+    if (state->battle.last_affinity == 0)
+        return;
+    label = state->battle.last_affinity < 0 ? "WEAK" : "RESIST";
+    if (state->battle.last_affinity_is_player) {
+        row = PERSONA_PLAYER_AFFINITY_ROW;
+        col = PERSONA_PLAYER_AFFINITY_COL;
+    } else {
+        row = PERSONA_ENEMY_AFFINITY_ROW;
+        col = PERSONA_ENEMY_AFFINITY_COL;
+    }
+    persona_copy(g_rows[row], col, label, 6u);
+}
