@@ -37,8 +37,7 @@ static void persona_build_metasprite(metasprite_t *out, uint8_t base_tile, uint8
     out[3].dtile = base_tile + 3u;
     out[3].props = attrs;
 
-    /* terminator */
-    out[4].dy = 128; /* METASPR_TERM equivalent */
+    out[4].dy = metasprite_end;
 }
 
 static const metasprite_t *persona_sprite_for(metasprite_t *out,

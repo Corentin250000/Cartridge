@@ -14,86 +14,50 @@
 
 static persona_text_cache_t g_text_cache = {0};
 
+static persona_text_cache_t persona_build_text_cache(const persona_state_t *state)
+{
+    persona_text_cache_t cache = {0};
+
+    if (!state)
+        return cache;
+    cache.enemy_persona_idx = state->battle.enemy.persona_idx;
+    cache.enemy_hp = state->battle.enemy.hp;
+    cache.enemy_sp = state->battle.enemy.sp;
+    cache.player_persona_idx = state->battle.player.persona_idx;
+    cache.player_hp = state->battle.player.hp;
+    cache.player_sp = state->battle.player.sp;
+    cache.current_fight_idx = state->data.current_fight_idx;
+    cache.unlocked_personas = state->data.unlocked_personas;
+    for (uint8_t i = 0u; i < PERSONA_ITEM_COUNT; i++)
+        cache.items[i] = state->data.items[i];
+    memcpy(cache.message, state->message, sizeof(state->message));
+    cache.last_affinity = state->battle.last_affinity;
+    cache.last_affinity_is_player = state->battle.last_affinity_is_player;
+    cache.in_fight = state->battle.in_fight;
+    cache.in_persona_menu = state->battle.in_persona_menu;
+    cache.in_spell_menu = state->battle.in_spell_menu;
+    cache.in_item_menu = state->battle.in_item_menu;
+    cache.menu_idx = state->battle.menu_idx;
+    cache.spell_idx = state->battle.spell_idx;
+    cache.item_idx = state->battle.item_idx;
+    cache.anim_timer = state->battle.anim_timer;
+    cache.turn_delay_timer = state->battle.turn_delay_timer;
+    cache.enemy_turn_pending = state->battle.enemy_turn_pending;
+    cache.ready = true;
+    return cache;
+}
+
 static bool persona_text_dirty(const persona_state_t *state)
 {
+    persona_text_cache_t next = {0};
     bool dirty = false;
 
     if (!state)
         return false;
-    if (!g_text_cache.ready)
-        dirty = true;
-    if (g_text_cache.enemy_persona_idx != state->battle.enemy.persona_idx)
-        dirty = true;
-    if (g_text_cache.enemy_hp != state->battle.enemy.hp)
-        dirty = true;
-    if (g_text_cache.enemy_sp != state->battle.enemy.sp)
-        dirty = true;
-    if (g_text_cache.player_persona_idx != state->battle.player.persona_idx)
-        dirty = true;
-    if (g_text_cache.player_hp != state->battle.player.hp)
-        dirty = true;
-    if (g_text_cache.player_sp != state->battle.player.sp)
-        dirty = true;
-    if (g_text_cache.current_fight_idx != state->data.current_fight_idx)
-        dirty = true;
-    if (g_text_cache.unlocked_personas != state->data.unlocked_personas)
-        dirty = true;
-    if (g_text_cache.in_fight != state->battle.in_fight)
-        dirty = true;
-    if (g_text_cache.in_persona_menu != state->battle.in_persona_menu)
-        dirty = true;
-    if (g_text_cache.in_spell_menu != state->battle.in_spell_menu)
-        dirty = true;
-    if (g_text_cache.in_item_menu != state->battle.in_item_menu)
-        dirty = true;
-    if (g_text_cache.menu_idx != state->battle.menu_idx)
-        dirty = true;
-    if (g_text_cache.spell_idx != state->battle.spell_idx)
-        dirty = true;
-    if (g_text_cache.item_idx != state->battle.item_idx)
-        dirty = true;
-    if (g_text_cache.anim_timer != state->battle.anim_timer)
-        dirty = true;
-    if (g_text_cache.turn_delay_timer != state->battle.turn_delay_timer)
-        dirty = true;
-    if (g_text_cache.enemy_turn_pending != state->battle.enemy_turn_pending)
-        dirty = true;
-    if (memcmp(g_text_cache.message, state->message, sizeof(state->message)) != 0)
-        dirty = true;
-    if (g_text_cache.last_affinity != state->battle.last_affinity)
-        dirty = true;
-    if (g_text_cache.last_affinity_is_player != state->battle.last_affinity_is_player)
-        dirty = true;
-    for (uint8_t i = 0u; i < PERSONA_ITEM_COUNT; i++) {
-        if (g_text_cache.items[i] != state->data.items[i]) {
-            dirty = true;
-            break;
-        }
-    }
-    g_text_cache.enemy_persona_idx = state->battle.enemy.persona_idx;
-    g_text_cache.enemy_hp = state->battle.enemy.hp;
-    g_text_cache.enemy_sp = state->battle.enemy.sp;
-    g_text_cache.player_persona_idx = state->battle.player.persona_idx;
-    g_text_cache.player_hp = state->battle.player.hp;
-    g_text_cache.player_sp = state->battle.player.sp;
-    g_text_cache.current_fight_idx = state->data.current_fight_idx;
-    g_text_cache.unlocked_personas = state->data.unlocked_personas;
-    for (uint8_t i = 0u; i < PERSONA_ITEM_COUNT; i++)
-        g_text_cache.items[i] = state->data.items[i];
-    g_text_cache.in_fight = state->battle.in_fight;
-    g_text_cache.in_persona_menu = state->battle.in_persona_menu;
-    g_text_cache.in_spell_menu = state->battle.in_spell_menu;
-    g_text_cache.in_item_menu = state->battle.in_item_menu;
-    g_text_cache.menu_idx = state->battle.menu_idx;
-    g_text_cache.spell_idx = state->battle.spell_idx;
-    g_text_cache.item_idx = state->battle.item_idx;
-    g_text_cache.anim_timer = state->battle.anim_timer;
-    g_text_cache.turn_delay_timer = state->battle.turn_delay_timer;
-    g_text_cache.enemy_turn_pending = state->battle.enemy_turn_pending;
-    memcpy(g_text_cache.message, state->message, sizeof(state->message));
-    g_text_cache.last_affinity = state->battle.last_affinity;
-    g_text_cache.last_affinity_is_player = state->battle.last_affinity_is_player;
-    g_text_cache.ready = true;
+    next = persona_build_text_cache(state);
+    dirty = !g_text_cache.ready ||
+        memcmp(&g_text_cache, &next, sizeof(persona_text_cache_t)) != 0;
+    g_text_cache = next;
     return dirty;
 }
 

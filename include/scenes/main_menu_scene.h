@@ -20,6 +20,11 @@
 #define MAIN_MENU_TITLE_Y ((uint8_t)4u)
 #define MAIN_MENU_OPTION_X ((uint8_t)3u)
 
+#define MAIN_MENU_BG_TILE_START (CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_COUNT)
+#define MAIN_MENU_BG_TILE_COUNT 6u
+#define MAIN_MENU_BG_WIDTH 20u
+#define MAIN_MENU_BG_HEIGHT 18u
+
 typedef struct main_menu_state_s {
     bool initialized;
     uint8_t game_count;
