@@ -39,7 +39,7 @@ typedef struct qix_state_s {
 scene_t *qix_game_create(void);
 void qix_game_ctor(qix_state_t *state);
 void qix_game_dtor(qix_state_t *state);
-void qix_game_update(qix_state_t *state, input_t *input);
+void qix_game_update(qix_state_t *state, input_t *input, app_t *app);
 void qix_game_render(qix_state_t *state);
 
 #endif /* QIX_GAME_H_ */

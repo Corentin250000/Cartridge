@@ -16,7 +16,7 @@ static void qix_scene_update(scene_t *scene, app_t *app)
         return;
     if (!state->initialized)
         qix_game_ctor(state);
-    qix_game_update(state, &app->input);
+    qix_game_update(state, &app->input, app);
 }
 
 static void qix_scene_render(scene_t *scene, app_t *app)
