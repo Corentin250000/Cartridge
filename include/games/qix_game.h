@@ -34,6 +34,7 @@ typedef struct qix_state_s {
     qix_sprite_t sprites[QIX_SPRITE_COUNT];
     uint8_t nb_lifes;
     uint8_t captured_zone;
+    uint16_t score;
 } qix_state_t;
 
 scene_t *qix_game_create(void);

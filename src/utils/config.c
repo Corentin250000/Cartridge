@@ -9,31 +9,43 @@
 
 char *uint8_to_str(uint8_t value, char buffer[4])
 {
-	uint8_t remainder = value;
-	uint8_t hundreds = 0;
-	uint8_t tens = 0;
-	uint8_t ones = 0;
+	unsigned int val = (unsigned int)value;
+	char rev[4];
+	int idx = 0;
 
-	for (; remainder >= 100; remainder -= 100)
-		hundreds++;
-	for (; remainder >= 10; remainder -= 10)
-		tens++;
-	ones = remainder;
-	if (hundreds > 0) {
-		buffer[0] = (char) ('0' + hundreds);
-		buffer[1] = (char) ('0' + tens);
-		buffer[2] = (char) ('0' + ones);
-		buffer[3] = '\0';
+	if (val == 0) {
+		buffer[0] = '0';
+		buffer[1] = '\0';
 		return buffer;
 	}
-	if (tens > 0) {
-		buffer[0] = (char) ('0' + tens);
-		buffer[1] = (char) ('0' + ones);
-		buffer[2] = '\0';
+	while (val > 0 && idx < (int)(sizeof(rev) - 1)) {
+		rev[idx++] = (char)('0' + (val % 10u));
+		val /= 10u;
+	}
+	for (int i = 0; i < idx; ++i)
+		buffer[i] = rev[idx - 1 - i];
+	buffer[idx] = '\0';
+	return buffer;
+}
+
+char *uint16_to_str(uint16_t value, char buffer[6])
+{
+	unsigned int val = (unsigned int)value;
+	char rev[6];
+	int idx = 0;
+
+	if (val == 0) {
+		buffer[0] = '0';
+		buffer[1] = '\0';
 		return buffer;
 	}
-	buffer[0] = (char) ('0' + ones);
-	buffer[1] = '\0';
+	while (val > 0 && idx < (int)(sizeof(rev) - 1)) {
+		rev[idx++] = (char)('0' + (val % 10u));
+		val /= 10u;
+	}
+	for (int i = 0; i < idx; ++i)
+		buffer[i] = rev[idx - 1 - i];
+	buffer[idx] = '\0';
 	return buffer;
 }
 

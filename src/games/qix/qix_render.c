@@ -40,6 +40,7 @@ void qix_game_ctor(qix_state_t *state)
     state->sprites[QIX_PLAYER_SPRITE_INDEX].visible = true;
     state->nb_lifes = 3u;
     state->captured_zone = 0u;
+    state->score = 0u;
     BGP_REG = 0xE4;
     OBP0_REG = 0xE4;
     SPRITES_8x8;
@@ -71,6 +72,7 @@ void qix_game_render(qix_state_t *state)
 {
     qix_sprite_t *player = NULL;
     char captured_zone[4];
+    char score[7];
 
     if (!state || !state->initialized)
         return;
@@ -86,4 +88,6 @@ void qix_game_render(qix_state_t *state)
     }
     render_draw_text(11, 1, uint8_to_str(state->captured_zone, captured_zone));
     render_draw_text(11 + my_strlen(captured_zone), 1, "%");
+    uint16_to_str(state->score, score);
+    render_draw_text(20 - my_strlen(score), 1, score);
 }
