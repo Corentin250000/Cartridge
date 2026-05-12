@@ -83,11 +83,11 @@ void qix_game_update(qix_state_t *state, input_t *input, app_t *app)
     player = &state->sprites[QIX_PLAYER_SPRITE_INDEX];
     if (input_held(input, J_LEFT) && player->x > QIX_MIN_X - 3u)
         player->x--;
-    if (input_held(input, J_RIGHT) && player->x <= QIX_MAX_X + 3u)
+    else if (input_held(input, J_RIGHT) && player->x <= QIX_MAX_X + 3u)
         player->x++;
-    if (input_held(input, J_UP) && player->y > QIX_ARENA_MIN_Y - 3u)
+    else if (input_held(input, J_UP) && player->y > QIX_ARENA_MIN_Y - 3u)
         player->y--;
-    if (input_held(input, J_DOWN) && player->y <= QIX_MAX_Y + 3u)
+    else if (input_held(input, J_DOWN) && player->y <= QIX_MAX_Y + 3u)
         player->y++;
     if (input_pressed(input, J_A)) {
         player->x = ((QIX_MAX_X + 4u) >> 1) + 1u; // ((QIX_MAX_X + 4) / 2) + 1
