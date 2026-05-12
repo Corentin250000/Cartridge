@@ -6,6 +6,7 @@
 */
 
 #include <gb/gb.h>
+#include <gb/drawing.h>
 #include "qix_game.h"
 #include "render.h"
 #include "config.h"
@@ -26,9 +27,41 @@ static const unsigned char g_player_sprite_tile[] = {
 
 static unsigned char g_dark_bg_map[20 * 18] = {0};
 
+/* precomputed 1-pixel horizontal line tiles for each possible y offset (0..7)
+ * each tile is 8 rows x 8 pixels, encoded as 16 bytes (2 bytes per row)
+ * row bytes are 0x00/0x00 except the line row which is 0xFF/0xFF to draw black pixels
+ */
+static const unsigned char g_line_tiles[8 * 16] = {
+    /* offset 0 */
+    0xFF,0xFF, 0x00,0x00, 0x00,0x00, 0x00,0x00,
+    0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00,
+    /* offset 1 */
+    0x00,0x00, 0xFF,0xFF, 0x00,0x00, 0x00,0x00,
+    0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00,
+    /* offset 2 */
+    0x00,0x00, 0x00,0x00, 0xFF,0xFF, 0x00,0x00,
+    0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00,
+    /* offset 3 */
+    0x00,0x00, 0x00,0x00, 0x00,0x00, 0xFF,0xFF,
+    0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00,
+    /* offset 4 */
+    0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00,
+    0xFF,0xFF, 0x00,0x00, 0x00,0x00, 0x00,0x00,
+    /* offset 5 */
+    0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00,
+    0x00,0x00, 0xFF,0xFF, 0x00,0x00, 0x00,0x00,
+    /* offset 6 */
+    0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00,
+    0x00,0x00, 0x00,0x00, 0xFF,0xFF, 0x00,0x00,
+    /* offset 7 */
+    0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00,
+    0x00,0x00, 0x00,0x00, 0x00,0x00, 0xFF,0xFF
+};
+
 void qix_game_ctor(qix_state_t *state)
 {
     qix_sprite_t *player = NULL;
+    uint8_t line_tile_start = (uint8_t)(CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_COUNT);
 
     if (!state)
         return;
@@ -47,6 +80,7 @@ void qix_game_ctor(qix_state_t *state)
     vsync();
     DISPLAY_OFF;
     set_bkg_data(0, 1, g_dark_bg_tile);
+    set_bkg_data(line_tile_start, 8, g_line_tiles);
     set_bkg_tiles(0, 0, 20, 18, g_dark_bg_map);
     set_sprite_data(0, 1, g_player_sprite_tile);
     player = &state->sprites[QIX_PLAYER_SPRITE_INDEX];
@@ -84,6 +118,22 @@ static void qix_game_topbar_render(qix_state_t *state)
     render_draw_text(20 - my_strlen(score), 1, score);
 }
 
+static void qix_game_arena_render(void)
+{
+    uint8_t tile_x = 0u;
+    uint8_t tile_x_end = (uint8_t)((QIX_MAX_X - 1) >> 3);
+    uint8_t width = (uint8_t)(tile_x_end - tile_x + 1);
+    uint8_t tile_y = (uint8_t)(QIX_ARENA_MIN_Y - 1u);
+    uint8_t offset = (uint8_t)(QIX_ARENA_MIN_Y & 0x07u);
+    uint8_t line_tile_start = (uint8_t)(CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_COUNT);
+    uint8_t tile = (uint8_t)(line_tile_start + offset);
+    uint8_t tiles[20];
+
+    for (uint8_t i = 0; i < width; i++)
+        tiles[i] = tile;
+    set_bkg_tiles(tile_x, tile_y, width, 1, tiles);
+}
+
 void qix_game_render(qix_state_t *state)
 {
     qix_sprite_t *player = NULL;
@@ -96,4 +146,5 @@ void qix_game_render(qix_state_t *state)
     else
         move_sprite(player->id, 0, 0);
     qix_game_topbar_render(state);
+    qix_game_arena_render();
 }
