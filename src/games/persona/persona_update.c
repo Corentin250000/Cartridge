@@ -6,7 +6,6 @@
 */
 
 #include "persona_game.h"
-#include "persona_battle_internal.h"
 #include "memory.h"
 
 static attack_animation_t persona_anim_from_timer(uint8_t timer)

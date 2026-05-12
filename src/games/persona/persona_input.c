@@ -6,7 +6,6 @@
 */
 
 #include "persona_game.h"
-#include "persona_battle_internal.h"
 
 static uint8_t persona_wrap_prev(uint8_t value, uint8_t count)
 {

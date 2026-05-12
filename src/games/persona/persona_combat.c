@@ -6,7 +6,6 @@
 */
 
 #include "persona_game.h"
-#include "persona_battle_internal.h"
 #include "gb_random.h"
 #include "audio.h"
 #include <string.h>

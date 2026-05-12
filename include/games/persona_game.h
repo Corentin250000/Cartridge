@@ -244,5 +244,13 @@ void persona_draw_sprites(const persona_state_t *state);
 void persona_draw_message(const persona_state_t *state);
 void persona_draw_affinity(const persona_state_t *state);
 uint8_t persona_intro_length(uint8_t step);
+void persona_set_message(persona_state_t *state, const char *actor, const char *action);
+void persona_reset_affinity_feedback(battle_state_t *battle);
+void persona_queue_enemy_turn(battle_state_t *battle);
+void persona_player_attack(battle_state_t *battle, persona_state_t *state);
+void persona_player_spell(battle_state_t *battle, persona_state_t *state);
+void persona_player_item(battle_state_t *battle, persona_state_t *state);
+void persona_switch_current(battle_state_t *battle, persona_state_t *state);
+void persona_enemy_turn(persona_state_t *state);
 
 #endif /* PERSONA_GAME_H_ */
