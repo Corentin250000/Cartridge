@@ -4,6 +4,7 @@
 
 - [Coding Guideline](technical/coding-guideline.md)
 - [How To Create A New Game](technical/create-new-game.md)
+- [Persona Game](technical/persona-game.md)
 - [Optimization Techniques Currently Used](technical/optimization-techniques.md)
 
 ## Architecture

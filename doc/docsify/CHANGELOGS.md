@@ -11,6 +11,7 @@ Each changelog entry should be added as a dedicated page in `changelogs/`.
 - [2026-04-17 - Implementation of pseudo classes and core](changelogs/2026-04-17-implementation-of-pseudo-classes.md)
 - [2026-04-28 - Audio wrapper and music integration](changelogs/2026-04-28-audio-wrapper.md)
 - [2026-04-29 - Save system documentation](changelogs/2026-04-29-save-system.md)
+- [2026-05-06 - Persona game and menu](changelogs/2026-05-06-persona-game.md)
 
 ## How to add a new changelog page
 
