@@ -212,6 +212,11 @@ static const char *g_menu_labels[TERMINA_MENU_OPTION_COUNT] = {
     "LEAVE"
 };
 
+static const char *g_coin_labels[TERMINA_COIN_OPTION_COUNT] = {
+    "HEAD",
+    "TAIL"
+};
+
 static unsigned char g_blank_bg_map[20 * 18] = {0};
 static uint8_t g_current_video = TERMINA_VIDEO_NONE;
 static uint8_t g_last_text_mode = 0xFFu;
@@ -339,6 +344,27 @@ static void termina_draw_menu(termina_state_t *state)
         termina_draw_menu_line((uint8_t)(4u + (i << 1u)), i, state->cursor);
 }
 
+static void termina_draw_coinflip(termina_state_t *state)
+{
+    char line[TERMINA_TEXT_WIDTH + 1u];
+    char cursor_line[3u];
+    uint8_t i = 0;
+
+    termina_fill_line(line);
+    termina_copy_text(line, 0u, state->message);
+    render_draw_text(0u, 13u, line);
+    termina_fill_line(line);
+    termina_copy_text(line, 0u, state->sub_message);
+    render_draw_text(0u, 14u, line);
+    for (i = 0; i < TERMINA_COIN_OPTION_COUNT; i++) {
+        cursor_line[0] = (i == state->cursor) ? '>' : ' ';
+        cursor_line[1] = ' ';
+        cursor_line[2] = '\0';
+        render_draw_text(0u, (uint8_t)(16u + i), cursor_line);
+        render_draw_text(2u, (uint8_t)(16u + i), g_coin_labels[i]);
+    }
+}
+
 static void termina_clear_bottom_rows(void)
 {
     char line[TERMINA_TEXT_WIDTH + 1u];
@@ -444,6 +470,8 @@ void termina_game_render(termina_state_t *state)
         termina_clear_bottom_rows();
     if (state->mode == TERMINA_MODE_TARGET)
         termina_draw_target(state);
+    else if (state->mode == TERMINA_MODE_COINFLIP)
+        termina_draw_coinflip(state);
     else if (state->mode == TERMINA_MODE_RESULT)
         termina_draw_result(state);
     else if (state->mode == TERMINA_MODE_END)
@@ -520,6 +548,7 @@ void termina_game_ctor(termina_state_t *state)
         state->enemy_hp = TERMINA_ENEMY_MAX_HP;
         state->result_timer = 0;
         state->rng = 91u;
+        state->ultimate_pending = 0u;
         state->message = "";
         state->sub_message = "";
         state->quit_requested = false;

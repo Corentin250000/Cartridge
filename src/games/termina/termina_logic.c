@@ -26,6 +26,11 @@ static void termina_sub_hp(uint8_t *value, uint8_t damage)
         *value = 0u;
 }
 
+static uint8_t termina_block_damage(uint8_t damage)
+{
+    return (uint8_t)((damage + 4u) / 5u);
+}
+
 void termina_game_reset(termina_state_t *state)
 {
     state->mode = TERMINA_MODE_MENU;
@@ -34,6 +39,7 @@ void termina_game_reset(termina_state_t *state)
     state->enemy_hp = TERMINA_ENEMY_MAX_HP;
     state->result_timer = 0;
     state->rng = 91u;
+    state->ultimate_pending = 0u;
     state->message = "";
     state->sub_message = "";
     state->quit_requested = false;
@@ -49,6 +55,7 @@ static void termina_start_combat(termina_state_t *state)
     state->enemy_hp = TERMINA_ENEMY_MAX_HP;
     state->result_timer = 0;
     state->rng = 91u;
+    state->ultimate_pending = 0u;
     state->message = "";
     state->sub_message = "";
     state->quit_requested = false;
@@ -80,10 +87,25 @@ static const char *termina_enemy_attack(termina_state_t *state, uint8_t block,
 
     if (dodge && termina_roll(state) < 154u)
         return "DODGED";
-    if (termina_roll(state) >= 184u)
-        return "ENEMY MISS";
+    if (state->ultimate_pending) {
+        state->ultimate_pending = 0u;
+        if (block)
+            termina_sub_hp(&state->player_hp,
+                termina_block_damage(TERMINA_ULTIMATE_DAMAGE));
+        else
+            termina_sub_hp(&state->player_hp, TERMINA_ULTIMATE_DAMAGE);
+        if (state->player_hp == 0u)
+            return "ULTIMATE KO";
+        if (block)
+            return "ULT BLOCK";
+        return "ULTIMATE 50";
+    }
+    if (termina_roll(state) < TERMINA_ULTIMATE_CHANCE) {
+        state->ultimate_pending = 1u;
+        return "ULT INCOMING";
+    }
     if (block)
-        damage = (uint8_t)((damage + 3u) >> 2u);
+        damage = termina_block_damage(damage);
     termina_sub_hp(&state->player_hp, damage);
     if (state->player_hp == 0u)
         return "YOU DIED";
@@ -111,6 +133,12 @@ static void termina_finish_turn(termina_state_t *state)
 
 static void termina_attack_enemy(termina_state_t *state)
 {
+    if (state->ultimate_pending) {
+        state->message = "ATTACK";
+        state->sub_message = termina_enemy_attack(state, 0u, 0u);
+        termina_finish_turn(state);
+        return;
+    }
     termina_sub_hp(&state->enemy_hp, 22u);
     if (state->enemy_hp == 0u) {
         state->message = "ENEMY DOWN";
@@ -136,9 +164,10 @@ static void termina_choose_action(termina_state_t *state)
         return;
     }
     if (state->cursor == TERMINA_ACTION_DODGE) {
-        state->message = "DODGE";
-        state->sub_message = termina_enemy_attack(state, 0u, 1u);
-        termina_finish_turn(state);
+        state->mode = TERMINA_MODE_COINFLIP;
+        state->cursor = TERMINA_COIN_HEAD;
+        state->message = "COIN FLIP";
+        state->sub_message = "PICK SIDE";
         return;
     }
     state->menu_requested = true;
@@ -166,6 +195,29 @@ static void termina_update_menu(termina_state_t *state, input_t *input)
     termina_move_cursor(state, input, TERMINA_MENU_OPTION_COUNT);
     if (input_pressed(input, J_A) || input_pressed(input, J_START))
         termina_choose_menu(state);
+}
+
+static void termina_resolve_coinflip(termina_state_t *state)
+{
+    uint8_t result = (uint8_t)(termina_roll(state) & 1u);
+
+    if (result == state->cursor) {
+        state->ultimate_pending = 0u;
+        state->message = "COIN WON";
+        state->sub_message = "DODGED";
+        termina_finish_turn(state);
+        return;
+    }
+    state->message = "COIN LOST";
+    state->sub_message = termina_enemy_attack(state, 0u, 0u);
+    termina_finish_turn(state);
+}
+
+static void termina_update_coinflip(termina_state_t *state, input_t *input)
+{
+    termina_move_cursor(state, input, TERMINA_COIN_OPTION_COUNT);
+    if (input_pressed(input, J_A) || input_pressed(input, J_START))
+        termina_resolve_coinflip(state);
 }
 
 static void termina_update_result(termina_state_t *state)
@@ -213,6 +265,10 @@ void termina_game_update(termina_state_t *state, input_t *input)
         if (input_pressed(input, J_A) || input_pressed(input, J_START))
             state->result_timer = 1u;
         termina_update_result(state);
+        return;
+    }
+    if (state->mode == TERMINA_MODE_COINFLIP) {
+        termina_update_coinflip(state, input);
         return;
     }
     if (state->mode == TERMINA_MODE_TARGET) {

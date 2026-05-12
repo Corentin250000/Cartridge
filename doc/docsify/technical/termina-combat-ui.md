@@ -53,6 +53,24 @@ The target screen displays:
 
 Confirming the target attacks Henry. Pressing `B` returns to the action menu.
 
+### Coinflip screen
+
+Selecting `DODGE` opens a coinflip screen. During this screen, the normal
+combat actions are hidden and only `HEAD` and `TAIL` can be selected.
+
+Winning the coinflip displays a success message and fully dodges the next enemy
+move. Losing the coinflip displays a failure message and takes the full damage
+from that move.
+
+`BLOCK` is separate from the coinflip and reduces incoming damage by `80%`.
+Enemy attacks do not miss automatically.
+
+Henry's ultimate attack is telegraphed one enemy turn before it lands. The
+warning message is `ULT INCOMING`; the next unresolved enemy attack deals
+exactly `50` damage unless the player wins the dodge coinflip and avoids that
+incoming move. Its chance is controlled by `TERMINA_ULTIMATE_CHANCE`, currently
+set to about `1/50`.
+
 ## Rendering strategy
 
 Marco is rendered as background tiles. This keeps the player visible without
@@ -88,6 +106,7 @@ The combat loop uses small mode values:
 
 - `TERMINA_MODE_MENU` for the dedicated Termina menu
 - `TERMINA_MODE_ACTION` for the action menu
+- `TERMINA_MODE_COINFLIP` for the dodge coinflip
 - `TERMINA_MODE_TARGET` for target selection after `ATTACK`
 - `TERMINA_MODE_RESULT` for short combat feedback
 - `TERMINA_MODE_END` for win/loss and retry
@@ -95,6 +114,9 @@ The combat loop uses small mode values:
 The state stores HP, current mode, cursor position, result timer, and short
 message pointers. The values are intentionally compact for Game Boy memory
 constraints.
+
+The ultimate warning uses a single `uint8_t` flag, `ultimate_pending`, instead
+of a larger queued action structure.
 
 ## Controls
 
@@ -104,6 +126,9 @@ constraints.
 - `A` or `START` confirms the current action.
 - `ATTACK` opens the target screen.
 - `A` or `START` confirms Henry as the target.
+- `DODGE` opens the coinflip screen.
+- On the coinflip screen, `UP` and `DOWN` select `HEAD` or `TAIL`.
+- On the coinflip screen, `A` or `START` confirms the selected side.
 - `B` leaves the target screen.
 - `LEAVE` returns from combat to the Termina title menu.
 - `START` restarts after a win or loss.

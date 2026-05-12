@@ -49,7 +49,7 @@ state, sprite/tile based rendering, and a simple turn-based combat loop.
   - `LEAVE`
 - `NEW GAME` starts the Termina combat.
 - `OPTIONS` is present but intentionally has no behavior yet.
-- `LEAVE` returns to the Termina title menu during combat.
+- `LEAVE` returns to the global game menu from the Termina title menu.
 
 ### Combat loop
 
@@ -61,9 +61,16 @@ state, sprite/tile based rendering, and a simple turn-based combat loop.
   - `LEAVE`
 - `ATTACK` now opens the target selection interface.
 - Confirming Henry in the target interface damages the enemy.
-- `BLOCK` reduces incoming enemy damage.
-- `DODGE` gives a chance to avoid the enemy attack.
-- `LEAVE` returns to the global game menu.
+- `BLOCK` reduces incoming enemy damage by `80%`.
+- `DODGE` opens a Fear and Hunger style coinflip with `HEAD` and `TAIL`.
+- Winning the coinflip fully dodges the next enemy move.
+- Losing the coinflip lets the enemy move hit for full damage.
+- Henry has a rare ultimate attack that first warns the player with
+  `ULT INCOMING`, then deals exactly `50` damage on the next enemy attack.
+- Henry's ultimate chance is set to about `1/50`.
+- Enemy attacks no longer miss by themselves; the player must use `BLOCK` or
+  win the dodge coinflip to reduce or avoid damage.
+- `LEAVE` returns to the Termina title menu during combat.
 - Added win/loss state handling and `START` retry.
 
 ### Controls
@@ -81,6 +88,8 @@ state, sprite/tile based rendering, and a simple turn-based combat loop.
 - Moved player HP from the main action screen to the target selection screen.
 - Moved enemy HP from the main status text to the space under Henry.
 - Replaced the old `GIVEUP` combat action with `LEAVE`.
+- Added `TERMINA_MODE_COINFLIP` so the normal action menu is hidden while the
+  player resolves a dodge coinflip.
 - Cached combat text rendering so in-game text is only rewritten when the state
   changes, matching the Termina menu behavior and avoiding flicker.
 - Kept data compact by using `uint8_t` state values and static tile data.
