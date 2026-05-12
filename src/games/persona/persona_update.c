@@ -59,6 +59,11 @@ static void persona_resolve_turn(persona_state_t *state, battle_state_t *battle,
         persona_enemy_turn(state);
         return;
     }
+    if (battle->player_turn && !battle->enemy_turn_pending &&
+        battle->turn_delay_timer == 0u && battle->anim_timer == 0u &&
+        battle->last_affinity_is_player && battle->last_affinity != 0) {
+        persona_reset_affinity_feedback(battle);
+    }
     if (battle->player_turn && battle->turn_delay_timer == 0u && !battle->enemy_turn_pending)
         persona_handle_input(battle, input, state);
 }
@@ -81,11 +86,18 @@ static void persona_finalize_battle_state(persona_state_t *state, battle_state_t
 void persona_game_update(persona_state_t *state, input_t *input)
 {
     battle_state_t *battle = NULL;
+    uint8_t intro_max = 0u;
 
     if (!state || !state->initialized || !input)
         return;
+    if (state->intro_active) {
+        intro_max = persona_intro_length(state->intro_step);
+        render_typewriter_update(&state->intro_writer, intro_max);
+        persona_handle_intro_input(state, input);
+        return;
+    }
     battle = &state->battle;
-    if (battle->in_fight)
+    if (!state->intro_active)
         battle->idle_anim_tick++;
     persona_update_animations(battle);
     if (battle->turn_delay_timer > 0u)

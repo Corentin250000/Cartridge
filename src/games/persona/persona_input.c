@@ -121,6 +121,41 @@ void persona_handle_input(battle_state_t *battle, input_t *input, persona_state_
         return;
     if (!battle->player_turn || !battle->in_fight || battle->enemy_turn_pending)
         return;
+    if (input_pressed(input, J_START)) {
+        state->request_menu = true;
+        return;
+    }
 
     persona_handle_menu_input(battle, input, state);
+}
+
+void persona_handle_intro_input(persona_state_t *state, input_t *input)
+{
+    uint8_t intro_max = 0u;
+    bool advance = false;
+
+    if (!state || !input)
+        return;
+    if (input_pressed(input, J_START)) {
+        state->request_menu = true;
+        return;
+    }
+    if (!input_pressed(input, J_A))
+        return;
+    intro_max = persona_intro_length(state->intro_step);
+    if (!render_typewriter_done(&state->intro_writer, intro_max)) {
+        render_typewriter_finish(&state->intro_writer, intro_max);
+    } else if ((uint8_t)(state->intro_step + 1u) >= PERSONA_INTRO_STEP_COUNT) {
+        state->intro_active = false;
+        state->intro_step = 0u;
+    } else {
+        state->intro_step++;
+        advance = true;
+    }
+    if (state->intro_active && advance) {
+        intro_max = persona_intro_length(state->intro_step);
+        render_typewriter_reset(&state->intro_writer, PERSONA_INTRO_CHAR_DELAY);
+        if (intro_max > 0u)
+            state->intro_writer.revealed = 1u;
+    }
 }

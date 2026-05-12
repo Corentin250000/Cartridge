@@ -21,7 +21,7 @@ const persona_def_t g_personas[PERSONA_COUNT] = {
     {"JackFrost", 80u, 60u, {0, 1, -1}, {SPELL_PHYS, SPELL_BUFU, SPELL_NONE}},
     {"PyroJack", 90u, 55u, {0, 1, -1}, {SPELL_PHYS, SPELL_AGI, SPELL_NONE}},
     {"Pixie", 70u, 80u, {-1, 0, 1}, {SPELL_PHYS, SPELL_BUFU, SPELL_AGI}},
-    {"Succubus", 85u, 65u, {0, 0, 0}, {SPELL_PHYS, SPELL_AGI, SPELL_BUFU}},
+    {"Succubus", 80u, 45u, {0, -1, 0}, {SPELL_PHYS, SPELL_AGI, SPELL_NONE}},
     {"Seraph", 110u, 45u, {1, 1, -1}, {SPELL_PHYS, SPELL_AGI, SPELL_NONE}},
 };
 

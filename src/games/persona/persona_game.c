@@ -24,6 +24,12 @@ static void persona_scene_update(scene_t *scene, app_t *app)
 
     persona_game_update(state, &dummy_input);
 
+    if (state->request_menu) {
+        state->request_menu = false;
+        scene_manager_transition_to(&app->scenes, persona_menu_scene_create(), &app->audio);
+        return;
+    }
+
     if (!state->battle.in_fight && state->data.current_fight_idx >= PERSONA_FIGHT_COUNT) {
         if (state->win_ack_ready && input_pressed(&app->input, J_A)) {
             memory_clear_data(PERSONA_GAME_NAME);

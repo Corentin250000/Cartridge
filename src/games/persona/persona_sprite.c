@@ -68,6 +68,11 @@ void persona_draw_sprites(const persona_state_t *state)
 {
     if (!state)
         return;
+    if (state->intro_active) {
+        hide_sprites_range(PERSONA_PLAYER_SPRITE_INDEX,
+            (uint8_t)(PERSONA_PLAYER_SPRITE_INDEX + PERSONA_SPRITE_COUNT - 1u));
+        return;
+    }
     static metasprite_t g_player_metasprite[5];
     static metasprite_t g_enemy_metasprite[5];
     const metasprite_t *player = persona_sprite_for(g_player_metasprite,
@@ -94,4 +99,5 @@ void persona_draw_sprites(const persona_state_t *state)
         hide_metasprite(enemy, PERSONA_ENEMY_SPRITE_INDEX);
     else
         move_metasprite(enemy, 0u, PERSONA_ENEMY_SPRITE_INDEX, enemy_x, enemy_y);
+
 }

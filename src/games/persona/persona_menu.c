@@ -22,6 +22,29 @@ static const char *const g_item_names[PERSONA_ITEM_COUNT] = {
     "BSP"
 };
 
+static const char *const g_intro_text[PERSONA_INTRO_STEP_COUNT][PERSONA_INTRO_LINE_COUNT] = {
+    {"WELCOME TO THE    ", "VELVET ROOM.      ", "A PLACE BETWEEN   ", "DREAM & REALITY  ."},
+    {"YOU ARE HERE TO   ", "FACE YOUR OWN     ", "REHABILITATION    ", "AND FREEDOM      ."},
+    {"YOUR SOUL IS      ", "BOUND IN CHAINS   ", "PROVE YOUR WORTH  ", "TO BREAK THEM    ."},
+    {"I AM IGOR...      ", "YOUR HOST HERE.   ", "WELCOME, MY       ", "DEAR INMATE...   ."},
+    {"YOU ACCEPTED      ", "THE CONTRACT      ", "NOW FULFILL YOUR  ", "SENTENCE HERE    ."},
+    {"AWAKEN YOUR       ", "PERSONA NOW.      ", "THE TRIAL OF      ", "HEART BEGINS     ."},
+};
+
+
+uint8_t persona_intro_length(uint8_t step)
+{
+    size_t len = 0u;
+
+    if (step >= PERSONA_INTRO_STEP_COUNT)
+        return 0u;
+    for (uint8_t i = 0u; i < PERSONA_INTRO_LINE_COUNT; i++)
+        len += strlen(g_intro_text[step][i]);
+    if (len > 255u)
+        return 255u;
+    return (uint8_t)len;
+}
+
 static bool persona_show_menu_cursor(const persona_state_t *state)
 {
     if (!state)
@@ -48,6 +71,24 @@ static void persona_clear_menu_rows(void)
         for (uint8_t col = PERSONA_MENU_SEL_COL; col < PERSONA_ROW_WIDTH; col++)
             g_rows[row][col] = ' ';
     }
+}
+
+static void persona_draw_intro_panel(const persona_state_t *state)
+{
+    uint8_t step = 0u;
+    char *rows[PERSONA_INTRO_LINE_COUNT] = {NULL};
+
+    if (!state)
+        return;
+    persona_clear_menu_rows();
+    step = state->intro_step;
+    if (step >= PERSONA_INTRO_STEP_COUNT)
+        step = (uint8_t)(PERSONA_INTRO_STEP_COUNT - 1u);
+    for (uint8_t i = 0u; i < PERSONA_INTRO_LINE_COUNT; i++) {
+        rows[i] = g_rows[(uint8_t)(PERSONA_MENU_START_ROW + i)];
+    }
+    render_typewriter_draw_centered_lines(rows, PERSONA_ROW_WIDTH,
+        g_intro_text[step], PERSONA_INTRO_LINE_COUNT, &state->intro_writer);
 }
 
 static void persona_draw_root_menu_panel(const persona_state_t *state)
@@ -123,6 +164,10 @@ void persona_draw_menu(const persona_state_t *state)
 {
     if (!state)
         return;
+    if (state->intro_active) {
+        persona_draw_intro_panel(state);
+        return;
+    }
     if (!state->battle.in_fight) {
         persona_clear_menu_rows();
         if (state->data.current_fight_idx >= PERSONA_FIGHT_COUNT) {

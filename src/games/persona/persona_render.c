@@ -43,6 +43,9 @@ static persona_text_cache_t persona_build_text_cache(const persona_state_t *stat
     cache.anim_timer = state->battle.anim_timer;
     cache.turn_delay_timer = state->battle.turn_delay_timer;
     cache.enemy_turn_pending = state->battle.enemy_turn_pending;
+    cache.intro_active = state->intro_active;
+    cache.intro_step = state->intro_step;
+    cache.intro_revealed = state->intro_writer.revealed;
     cache.ready = true;
     return cache;
 }
@@ -64,6 +67,7 @@ static bool persona_text_dirty(const persona_state_t *state)
 void persona_game_ctor(persona_state_t *state)
 {
     uint16_t out_size = 0;
+    bool new_game = false;
 
     if (!state)
         return;
@@ -71,12 +75,18 @@ void persona_game_ctor(persona_state_t *state)
     state->initialized = true;
     state->win_ack_ready = false;
     g_text_cache.ready = false;
+    persona_reset_row_cache();
     if (memory_load_data(PERSONA_GAME_NAME, &state->data,
         (uint16_t)sizeof(state->data), &out_size) == false ||
         out_size != sizeof(state->data)) {
         persona_init_data(state);
+        new_game = true;
     }
     persona_start_fight(state, &state->battle);
+    state->intro_active = new_game;
+    state->intro_step = 0u;
+    render_typewriter_reset(&state->intro_writer, PERSONA_INTRO_CHAR_DELAY);
+    state->request_menu = false;
 
     BGP_REG = 0xE4;
     OBP0_REG = 0xE4;
@@ -118,11 +128,15 @@ void persona_game_render(persona_state_t *state)
     text_dirty = persona_text_dirty(state);
     if (text_dirty) {
         persona_reset_rows();
-        persona_draw_enemy_block(state);
-        persona_draw_player_stats(state);
+        if (!state->intro_active) {
+            persona_draw_enemy_block(state);
+            persona_draw_player_stats(state);
+        }
         persona_draw_menu(state);
-        persona_draw_message(state);
-        persona_draw_affinity(state);
+        if (!state->intro_active) {
+            persona_draw_message(state);
+            persona_draw_affinity(state);
+        }
         persona_flush_rows();
     }
     persona_draw_sprites(state);

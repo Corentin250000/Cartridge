@@ -10,6 +10,7 @@
 
 #include <stdbool.h>
 #include <stdint.h>
+#include <string.h>
 #include "scene.h"
 #include "input.h"
 #include "render.h"
@@ -75,6 +76,9 @@
 #define PERSONA_ATTACK_ANIM_CHARGE_END 8u
 #define PERSONA_ATTACK_ANIM_STRIKE_END 4u
 #define PERSONA_TURN_DELAY_FRAMES 60u
+#define PERSONA_INTRO_STEP_COUNT 6u
+#define PERSONA_INTRO_LINE_COUNT 4u
+#define PERSONA_INTRO_CHAR_DELAY 2u
 #define PERSONA_PLAYER_BASE_X 36u
 #define PERSONA_PLAYER_BASE_Y 68u
 #define PERSONA_ENEMY_BASE_X 124u
@@ -172,6 +176,10 @@ typedef struct persona_state_s {
     persona_save_t data;
     battle_state_t battle;
     char message[19];
+    bool intro_active;
+    uint8_t intro_step;
+    render_typewriter_t intro_writer;
+    bool request_menu;
     bool win_ack_ready;
 } persona_state_t;
 
@@ -199,6 +207,9 @@ typedef struct {
     uint8_t anim_timer;
     uint8_t turn_delay_timer;
     bool enemy_turn_pending;
+    bool intro_active;
+    uint8_t intro_step;
+    uint8_t intro_revealed;
 } persona_text_cache_t;
 
 extern const spell_t g_spells[SPELL_COUNT];
@@ -217,6 +228,7 @@ void gain_victory_rewards(persona_state_t *state);
 int8_t get_affinity(const persona_def_t *persona, element_t elem);
 void apply_damage(battle_entity_t *target, uint8_t dmg);
 void persona_handle_input(battle_state_t *battle, input_t *input, persona_state_t *state);
+void persona_handle_intro_input(persona_state_t *state, input_t *input);
 void persona_load_assets(void);
 uint8_t persona_bg_tile_at(uint8_t x, uint8_t y);
 void persona_copy(char *line, uint8_t pos, const char *text, uint8_t max);
@@ -231,5 +243,6 @@ void persona_draw_menu(const persona_state_t *state);
 void persona_draw_sprites(const persona_state_t *state);
 void persona_draw_message(const persona_state_t *state);
 void persona_draw_affinity(const persona_state_t *state);
+uint8_t persona_intro_length(uint8_t step);
 
 #endif /* PERSONA_GAME_H_ */
