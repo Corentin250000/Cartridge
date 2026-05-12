@@ -33,14 +33,14 @@ void qix_game_ctor(qix_state_t *state)
     if (!state)
         return;
     state->initialized = true;
-    state->sprites[QIX_PLAYER_SPRITE_INDEX].id = 0;
-    state->sprites[QIX_PLAYER_SPRITE_INDEX].tile = 0;
+    state->sprites[QIX_PLAYER_SPRITE_INDEX].id = 0x00u;
+    state->sprites[QIX_PLAYER_SPRITE_INDEX].tile = 0x00u;
     state->sprites[QIX_PLAYER_SPRITE_INDEX].x = ((QIX_MAX_X + 4u) >> 1) + 1u;
     state->sprites[QIX_PLAYER_SPRITE_INDEX].y = QIX_MAX_Y + 4u;
     state->sprites[QIX_PLAYER_SPRITE_INDEX].visible = true;
-    state->nb_lifes = 3u;
-    state->captured_zone = 0u;
-    state->score = 0u;
+    state->nb_lifes = 0x03u;
+    state->captured_zone = 0x00u;
+    state->score = 0x0000u;
     BGP_REG = 0xE4;
     OBP0_REG = 0xE4;
     SPRITES_8x8;
@@ -68,19 +68,11 @@ void qix_game_dtor(qix_state_t *state)
     state->initialized = false;
 }
 
-void qix_game_render(qix_state_t *state)
+static void qix_game_topbar_render(qix_state_t *state)
 {
-    qix_sprite_t *player = NULL;
     char captured_zone[4];
     char score[7];
 
-    if (!state || !state->initialized)
-        return;
-    player = &state->sprites[QIX_PLAYER_SPRITE_INDEX];
-    if (player->visible)
-        move_sprite(player->id, player->x, player->y);
-    else
-        move_sprite(player->id, 0, 0);
     render_draw_text(0, 1, "QIX 75%");
     for (uint8_t i = 0; i < state->nb_lifes; i++) {
         set_sprite_tile(i + 1, 0);
@@ -90,4 +82,18 @@ void qix_game_render(qix_state_t *state)
     render_draw_text(11 + my_strlen(captured_zone), 1, "%");
     uint16_to_str(state->score, score);
     render_draw_text(20 - my_strlen(score), 1, score);
+}
+
+void qix_game_render(qix_state_t *state)
+{
+    qix_sprite_t *player = NULL;
+
+    if (!state || !state->initialized)
+        return;
+    player = &state->sprites[QIX_PLAYER_SPRITE_INDEX];
+    if (player->visible)
+        move_sprite(player->id, player->x, player->y);
+    else
+        move_sprite(player->id, 0, 0);
+    qix_game_topbar_render(state);
 }
