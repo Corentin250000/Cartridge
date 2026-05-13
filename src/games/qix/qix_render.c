@@ -24,6 +24,38 @@ static const unsigned char g_player_sprite_tile[] = {
     0x10, 0x10, 0x00, 0x00
 };
 
+static const unsigned char g_sparx_sprite_tiles[] = {
+    0x00, 0x00, 0x10, 0x10,
+    0x38, 0x38, 0x7C, 0x7C,
+    0x38, 0x38, 0x10, 0x10,
+    0x00, 0x00, 0x00, 0x00,
+
+    0x00, 0x00, 0x08, 0x08,
+    0x1C, 0x1C, 0x3E, 0x3E,
+    0x1C, 0x1C, 0x08, 0x08,
+    0x04, 0x04, 0x00, 0x00,
+
+    0x10, 0x10, 0x54, 0x54,
+    0x38, 0x38, 0xFE, 0xFE,
+    0x38, 0x38, 0x54, 0x54,
+    0x10, 0x10, 0x00, 0x00,
+
+    0x00, 0x00, 0x28, 0x28,
+    0x7C, 0x7C, 0xEE, 0xEE,
+    0x7C, 0x7C, 0x28, 0x28,
+    0x00, 0x00, 0x00, 0x00,
+
+    0x10, 0x10, 0x10, 0x10,
+    0x38, 0x38, 0x7C, 0x7C,
+    0x38, 0x38, 0x10, 0x10,
+    0x10, 0x10, 0x00, 0x00,
+
+    0x00, 0x00, 0x44, 0x44,
+    0x28, 0x28, 0xFE, 0xFE,
+    0x28, 0x28, 0x44, 0x44,
+    0x00, 0x00, 0x00, 0x00
+};
+
 static unsigned char g_dark_bg_map[20 * 18] = {0};
 
 static const unsigned char g_line_tiles[8 * 16] = {
@@ -108,9 +140,17 @@ void qix_game_ctor(qix_state_t *state)
     state->sprites[QIX_PLAYER_SPRITE_INDEX].x = ((QIX_MAX_X + 4u) >> 1) + 1u;
     state->sprites[QIX_PLAYER_SPRITE_INDEX].y = QIX_MAX_Y + 4u;
     state->sprites[QIX_PLAYER_SPRITE_INDEX].visible = true;
+    state->sprites[QIX_SPARX_SPRITE_INDEX].id = 0x01u;
+    state->sprites[QIX_SPARX_SPRITE_INDEX].tile = 0x01u;
+    state->sprites[QIX_SPARX_SPRITE_INDEX].x = QIX_MIN_X - 3u;
+    state->sprites[QIX_SPARX_SPRITE_INDEX].y = QIX_ARENA_MIN_Y - 3u;
+    state->sprites[QIX_SPARX_SPRITE_INDEX].visible = true;
     state->nb_lifes = 0x03u;
     state->captured_zone = 0x00u;
     state->score = 0x0000u;
+    state->sparx_direction = 0x00u;
+    state->sparx_frame = 0x00u;
+    state->sparx_move_tick = 0x00u;
     BGP_REG = 0xE4;
     OBP0_REG = 0xE4;
     SPRITES_8x8;
@@ -122,12 +162,18 @@ void qix_game_ctor(qix_state_t *state)
     set_bkg_data((uint8_t)(line_tile_start + 16u), 4, g_corner_tiles);
     set_bkg_tiles(0, 0, 20, 18, g_dark_bg_map);
     set_sprite_data(0, 1, g_player_sprite_tile);
+    set_sprite_data(1, 6, g_sparx_sprite_tiles);
     player = &state->sprites[QIX_PLAYER_SPRITE_INDEX];
     set_sprite_tile(player->id, player->tile);
     if (player->visible)
         move_sprite(player->id, player->x, player->y);
     else
         move_sprite(player->id, 0, 0);
+    set_sprite_tile(state->sprites[QIX_SPARX_SPRITE_INDEX].id, state->sprites[QIX_SPARX_SPRITE_INDEX].tile);
+    if (state->sprites[QIX_SPARX_SPRITE_INDEX].visible)
+        move_sprite(state->sprites[QIX_SPARX_SPRITE_INDEX].id, state->sprites[QIX_SPARX_SPRITE_INDEX].x, state->sprites[QIX_SPARX_SPRITE_INDEX].y);
+    else
+        move_sprite(state->sprites[QIX_SPARX_SPRITE_INDEX].id, 0, 0);
     DISPLAY_ON;
     SHOW_BKG;
     SHOW_SPRITES;
@@ -148,8 +194,8 @@ static void qix_game_topbar_render(qix_state_t *state)
 
     render_draw_text(0, 1, "QIX 75%");
     for (uint8_t i = 0; i < state->nb_lifes; i++) {
-        set_sprite_tile(i + 1, 0);
-        move_sprite(i + 1, 62u + ((i + 1) << 3), 24u);
+        set_sprite_tile(i + 2u, 0);
+        move_sprite(i + 2u, 62u + ((i + 1u) << 3), 24u);
     }
     render_draw_text(11, 1, uint8_to_str(state->captured_zone, captured_zone));
     render_draw_text(11 + my_strlen(captured_zone), 1, "%");
@@ -208,14 +254,21 @@ static void qix_game_arena_render(void)
 void qix_game_render(qix_state_t *state)
 {
     qix_sprite_t *player = NULL;
+    qix_sprite_t *sparx = NULL;
 
     if (!state || !state->initialized)
         return;
     player = &state->sprites[QIX_PLAYER_SPRITE_INDEX];
+    sparx = &state->sprites[QIX_SPARX_SPRITE_INDEX];
     if (player->visible)
         move_sprite(player->id, player->x, player->y);
     else
         move_sprite(player->id, 0, 0);
+    set_sprite_tile(sparx->id, (uint8_t)(1u + state->sparx_frame));
+    if (sparx->visible)
+        move_sprite(sparx->id, sparx->x, sparx->y);
+    else
+        move_sprite(sparx->id, 0, 0);
     qix_game_topbar_render(state);
     qix_game_arena_render();
 }

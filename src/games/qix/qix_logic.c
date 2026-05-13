@@ -16,7 +16,6 @@ static const uint8_t g_qix_game_music[QIX_GAME_MUSIC_LENGTH][AUDIO_REG_COUNT] = 
     {0x00, 0x80, 0xF2, 0x21, 0x87},
     {0x00, 0x80, 0xF2, 0x2D, 0x87},
     {0x00, 0x80, 0xF2, 0x39, 0x87},
-
     {0x00, 0x80, 0xF2, 0x2D, 0x87},
     {0x00, 0x80, 0xF2, 0x21, 0x87},
     {0x00, 0x80, 0xF2, 0x15, 0x87},
@@ -73,6 +72,60 @@ static const uint8_t g_qix_game_music[QIX_GAME_MUSIC_LENGTH][AUDIO_REG_COUNT] = 
     {0x00, 0x80, 0xF2, 0x00, 0x00}
 };
 
+enum qix_sparx_direction_e {
+    QIX_SPARX_RIGHT = 0u,
+    QIX_SPARX_DOWN = 1u,
+    QIX_SPARX_LEFT = 2u,
+    QIX_SPARX_UP = 3u
+};
+
+static void qix_game_update_sparx(qix_state_t *state)
+{
+    qix_sprite_t *sparx = NULL;
+
+    if (!state)
+        return;
+    sparx = &state->sprites[QIX_SPARX_SPRITE_INDEX];
+    if (!sparx->visible)
+        return;
+    state->sparx_move_tick++;
+    if (state->sparx_move_tick < 2u)
+        return;
+    state->sparx_move_tick = 0x00u;
+    if (state->sparx_direction == QIX_SPARX_RIGHT) {
+        if (sparx->x < QIX_MAX_X + 3u)
+            sparx->x++;
+        else {
+            state->sparx_direction = QIX_SPARX_DOWN;
+            sparx->y++;
+        }
+    } else if (state->sparx_direction == QIX_SPARX_DOWN) {
+        if (sparx->y < QIX_MAX_Y + 3u)
+            sparx->y++;
+        else {
+            state->sparx_direction = QIX_SPARX_LEFT;
+            sparx->x--;
+        }
+    } else if (state->sparx_direction == QIX_SPARX_LEFT) {
+        if (sparx->x > QIX_MIN_X - 3u)
+            sparx->x--;
+        else {
+            state->sparx_direction = QIX_SPARX_UP;
+            sparx->y--;
+        }
+    } else {
+        if (sparx->y > QIX_ARENA_MIN_Y - 3u)
+            sparx->y--;
+        else {
+            state->sparx_direction = QIX_SPARX_RIGHT;
+            sparx->x++;
+        }
+    }
+    state->sparx_frame++;
+    if (state->sparx_frame >= 6u)
+        state->sparx_frame = 0u;
+}
+
 void qix_game_update(qix_state_t *state, input_t *input, app_t *app)
 {
     qix_sprite_t *player = NULL;
@@ -93,4 +146,5 @@ void qix_game_update(qix_state_t *state, input_t *input, app_t *app)
         player->x = ((QIX_MAX_X + 4u) >> 1) + 1u; // ((QIX_MAX_X + 4) / 2) + 1
         player->y = QIX_MAX_Y + 4u;
     }
+    qix_game_update_sparx(state);
 }

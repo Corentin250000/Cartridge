@@ -19,7 +19,8 @@
 #define QIX_MAX_Y ((uint8_t)152u)
 #define QIX_ARENA_MIN_Y ((uint8_t)35u)
 #define QIX_PLAYER_SPRITE_INDEX ((uint8_t)0u)
-#define QIX_SPRITE_COUNT ((uint8_t)1u)
+#define QIX_SPARX_SPRITE_INDEX ((uint8_t)1u)
+#define QIX_SPRITE_COUNT ((uint8_t)2u)
 
 typedef struct qix_sprite_s {
     uint8_t id;
@@ -35,6 +36,9 @@ typedef struct qix_state_s {
     uint8_t nb_lifes;
     uint8_t captured_zone;
     uint16_t score;
+    uint8_t sparx_direction;
+    uint8_t sparx_frame;
+    uint8_t sparx_move_tick;
 } qix_state_t;
 
 scene_t *qix_game_create(void);
