@@ -6,7 +6,6 @@
 */
 
 #include <gb/gb.h>
-#include <gb/drawing.h>
 #include "qix_game.h"
 #include "render.h"
 #include "config.h"
@@ -27,10 +26,6 @@ static const unsigned char g_player_sprite_tile[] = {
 
 static unsigned char g_dark_bg_map[20 * 18] = {0};
 
-/* precomputed 1-pixel horizontal line tiles for each possible y offset (0..7)
- * each tile is 8 rows x 8 pixels, encoded as 16 bytes (2 bytes per row)
- * row bytes are 0x00/0x00 except the line row which is 0xFF/0xFF to draw black pixels
- */
 static const unsigned char g_line_tiles[8 * 16] = {
     /* offset 0 */
     0xFF,0xFF, 0x00,0x00, 0x00,0x00, 0x00,0x00,
@@ -58,6 +53,48 @@ static const unsigned char g_line_tiles[8 * 16] = {
     0x00,0x00, 0x00,0x00, 0x00,0x00, 0xFF,0xFF
 };
 
+static const unsigned char g_vline_tiles[8 * 16] = {
+    /* offset 0 */
+    0x80,0x80, 0x80,0x80, 0x80,0x80, 0x80,0x80,
+    0x80,0x80, 0x80,0x80, 0x80,0x80, 0x80,0x80,
+    /* offset 1 */
+    0x40,0x40, 0x40,0x40, 0x40,0x40, 0x40,0x40,
+    0x40,0x40, 0x40,0x40, 0x40,0x40, 0x40,0x40,
+    /* offset 2 */
+    0x20,0x20, 0x20,0x20, 0x20,0x20, 0x20,0x20,
+    0x20,0x20, 0x20,0x20, 0x20,0x20, 0x20,0x20,
+    /* offset 3 */
+    0x10,0x10, 0x10,0x10, 0x10,0x10, 0x10,0x10,
+    0x10,0x10, 0x10,0x10, 0x10,0x10, 0x10,0x10,
+    /* offset 4 */
+    0x08,0x08, 0x08,0x08, 0x08,0x08, 0x08,0x08,
+    0x08,0x08, 0x08,0x08, 0x08,0x08, 0x08,0x08,
+    /* offset 5 */
+    0x04,0x04, 0x04,0x04, 0x04,0x04, 0x04,0x04,
+    0x04,0x04, 0x04,0x04, 0x04,0x04, 0x04,0x04,
+    /* offset 6 */
+    0x02,0x02, 0x02,0x02, 0x02,0x02, 0x02,0x02,
+    0x02,0x02, 0x02,0x02, 0x02,0x02, 0x02,0x02,
+    /* offset 7 */
+    0x01,0x01, 0x01,0x01, 0x01,0x01, 0x01,0x01,
+    0x01,0x01, 0x01,0x01, 0x01,0x01, 0x01,0x01
+};
+
+static const unsigned char g_corner_tiles[4 * 16] = {
+    /* top-left: horizontal at y offset 3 + vertical at x offset 0 */
+    0x00,0x00, 0x00,0x00, 0x00,0x00, 0xFF,0xFF,
+    0x80,0x80, 0x80,0x80, 0x80,0x80, 0x80,0x80,
+    /* top-right: horizontal at y offset 3 + vertical at x offset 7 */
+    0x00,0x00, 0x00,0x00, 0x00,0x00, 0xFF,0xFF,
+    0x01,0x01, 0x01,0x01, 0x01,0x01, 0x01,0x01,
+    /* bottom-left: horizontal at y offset 7 + vertical at x offset 0 */
+    0x80,0x80, 0x80,0x80, 0x80,0x80, 0x80,0x80,
+    0x80,0x80, 0x80,0x80, 0x80,0x80, 0xFF,0xFF,
+    /* bottom-right: horizontal at y offset 7 + vertical at x offset 7 */
+    0x01,0x01, 0x01,0x01, 0x01,0x01, 0x01,0x01,
+    0x01,0x01, 0x01,0x01, 0x01,0x01, 0xFF,0xFF
+};
+
 void qix_game_ctor(qix_state_t *state)
 {
     qix_sprite_t *player = NULL;
@@ -81,6 +118,8 @@ void qix_game_ctor(qix_state_t *state)
     DISPLAY_OFF;
     set_bkg_data(0, 1, g_dark_bg_tile);
     set_bkg_data(line_tile_start, 8, g_line_tiles);
+    set_bkg_data((uint8_t)(line_tile_start + 8u), 8, g_vline_tiles);
+    set_bkg_data((uint8_t)(line_tile_start + 16u), 4, g_corner_tiles);
     set_bkg_tiles(0, 0, 20, 18, g_dark_bg_map);
     set_sprite_data(0, 1, g_player_sprite_tile);
     player = &state->sprites[QIX_PLAYER_SPRITE_INDEX];
@@ -120,18 +159,50 @@ static void qix_game_topbar_render(qix_state_t *state)
 
 static void qix_game_arena_render(void)
 {
-    uint8_t tile_x = 0u;
-    uint8_t tile_x_end = (uint8_t)((QIX_MAX_X - 1) >> 3);
-    uint8_t width = (uint8_t)(tile_x_end - tile_x + 1);
-    uint8_t tile_y = (uint8_t)(QIX_ARENA_MIN_Y - 1u);
-    uint8_t offset = (uint8_t)(QIX_ARENA_MIN_Y & 0x07u);
+    uint8_t top_y = (uint8_t)(QIX_ARENA_MIN_Y - 16u);
+    uint8_t bottom_y = 143u;
+    uint8_t top_tile_y = (uint8_t)(top_y >> 3);
+    uint8_t bottom_tile_y = (uint8_t)(bottom_y >> 3);
+    uint8_t vertical_height = (uint8_t)(bottom_tile_y - top_tile_y + 1u);
+    uint8_t vertical_start_y = (uint8_t)(top_tile_y + 1u);
+    uint8_t vertical_draw_height = (uint8_t)(vertical_height - 2u);
+    uint8_t top_offset = (uint8_t)(top_y & 0x07u);
+    uint8_t bottom_offset = (uint8_t)(bottom_y & 0x07u);
     uint8_t line_tile_start = (uint8_t)(CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_COUNT);
-    uint8_t tile = (uint8_t)(line_tile_start + offset);
-    uint8_t tiles[20];
+    uint8_t vline_tile_start = (uint8_t)(line_tile_start + 8u);
+    uint8_t corner_tile_start = (uint8_t)(line_tile_start + 16u);
+    uint8_t top_tile = (uint8_t)(line_tile_start + top_offset);
+    uint8_t bottom_tile = (uint8_t)(line_tile_start + bottom_offset);
+    uint8_t left_tile = vline_tile_start;
+    uint8_t right_tile = (uint8_t)(vline_tile_start + 7u);
+    uint8_t top_left_corner = corner_tile_start;
+    uint8_t top_right_corner = (uint8_t)(corner_tile_start + 1u);
+    uint8_t bottom_left_corner = (uint8_t)(corner_tile_start + 2u);
+    uint8_t bottom_right_corner = (uint8_t)(corner_tile_start + 3u);
+    uint8_t horizontal_tiles[20];
+    uint8_t vertical_left_tiles[18];
+    uint8_t vertical_right_tiles[18];
 
-    for (uint8_t i = 0; i < width; i++)
-        tiles[i] = tile;
-    set_bkg_tiles(tile_x, tile_y, width, 1, tiles);
+    for (uint8_t i = 0; i < vertical_draw_height; i++) {
+        vertical_left_tiles[i] = left_tile;
+        vertical_right_tiles[i] = right_tile;
+    }
+    set_bkg_tiles(0, vertical_start_y, 1, vertical_draw_height, vertical_left_tiles);
+    set_bkg_tiles(19, vertical_start_y, 1, vertical_draw_height, vertical_right_tiles);
+
+    /* Draw horizontals last so they stay continuous across the full screen width. */
+    for (uint8_t i = 0; i < 20u; i++)
+        horizontal_tiles[i] = top_tile;
+    set_bkg_tiles(0, top_tile_y, 20, 1, horizontal_tiles);
+
+    for (uint8_t i = 0; i < 20u; i++)
+        horizontal_tiles[i] = bottom_tile;
+    set_bkg_tiles(0, bottom_tile_y, 20, 1, horizontal_tiles);
+
+    set_bkg_tiles(0, top_tile_y, 1, 1, &top_left_corner);
+    set_bkg_tiles(19, top_tile_y, 1, 1, &top_right_corner);
+    set_bkg_tiles(0, bottom_tile_y, 1, 1, &bottom_left_corner);
+    set_bkg_tiles(19, bottom_tile_y, 1, 1, &bottom_right_corner);
 }
 
 void qix_game_render(qix_state_t *state)
