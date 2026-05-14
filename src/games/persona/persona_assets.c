@@ -8,13 +8,7 @@
 #include <gb/gb.h>
 #include <string.h>
 #include "persona_game.h"
-
-static const unsigned char g_blank_bg_tile[] = {
-    0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00
-};
+#include "assets.h"
 
 static uint8_t g_persona_bg_map[PERSONA_ROW_WIDTH * PERSONA_ROW_COUNT];
 
@@ -255,7 +249,7 @@ uint8_t persona_bg_tile_at(uint8_t x, uint8_t y)
 
 void persona_load_assets(void)
 {
-    set_bkg_data(0u, 1u, g_blank_bg_tile);
+    set_bkg_data(0u, 1u, ASSET_TILE_BLANK_BG);
     set_bkg_data(PERSONA_BG_TILE_START, PERSONA_BG_TILE_COUNT,
         (const uint8_t *)g_persona_bg_tiles);
     persona_build_bg_map();

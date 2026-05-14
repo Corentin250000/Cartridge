@@ -22,9 +22,17 @@
 #define QIX_PLAYER_SPRITE_INDEX ((uint8_t)0u)
 #define QIX_SPRITE_COUNT ((uint8_t)1u)
 
+#define QIX_TAG_SIZE 3u
+#define QIX_LEADERBOARD_ENTRY_COUNT 3u
+
+typedef struct qix_save_slot_s {
+    char tag[QIX_TAG_SIZE];       // 3-character player initials
+    uint16_t score;               // Qix score (0 - 65535)
+} qix_save_slot_t;
+
 typedef struct qix_save_s {
-    uint8_t x;
-    uint8_t y;
+    qix_save_slot_t slots[QIX_LEADERBOARD_ENTRY_COUNT];
+    char current_tag[QIX_TAG_SIZE];        // Tag of the current player (prompted in menu)
 } qix_save_t;
 
 typedef struct qix_sprite_s {

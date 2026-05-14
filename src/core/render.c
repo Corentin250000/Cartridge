@@ -214,6 +214,18 @@ void render_draw_text(uint8_t tile_x, uint8_t tile_y, const char *text)
     }
 }
 
+void render_clear_text(uint8_t tile_x, uint8_t tile_y, uint8_t length)
+{
+    char buffer[RENDER_CLEAR_ROW_MAX + 1u];
+
+    if (length > RENDER_CLEAR_ROW_MAX)
+        length = RENDER_CLEAR_ROW_MAX;
+    for (uint8_t i = 0u; i < length; i++)
+        buffer[i] = RENDER_CLEAR_ROW[i];
+    buffer[length] = '\0';
+    render_draw_text(tile_x, tile_y, buffer);
+}
+
 static void render_write_reveal_centered(char *line, uint8_t width, const char *text,
     uint8_t reveal)
 {
