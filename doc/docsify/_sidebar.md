@@ -11,6 +11,7 @@
 	- [2026-04-29](changelogs/2026-04-29-save-system.md)
 	- [2026-05-06](changelogs/2026-05-06-persona-game.md)
 	- [2026-05-14](changelogs/2026-05-014-qix-menu.md)
+	- [2026-05-14 Termina](changelogs/2026-05-014-termina-game.md)
 - [Guides](TECHNICAL.md)
 	- [Coding Guideline](technical/coding-guideline.md)
 	- [Create New Game](technical/create-new-game.md)

@@ -27,12 +27,16 @@
 #define TERMINA_RESULT_FRAMES ((uint8_t)55u)
 #define TERMINA_PLAYER_MAX_HP ((uint8_t)100u)
 #define TERMINA_ENEMY_MAX_HP ((uint8_t)80u)
-#define TERMINA_ENEMY_SPRITE_COUNT ((uint8_t)32u)
+#define TERMINA_ACTOR_SPRITE_COUNT ((uint8_t)16u)
+#define TERMINA_PLAYER_SPRITE_COUNT TERMINA_ACTOR_SPRITE_COUNT
+#define TERMINA_ENEMY_SPRITE_COUNT TERMINA_ACTOR_SPRITE_COUNT
 #define TERMINA_ENEMY_TILE_COUNT ((uint8_t)32u)
 #define TERMINA_MENU_OPTION_COUNT ((uint8_t)2u)
 #define TERMINA_COIN_OPTION_COUNT ((uint8_t)2u)
 #define TERMINA_ULTIMATE_DAMAGE ((uint8_t)50u)
 #define TERMINA_ULTIMATE_CHANCE ((uint8_t)5u)
+#define TERMINA_HIT_EFFECT_FRAMES ((uint8_t)12u)
+#define TERMINA_BLOCK_EFFECT_FRAMES ((uint8_t)8u)
 
 /** @brief Number of initials stored for a Termina player tag. */
 #define TERMINA_TAG_SIZE 3u
@@ -129,6 +133,14 @@ typedef struct termina_state_s {
     uint8_t result_timer;
     /** @brief Non-zero when an ultimate attack is awaiting target resolution. */
     uint8_t ultimate_pending;
+    /** @brief Frame counter used by low-cost idle animation. */
+    uint8_t anim_tick;
+    /** @brief Remaining frames for the enemy hit feedback effect. */
+    uint8_t enemy_hit_timer;
+    /** @brief Remaining frames for the player hit feedback effect. */
+    uint8_t player_hit_timer;
+    /** @brief Remaining frames for the player block feedback effect. */
+    uint8_t player_block_timer;
     /** @brief Primary status message. */
     const char *message;
     /** @brief Secondary status message. */

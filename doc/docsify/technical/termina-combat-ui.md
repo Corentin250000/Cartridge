@@ -75,15 +75,31 @@ set to about `1/50`.
 
 ## Rendering strategy
 
-Marco is rendered as background tiles. This keeps the player visible without
-using hardware sprite slots.
+Marco and Henry are both rendered with hardware sprites in 8x16 mode. Each
+32-tile actor uses 16 sprite entries, so the combat screen uses 32 of the Game
+Boy's 40 available sprite slots.
 
-Henry is rendered with hardware sprites. The enemy uses 32 sprites from a
-32x64 asset split into 8x8 Game Boy tiles.
+The original actor data is still stored as 32 standard 8x8 tiles. When combat
+video loads, `termina_upload_actor_sprite_tiles` uploads those tiles in the
+pair order expected by Game Boy 8x16 sprites. The top and bottom 8x8 tiles of
+each vertical pair become one 8x16 sprite.
 
-This split is important because the Game Boy can only display 40 hardware
-sprites at once. Keeping Marco in the background leaves enough sprite budget
-for Henry and future combat feedback.
+Idle animation is implemented as a tiny vertical offset driven by `anim_tick`.
+Hit feedback uses short timers: `enemy_hit_timer`, `player_hit_timer`, and
+`player_block_timer`. Both actors use the same `move_sprite` offset path for
+idle and hit feedback, and blocks use a smaller shake than full hits.
+
+The 8x8 source tiles are uploaded once in 8x16-friendly order when combat video
+loads. During gameplay, feedback does not rewrite actor tiles; it only updates
+sprite positions.
+
+The animation path is intentionally shared:
+
+- `termina_get_actor_motion` computes idle and hit offsets from the current
+  timers.
+- `termina_move_actor_sprites` applies those offsets with `move_sprite`.
+- `termina_update_combat_actors` updates Marco and Henry through the same
+  functions every rendered frame.
 
 The menu background, Marco tiles, Henry tiles, and text font are loaded as
 separate video states. Entering combat reloads the combat tiles after the menu

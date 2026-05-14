@@ -57,6 +57,22 @@ static uint8_t termina_block_damage(uint8_t damage)
     return (uint8_t)((damage + 4u) / 5u);
 }
 
+static void termina_reset_effects(termina_state_t *state)
+{
+    state->anim_tick = 0u;
+    state->enemy_hit_timer = 0u;
+    state->player_hit_timer = 0u;
+    state->player_block_timer = 0u;
+}
+
+static void termina_mark_player_hit(termina_state_t *state, uint8_t block)
+{
+    if (block)
+        state->player_block_timer = TERMINA_BLOCK_EFFECT_FRAMES;
+    else
+        state->player_hit_timer = TERMINA_HIT_EFFECT_FRAMES;
+}
+
 void termina_game_reset(termina_state_t *state)
 {
     state->mode = TERMINA_MODE_MENU;
@@ -68,6 +84,7 @@ void termina_game_reset(termina_state_t *state)
     state->score = 0u;
     state->result_timer = 0;
     state->ultimate_pending = 0u;
+    termina_reset_effects(state);
     state->message = "";
     state->sub_message = "";
     state->quit_requested = false;
@@ -86,6 +103,7 @@ void termina_game_start_combat(termina_state_t *state)
     state->score = 0u;
     state->result_timer = 0;
     state->ultimate_pending = 0u;
+    termina_reset_effects(state);
     state->message = "";
     state->sub_message = "";
     state->quit_requested = false;
@@ -124,6 +142,7 @@ static const char *termina_enemy_attack(termina_state_t *state, uint8_t block,
                 termina_block_damage(TERMINA_ULTIMATE_DAMAGE));
         else
             termina_sub_hp(&state->player_hp, TERMINA_ULTIMATE_DAMAGE);
+        termina_mark_player_hit(state, block);
         if (state->player_hp == 0u)
             return "ULTIMATE KO";
         if (block)
@@ -137,6 +156,7 @@ static const char *termina_enemy_attack(termina_state_t *state, uint8_t block,
     if (block)
         damage = termina_block_damage(damage);
     termina_sub_hp(&state->player_hp, damage);
+    termina_mark_player_hit(state, block);
     if (state->player_hp == 0u)
         return "YOU DIED";
     if (block)
@@ -177,6 +197,7 @@ static void termina_attack_enemy(termina_state_t *state)
         return;
     }
     termina_sub_hp(&state->enemy_hp, 22u);
+    state->enemy_hit_timer = TERMINA_HIT_EFFECT_FRAMES;
     if (state->enemy_hp == 0u) {
         state->message = "ENEMY DOWN";
         termina_finish_turn(state);
@@ -318,10 +339,22 @@ static void termina_update_end(termina_state_t *state, input_t *input)
         termina_game_start_combat(state);
 }
 
+static void termina_update_effects(termina_state_t *state)
+{
+    state->anim_tick++;
+    if (state->enemy_hit_timer > 0u)
+        state->enemy_hit_timer--;
+    if (state->player_hit_timer > 0u)
+        state->player_hit_timer--;
+    if (state->player_block_timer > 0u)
+        state->player_block_timer--;
+}
+
 void termina_game_update(termina_state_t *state, input_t *input)
 {
     if (!state || !input)
         return;
+    termina_update_effects(state);
     if (state->mode == TERMINA_MODE_MENU) {
         if (state->editing_tag) {
             termina_update_tag(state, input);

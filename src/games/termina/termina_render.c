@@ -19,8 +19,8 @@
 
 #define TERMINA_ENEMY_START_X ((uint8_t)112u)
 #define TERMINA_ENEMY_START_Y ((uint8_t)24u)
-#define TERMINA_PLAYER_TILE_X ((uint8_t)1u)
-#define TERMINA_PLAYER_TILE_Y ((uint8_t)4u)
+#define TERMINA_PLAYER_START_X ((uint8_t)16u)
+#define TERMINA_PLAYER_START_Y ((uint8_t)48u)
 #define TERMINA_PLAYER_TILE_START \
     ((uint8_t)(CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_COUNT))
 #define TERMINA_ENEMY_TILE_START \
@@ -30,6 +30,14 @@
 #define TERMINA_VIDEO_MENU ((uint8_t)1u)
 #define TERMINA_VIDEO_COMBAT ((uint8_t)2u)
 #define TERMINA_MENU_COLON_TILE ((uint8_t)247u)
+#define TERMINA_HARDWARE_SPRITE_COUNT ((uint8_t)40u)
+#define TERMINA_PLAYER_SPRITE_START ((uint8_t)0u)
+#define TERMINA_ENEMY_SPRITE_START \
+    ((uint8_t)(TERMINA_PLAYER_SPRITE_START + TERMINA_PLAYER_SPRITE_COUNT))
+#define TERMINA_USED_SPRITE_COUNT \
+    ((uint8_t)(TERMINA_ENEMY_SPRITE_START + TERMINA_ENEMY_SPRITE_COUNT))
+#define TERMINA_ACTOR_TILE_COLS ((uint8_t)4u)
+#define TERMINA_ACTOR_TILE_PAIR_ROWS ((uint8_t)4u)
 
 static const unsigned char g_blank_bg_tile[] = {
     0x00, 0x00, 0x00, 0x00,
@@ -179,41 +187,6 @@ static const uint8_t g_player_tiles[TERMINA_ENEMY_TILE_COUNT * 16u] = {
     0xC0, 0xC0, 0xC0, 0xC0, 0x80, 0x80, 0x00, 0x00
 };
 
-static const uint8_t g_player_map[TERMINA_ENEMY_TILE_COUNT] = {
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 0u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 1u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 2u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 3u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 4u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 5u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 6u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 7u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 8u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 9u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 10u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 11u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 12u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 13u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 14u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 15u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 16u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 17u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 18u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 19u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 20u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 21u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 22u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 23u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 24u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 25u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 26u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 27u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 28u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 29u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 30u),
-    (uint8_t)(TERMINA_PLAYER_TILE_START + 31u)
-};
-
 static const char *g_action_labels[TERMINA_ACTION_COUNT] = {
     "ATTACK",
     "BLOCK",
@@ -249,7 +222,7 @@ static char g_last_menu_tag[TERMINA_TAG_SIZE] = {0};
 static termina_save_slot_t g_last_menu_slots[TERMINA_LEADERBOARD_ENTRY_COUNT];
 
 static void termina_init_menu_video(void);
-static void termina_init_combat_video(void);
+static void termina_init_combat_video(termina_state_t *state);
 
 static void termina_invalidate_text(void)
 {
@@ -601,36 +574,132 @@ static void termina_draw_end(termina_state_t *state)
     render_draw_text(0u, 16u, line);
 }
 
-static void termina_move_enemy_sprites(uint8_t visible)
-{
-    uint8_t id = 0;
-    uint8_t row = 0;
-    uint8_t col = 0;
+typedef struct termina_actor_motion_s {
+    int8_t shake_x;
+    uint8_t idle_y;
+} termina_actor_motion_t;
 
-    for (row = 0; row < 8u; row++) {
-        for (col = 0; col < 4u; col++) {
-            id = (uint8_t)((row << 2u) + col);
-            set_sprite_tile(id, (uint8_t)(TERMINA_ENEMY_TILE_START + id));
-            if (visible)
-                move_sprite(id, (uint8_t)(TERMINA_ENEMY_START_X + (col << 3u)),
-                    (uint8_t)(TERMINA_ENEMY_START_Y + (row << 3u)));
-            else
-                move_sprite(id, 0u, 0u);
+static int8_t termina_motion_shake(uint8_t timer, int8_t amount)
+{
+    if (timer == 0u)
+        return 0;
+    return (timer & 2u) ? amount : (int8_t)(-amount);
+}
+
+static void termina_get_actor_motion(termina_state_t *state, uint8_t hit_timer,
+    uint8_t block_timer, termina_actor_motion_t *motion)
+{
+    motion->shake_x = 0;
+    motion->idle_y = 0u;
+    if (!state)
+        return;
+    if (hit_timer > 0u)
+        motion->shake_x = termina_motion_shake(hit_timer, 2);
+    else if (block_timer > 0u)
+        motion->shake_x = termina_motion_shake(block_timer, 1);
+    motion->idle_y = (state->anim_tick & 32u) ? 1u : 0u;
+}
+
+static uint8_t termina_actor_tile_id(uint8_t pair_row, uint8_t col,
+    uint8_t bottom)
+{
+    return (uint8_t)((((uint8_t)(pair_row << 1u) + bottom) << 2u) + col);
+}
+
+static void termina_upload_actor_sprite_tiles(const uint8_t *source_tiles,
+    uint8_t tile_start)
+{
+    uint8_t pair_row = 0u;
+    uint8_t col = 0u;
+    uint8_t pair_id = 0u;
+    uint8_t top_tile = 0u;
+    uint8_t bottom_tile = 0u;
+
+    if (!source_tiles)
+        return;
+    for (pair_row = 0u; pair_row < TERMINA_ACTOR_TILE_PAIR_ROWS; pair_row++) {
+        for (col = 0u; col < TERMINA_ACTOR_TILE_COLS; col++) {
+            pair_id = (uint8_t)((pair_row << 2u) + col);
+            top_tile = termina_actor_tile_id(pair_row, col, 0u);
+            bottom_tile = termina_actor_tile_id(pair_row, col, 1u);
+            set_sprite_data((uint8_t)(tile_start + (pair_id << 1u)), 1u,
+                &source_tiles[(uint16_t)top_tile << 4u]);
+            set_sprite_data((uint8_t)(tile_start + (pair_id << 1u) + 1u), 1u,
+                &source_tiles[(uint16_t)bottom_tile << 4u]);
         }
     }
 }
 
-static void termina_draw_player(void)
+static void termina_hide_unused_sprites(void)
 {
-    set_bkg_tiles(TERMINA_PLAYER_TILE_X, TERMINA_PLAYER_TILE_Y, 4u, 8u,
-        g_player_map);
+    uint8_t id = TERMINA_USED_SPRITE_COUNT;
+
+    while (id < TERMINA_HARDWARE_SPRITE_COUNT) {
+        move_sprite(id, 0u, 0u);
+        id++;
+    }
+}
+
+static void termina_move_actor_sprites(uint8_t sprite_start,
+    uint8_t tile_start, uint8_t base_x, uint8_t base_y,
+    termina_actor_motion_t *motion, uint8_t visible)
+{
+    uint8_t id = 0;
+    uint8_t row = 0;
+    uint8_t col = 0;
+    uint8_t pair_id = 0u;
+
+    for (row = 0u; row < TERMINA_ACTOR_TILE_PAIR_ROWS; row++) {
+        for (col = 0; col < 4u; col++) {
+            pair_id = (uint8_t)((row << 2u) + col);
+            id = (uint8_t)(sprite_start + pair_id);
+            set_sprite_tile(id, (uint8_t)(tile_start + (pair_id << 1u)));
+            if (visible && motion) {
+                move_sprite(id,
+                    (uint8_t)(base_x + (col << 3u) + motion->shake_x),
+                    (uint8_t)(base_y + (row << 4u) + motion->idle_y));
+            } else {
+                move_sprite(id, 0u, 0u);
+            }
+        }
+    }
+}
+
+static void termina_update_combat_actors(termina_state_t *state)
+{
+    uint8_t enemy_visible = 0u;
+    termina_actor_motion_t player_motion;
+    termina_actor_motion_t enemy_motion;
+
+    if (!state) {
+        termina_move_actor_sprites(TERMINA_PLAYER_SPRITE_START,
+            TERMINA_PLAYER_TILE_START, TERMINA_PLAYER_START_X,
+            TERMINA_PLAYER_START_Y, NULL, 0u);
+        termina_move_actor_sprites(TERMINA_ENEMY_SPRITE_START,
+            TERMINA_ENEMY_TILE_START, TERMINA_ENEMY_START_X,
+            TERMINA_ENEMY_START_Y, NULL, 0u);
+        termina_hide_unused_sprites();
+        return;
+    }
+    enemy_visible = !termina_enemy_dead(state);
+    termina_get_actor_motion(state, state->player_hit_timer,
+        state->player_block_timer, &player_motion);
+    termina_get_actor_motion(state, state->enemy_hit_timer, 0u, &enemy_motion);
+    termina_move_actor_sprites(TERMINA_PLAYER_SPRITE_START,
+        TERMINA_PLAYER_TILE_START, TERMINA_PLAYER_START_X,
+        TERMINA_PLAYER_START_Y, &player_motion, 1u);
+    termina_move_actor_sprites(TERMINA_ENEMY_SPRITE_START,
+        TERMINA_ENEMY_TILE_START, TERMINA_ENEMY_START_X,
+        TERMINA_ENEMY_START_Y, &enemy_motion, enemy_visible);
+    termina_hide_unused_sprites();
 }
 
 void termina_game_dtor(termina_state_t *state)
 {
     if (!state)
         return;
-    termina_move_enemy_sprites(0u);
+    termina_update_combat_actors(NULL);
+    termina_hide_unused_sprites();
     HIDE_SPRITES;
     g_current_video = TERMINA_VIDEO_NONE;
     state->initialized = false;
@@ -648,7 +717,7 @@ void termina_game_render(termina_state_t *state)
         termina_draw_menu_cached(state);
         return;
     }
-    termina_init_combat_video();
+    termina_init_combat_video(state);
     redraw_hp = (state->enemy_hp != g_last_enemy_hp);
     redraw_text = (state->mode != g_last_text_mode ||
         state->cursor != g_last_cursor ||
@@ -665,7 +734,7 @@ void termina_game_render(termina_state_t *state)
         g_last_enemy_hp = state->enemy_hp;
     }
     if (!redraw_text) {
-        termina_move_enemy_sprites(!termina_enemy_dead(state));
+        termina_update_combat_actors(state);
         return;
     }
     if (state->mode != g_last_text_mode)
@@ -687,7 +756,7 @@ void termina_game_render(termina_state_t *state)
     g_last_score = state->score;
     g_last_message = state->message;
     g_last_sub_message = state->sub_message;
-    termina_move_enemy_sprites(!termina_enemy_dead(state));
+    termina_update_combat_actors(state);
 }
 
 static void termina_init_menu_video(void)
@@ -706,7 +775,7 @@ static void termina_init_menu_video(void)
     set_bkg_data(TERMINA_MENU_COLON_TILE, 1u, g_colon_tile);
     set_bkg_tiles(0, 0, TERMINA_MENU_BG_MAP_WIDTH, TERMINA_MENU_BG_MAP_HEIGHT,
         g_termina_menu_bg_map);
-    termina_move_enemy_sprites(0u);
+    termina_update_combat_actors(NULL);
     DISPLAY_ON;
     SHOW_BKG;
     HIDE_SPRITES;
@@ -714,25 +783,22 @@ static void termina_init_menu_video(void)
     g_current_video = TERMINA_VIDEO_MENU;
 }
 
-static void termina_init_combat_video(void)
+static void termina_init_combat_video(termina_state_t *state)
 {
     if (g_current_video == TERMINA_VIDEO_COMBAT)
         return;
     BGP_REG = 0xE4;
     OBP0_REG = 0xE4;
     OBP1_REG = 0xE4;
-    SPRITES_8x8;
+    SPRITES_8x16;
     wait_vbl_done();
     DISPLAY_OFF;
     set_bkg_data(0, 1, g_blank_bg_tile);
     render_reload_custom_font(NULL);
-    set_bkg_data(TERMINA_PLAYER_TILE_START, TERMINA_ENEMY_TILE_COUNT,
-        g_player_tiles);
     set_bkg_tiles(0, 0, 20, 18, g_blank_bg_map);
-    set_sprite_data(TERMINA_ENEMY_TILE_START, TERMINA_ENEMY_TILE_COUNT,
-        g_henry_tiles);
-    termina_draw_player();
-    termina_move_enemy_sprites(1u);
+    termina_upload_actor_sprite_tiles(g_player_tiles, TERMINA_PLAYER_TILE_START);
+    termina_upload_actor_sprite_tiles(g_henry_tiles, TERMINA_ENEMY_TILE_START);
+    termina_update_combat_actors(state);
     DISPLAY_ON;
     SHOW_BKG;
     SHOW_SPRITES;
@@ -761,5 +827,5 @@ void termina_game_ctor(termina_state_t *state)
     if (state->mode == TERMINA_MODE_MENU)
         termina_init_menu_video();
     else
-        termina_init_combat_video();
+        termina_init_combat_video(state);
 }

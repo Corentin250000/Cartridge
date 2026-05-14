@@ -26,9 +26,9 @@ state, sprite/tile based rendering, and a simple turn-based combat loop.
 - Added a Game Boy friendly combat screen inspired by Fear and Hunger 2
   Termina.
 - Converted Henry's 32x64 enemy sprite into 8x8 Game Boy tiles.
-- Preserved the player character sprite and rendered it on the left side using
-  background tiles.
-- Rendered Henry on the right side using hardware sprites.
+- Converted Marco's 32x64 player sprite into 8x8 Game Boy tiles.
+- Rendered Marco on the left side and Henry on the right side using hardware
+  sprites in 8x16 mode.
 - Moved Henry higher on the screen so the enemy is visually separated from
   Marco.
 - Added enemy HP directly under Henry.
@@ -38,6 +38,9 @@ state, sprite/tile based rendering, and a simple turn-based combat loop.
   - Henry as the current target
   - Marco's name
   - Marco's HP displayed as `xxx/100`
+- Added lightweight idle motion for both combat characters.
+- Added hit feedback when Marco hits Henry and when Henry hits Marco.
+- Added a smaller block feedback effect for reduced-damage hits.
 
 ### Termina menu
 
@@ -45,10 +48,8 @@ state, sprite/tile based rendering, and a simple turn-based combat loop.
 - Added the provided 160x144 menu background as compressed Game Boy tile data.
 - Added menu entries:
   - `NEW GAME`
-  - `OPTIONS`
   - `LEAVE`
 - `NEW GAME` starts the Termina combat.
-- `OPTIONS` is present but intentionally has no behavior yet.
 - `LEAVE` returns to the global game menu from the Termina title menu.
 
 ### Combat loop
@@ -96,17 +97,18 @@ state, sprite/tile based rendering, and a simple turn-based combat loop.
 
 ## Technical Notes
 
-- The player character is rendered with background tiles to avoid exceeding the
-  Game Boy hardware sprite limit.
-- Henry is rendered with sprites so the enemy can remain visually separated
-  from the background.
+- Marco and Henry are rendered as 8x16 hardware sprites. Each full-body actor
+  uses 16 sprite entries, keeping the combat screen at 32 of the Game Boy's 40
+  available sprites.
+- Both combat actors use the same `move_sprite` offset path for idle and hit
+  feedback, so no extra animation frames or heap allocation are needed.
 - The implementation avoids dynamic allocation and keeps the combat state small.
 - The combat mode is split into action selection, target selection, result, and
   end states to keep input handling simple.
 - The menu background is tile-deduplicated to fit in VRAM while keeping room
   for the shared text font.
-- Henry's sprite tile indices are loaded after the text font and player tiles
-  so combat text stays readable.
+- Actor sprite tiles are loaded after the shared text font so combat text stays
+  readable.
 
 ## Files
 
