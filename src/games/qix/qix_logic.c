@@ -8,6 +8,7 @@
 #include "qix_game.h"
 #include "audio.h"
 #include "app.h"
+#include "main_menu_scene.h"
 
 #define QIX_GAME_MUSIC_LENGTH ((uint8_t)48u)
 
@@ -146,5 +147,8 @@ void qix_game_update(qix_state_t *state, input_t *input, app_t *app)
         player->x = ((QIX_MAX_X + 4u) >> 1) + 1u; // ((QIX_MAX_X + 4) / 2) + 1
         player->y = QIX_MAX_Y + 4u;
     }
+    if (input_pressed(input, J_START))
+        scene_manager_transition_to(&app->scenes,
+            main_menu_scene_create(), &app->audio);
     qix_game_update_sparx(state);
 }
