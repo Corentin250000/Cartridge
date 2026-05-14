@@ -20,7 +20,7 @@ ROM = Cartridge.gb
 SRC = $(shell find src/ -name "*.c")
 
 CFLAGS = -Iinclude -Iinclude/core -Iinclude/games -Iinclude/scenes -Iinclude/utils -I$(GBDK_HOME)/include
-LDFLAGS = -Wl-m -Wl-j -Wm-yt0x1B -Wm-yo32 -Wm-ya1
+LDFLAGS = -Wm-yt3 -Wm-yo8 -Wm-ya1
 
 all: $(ROM)
 

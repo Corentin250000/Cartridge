@@ -14,8 +14,8 @@
 
 static const game_descriptor_t g_games[] = {
     // [Name] [Scene Factory] [Save Offset] [Save Capacity]
-    {QIX_GAME_NAME, qix_menu_scene_create, 0x0000u, 0x0400u},
-    {PERSONA_GAME_NAME, persona_menu_scene_create, 0x0400u, 12u},
+    {QIX_GAME_NAME, qix_menu_scene_create, 0x0000u, 22u},
+    {PERSONA_GAME_NAME, persona_menu_scene_create, 32u, 12u},
 };
 
 size_t game_registry_count(void)
