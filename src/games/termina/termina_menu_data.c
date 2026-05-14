@@ -5,6 +5,11 @@
 ** Generated Termina menu background data
 */
 
+/**
+ * @file termina_menu_data.c
+ * @brief Generated Termina menu background tile and map data.
+ */
+
 #include "termina_menu_data.h"
 
 const uint8_t g_termina_menu_bg_tiles[TERMINA_MENU_BG_TILE_COUNT * 16u] = {

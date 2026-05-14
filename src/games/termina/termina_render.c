@@ -5,10 +5,17 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file termina_render.c
+ * @brief Termina menu/combat video setup and frame rendering.
+ */
+
 #include <gb/gb.h>
+#include <string.h>
 #include "termina_game.h"
 #include "termina_menu_data.h"
 #include "render.h"
+#include "memory.h"
 
 #define TERMINA_ENEMY_START_X ((uint8_t)112u)
 #define TERMINA_ENEMY_START_Y ((uint8_t)24u)
@@ -22,11 +29,19 @@
 #define TERMINA_VIDEO_NONE ((uint8_t)0u)
 #define TERMINA_VIDEO_MENU ((uint8_t)1u)
 #define TERMINA_VIDEO_COMBAT ((uint8_t)2u)
+#define TERMINA_MENU_COLON_TILE ((uint8_t)247u)
 
 static const unsigned char g_blank_bg_tile[] = {
     0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0x00
+};
+
+static const unsigned char g_colon_tile[] = {
+    0x00, 0x00, 0x18, 0x18,
+    0x18, 0x18, 0x00, 0x00,
+    0x18, 0x18, 0x18, 0x18,
     0x00, 0x00, 0x00, 0x00
 };
 
@@ -208,7 +223,6 @@ static const char *g_action_labels[TERMINA_ACTION_COUNT] = {
 
 static const char *g_menu_labels[TERMINA_MENU_OPTION_COUNT] = {
     "NEW GAME",
-    "OPTIONS",
     "LEAVE"
 };
 
@@ -223,8 +237,16 @@ static uint8_t g_last_text_mode = 0xFFu;
 static uint8_t g_last_cursor = 0xFFu;
 static uint8_t g_last_enemy_hp = 0xFFu;
 static uint8_t g_last_player_hp = 0xFFu;
+static uint8_t g_last_score = 0xFFu;
 static const char *g_last_message = 0;
 static const char *g_last_sub_message = 0;
+static uint8_t g_menu_cache_ready = 0u;
+static uint8_t g_last_menu_cursor = 0xFFu;
+static uint8_t g_last_menu_editing_tag = 0xFFu;
+static uint8_t g_last_menu_tag_char = 0xFFu;
+static uint8_t g_last_menu_score_count = 0xFFu;
+static char g_last_menu_tag[TERMINA_TAG_SIZE] = {0};
+static termina_save_slot_t g_last_menu_slots[TERMINA_LEADERBOARD_ENTRY_COUNT];
 
 static void termina_init_menu_video(void);
 static void termina_init_combat_video(void);
@@ -235,8 +257,10 @@ static void termina_invalidate_text(void)
     g_last_cursor = 0xFFu;
     g_last_enemy_hp = 0xFFu;
     g_last_player_hp = 0xFFu;
+    g_last_score = 0xFFu;
     g_last_message = 0;
     g_last_sub_message = 0;
+    g_menu_cache_ready = 0u;
 }
 
 static uint8_t termina_enemy_dead(termina_state_t *state)
@@ -284,6 +308,42 @@ static void termina_write_u8(char *line, uint8_t offset, uint8_t value)
     line[(uint8_t)(offset + 2u)] = (char)('0' + value);
 }
 
+static void termina_set_default_save(termina_save_t *data)
+{
+    if (!data)
+        return;
+    memset(data, 0, sizeof(*data));
+    data->current_tag[0] = 'A';
+    data->current_tag[1] = 'B';
+    data->current_tag[2] = 'C';
+}
+
+static void termina_sanitize_current_tag(termina_save_t *data)
+{
+    uint8_t i = 0;
+
+    if (!data)
+        return;
+    for (i = 0; i < TERMINA_TAG_SIZE; i++) {
+        if (data->current_tag[i] < 'A' || data->current_tag[i] > 'Z') {
+            data->current_tag[0] = 'A';
+            data->current_tag[1] = 'B';
+            data->current_tag[2] = 'C';
+            return;
+        }
+    }
+}
+
+static void termina_draw_score(termina_state_t *state)
+{
+    char line[TERMINA_TEXT_WIDTH + 1u];
+
+    termina_fill_line(line);
+    termina_copy_text(line, 0u, "WAVE ");
+    termina_write_u8(line, 5u, state->score);
+    render_draw_text(0u, 0u, line);
+}
+
 static void termina_draw_enemy_hp(termina_state_t *state)
 {
     char line[4u];
@@ -329,10 +389,9 @@ static void termina_draw_menu_line(uint8_t row, uint8_t index, uint8_t cursor)
     char line[9u];
 
     line[0] = (index == cursor) ? '>' : ' ';
-    line[1] = ' ';
-    line[2] = '\0';
+    line[1] = '\0';
     render_draw_text(10u, row, line);
-    render_draw_text(12u, row, g_menu_labels[index]);
+    render_draw_text(11u, row, g_menu_labels[index]);
 }
 
 static void termina_draw_menu(termina_state_t *state)
@@ -341,7 +400,145 @@ static void termina_draw_menu(termina_state_t *state)
 
     render_draw_text(12u, 1u, "TERMINA");
     for (i = 0; i < TERMINA_MENU_OPTION_COUNT; i++)
-        termina_draw_menu_line((uint8_t)(4u + (i << 1u)), i, state->cursor);
+        termina_draw_menu_line((uint8_t)(4u + (i << 1u)), i,
+            state->editing_tag ? 0xFFu : state->cursor);
+}
+
+static uint8_t termina_menu_save_dirty(termina_state_t *state)
+{
+    uint8_t i = 0;
+    uint8_t j = 0;
+
+    if (!g_menu_cache_ready)
+        return 1u;
+    for (i = 0; i < TERMINA_TAG_SIZE; i++) {
+        if (g_last_menu_tag[i] != state->data.current_tag[i])
+            return 1u;
+    }
+    for (i = 0; i < TERMINA_LEADERBOARD_ENTRY_COUNT; i++) {
+        if (g_last_menu_slots[i].wave != state->data.slots[i].wave)
+            return 1u;
+        for (j = 0; j < TERMINA_TAG_SIZE; j++) {
+            if (g_last_menu_slots[i].tag[j] != state->data.slots[i].tag[j])
+                return 1u;
+        }
+    }
+    return 0u;
+}
+
+static uint8_t termina_menu_dirty(termina_state_t *state)
+{
+    if (!state)
+        return 0u;
+    if (state->cursor != g_last_menu_cursor)
+        return 1u;
+    if ((uint8_t)state->editing_tag != g_last_menu_editing_tag)
+        return 1u;
+    if (state->selected_tag_char != g_last_menu_tag_char)
+        return 1u;
+    return termina_menu_save_dirty(state);
+}
+
+static void termina_save_menu_cache(termina_state_t *state, uint8_t score_count)
+{
+    uint8_t i = 0;
+    uint8_t j = 0;
+
+    if (!state)
+        return;
+    g_menu_cache_ready = 1u;
+    g_last_menu_cursor = state->cursor;
+    g_last_menu_editing_tag = (uint8_t)state->editing_tag;
+    g_last_menu_tag_char = state->selected_tag_char;
+    g_last_menu_score_count = score_count;
+    for (i = 0; i < TERMINA_TAG_SIZE; i++)
+        g_last_menu_tag[i] = state->data.current_tag[i];
+    for (i = 0; i < TERMINA_LEADERBOARD_ENTRY_COUNT; i++) {
+        g_last_menu_slots[i].wave = state->data.slots[i].wave;
+        for (j = 0; j < TERMINA_TAG_SIZE; j++)
+            g_last_menu_slots[i].tag[j] = state->data.slots[i].tag[j];
+    }
+}
+
+static void termina_draw_edit_prompt(uint8_t row)
+{
+    uint8_t tile = TERMINA_MENU_COLON_TILE;
+
+    render_draw_text(11u, row, "B");
+    set_bkg_tiles(12u, row, 1u, 1u, &tile);
+    render_draw_text(13u, row, " EDIT");
+}
+
+static void termina_draw_menu_tag(termina_state_t *state, uint8_t score_count)
+{
+    char letter[2u] = {0};
+    uint8_t i = 0;
+    uint8_t prompt_row = (uint8_t)(11u + score_count);
+    uint8_t tag_row = (uint8_t)(prompt_row + 1u);
+
+    termina_draw_edit_prompt(prompt_row);
+    for (i = 0; i < TERMINA_TAG_SIZE; i++) {
+        render_draw_text((uint8_t)(11u + (i << 1u)), tag_row,
+            state->editing_tag && i == state->selected_tag_char ? ">" : " ");
+        letter[0] = state->data.current_tag[i];
+        render_draw_text((uint8_t)(12u + (i << 1u)), tag_row, letter);
+    }
+}
+
+static uint8_t termina_draw_leaderboard(termina_state_t *state)
+{
+    termina_save_slot_t sorted[TERMINA_LEADERBOARD_ENTRY_COUNT];
+    termina_save_slot_t temp;
+    char line[8u];
+    uint8_t i = 0;
+    uint8_t j = 0;
+    uint8_t displayed = 0u;
+
+    if (!state)
+        return 0u;
+    for (i = 0; i < TERMINA_LEADERBOARD_ENTRY_COUNT; i++)
+        sorted[i] = state->data.slots[i];
+    for (i = 0; i < (uint8_t)(TERMINA_LEADERBOARD_ENTRY_COUNT - 1u); i++) {
+        for (j = 0; j < (uint8_t)(TERMINA_LEADERBOARD_ENTRY_COUNT - i - 1u); j++) {
+            if (sorted[j].wave < sorted[(uint8_t)(j + 1u)].wave) {
+                temp = sorted[j];
+                sorted[j] = sorted[(uint8_t)(j + 1u)];
+                sorted[(uint8_t)(j + 1u)] = temp;
+            }
+        }
+    }
+    if (sorted[0].wave == 0u)
+        return 0u;
+    line[3] = ' ';
+    line[7] = '\0';
+    for (i = 0; i < TERMINA_LEADERBOARD_ENTRY_COUNT; i++) {
+        if (sorted[i].wave == 0u)
+            continue;
+        termina_write_u8(line, 0u, sorted[i].wave);
+        line[4] = sorted[i].tag[0];
+        line[5] = sorted[i].tag[1];
+        line[6] = sorted[i].tag[2];
+        render_clear_text(11u, (uint8_t)(10u + displayed), 7u);
+        render_draw_text(11u, (uint8_t)(10u + displayed), line);
+        displayed++;
+    }
+    return displayed;
+}
+
+static void termina_draw_menu_cached(termina_state_t *state)
+{
+    uint8_t score_count = 0;
+
+    if (!termina_menu_dirty(state))
+        return;
+    termina_draw_menu(state);
+    score_count = termina_draw_leaderboard(state);
+    if (g_menu_cache_ready && score_count < g_last_menu_score_count) {
+        for (uint8_t i = score_count; i < g_last_menu_score_count; i++)
+            render_clear_text(11u, (uint8_t)(10u + i), 7u);
+    }
+    termina_draw_menu_tag(state, score_count);
+    termina_save_menu_cache(state, score_count);
 }
 
 static void termina_draw_coinflip(termina_state_t *state)
@@ -448,7 +645,7 @@ void termina_game_render(termina_state_t *state)
         return;
     if (state->mode == TERMINA_MODE_MENU) {
         termina_init_menu_video();
-        termina_draw_menu(state);
+        termina_draw_menu_cached(state);
         return;
     }
     termina_init_combat_video();
@@ -456,8 +653,13 @@ void termina_game_render(termina_state_t *state)
     redraw_text = (state->mode != g_last_text_mode ||
         state->cursor != g_last_cursor ||
         state->player_hp != g_last_player_hp ||
+        state->score != g_last_score ||
         state->message != g_last_message ||
         state->sub_message != g_last_sub_message);
+    if (state->score != g_last_score) {
+        termina_draw_score(state);
+        g_last_score = state->score;
+    }
     if (redraw_hp) {
         termina_draw_enemy_hp(state);
         g_last_enemy_hp = state->enemy_hp;
@@ -482,6 +684,7 @@ void termina_game_render(termina_state_t *state)
     g_last_cursor = state->cursor;
     g_last_enemy_hp = state->enemy_hp;
     g_last_player_hp = state->player_hp;
+    g_last_score = state->score;
     g_last_message = state->message;
     g_last_sub_message = state->sub_message;
     termina_move_enemy_sprites(!termina_enemy_dead(state));
@@ -500,6 +703,7 @@ static void termina_init_menu_video(void)
     render_reload_custom_font(NULL);
     set_bkg_data(TERMINA_MENU_BG_TILE_START, TERMINA_MENU_BG_TILE_COUNT,
         g_termina_menu_bg_tiles);
+    set_bkg_data(TERMINA_MENU_COLON_TILE, 1u, g_colon_tile);
     set_bkg_tiles(0, 0, TERMINA_MENU_BG_MAP_WIDTH, TERMINA_MENU_BG_MAP_HEIGHT,
         g_termina_menu_bg_map);
     termina_move_enemy_sprites(0u);
@@ -538,22 +742,18 @@ static void termina_init_combat_video(void)
 
 void termina_game_ctor(termina_state_t *state)
 {
+    uint16_t out_size = 0u;
+
     if (!state)
         return;
+    if (memory_load_data(TERMINA_GAME_NAME, &state->data,
+        (uint16_t)sizeof(state->data), &out_size) == false ||
+        out_size != sizeof(state->data))
+        termina_set_default_save(&state->data);
+    termina_sanitize_current_tag(&state->data);
     state->initialized = true;
     if (state->start_in_combat) {
-        state->mode = TERMINA_MODE_ACTION;
-        state->cursor = 0;
-        state->player_hp = TERMINA_PLAYER_MAX_HP;
-        state->enemy_hp = TERMINA_ENEMY_MAX_HP;
-        state->result_timer = 0;
-        state->rng = 91u;
-        state->ultimate_pending = 0u;
-        state->message = "";
-        state->sub_message = "";
-        state->quit_requested = false;
-        state->menu_requested = false;
-        state->game_requested = false;
+        termina_game_start_combat(state);
     } else {
         termina_game_reset(state);
     }

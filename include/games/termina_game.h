@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file termina_game.h
+ * @brief Termina combat game state, save format, and scene API.
+ */
+
 #ifndef TERMINA_GAME_H_
 #define TERMINA_GAME_H_
 
@@ -13,67 +18,140 @@
 #include "scene.h"
 #include "input.h"
 
+/** @brief Stable registry and save-system name for Termina. */
+#define TERMINA_GAME_NAME "Termina"
+/** @brief Serialized Termina save payload size. */
+#define TERMINA_SIZE (15u)
+
 #define TERMINA_ACTION_COUNT ((uint8_t)4u)
 #define TERMINA_RESULT_FRAMES ((uint8_t)55u)
 #define TERMINA_PLAYER_MAX_HP ((uint8_t)100u)
 #define TERMINA_ENEMY_MAX_HP ((uint8_t)80u)
 #define TERMINA_ENEMY_SPRITE_COUNT ((uint8_t)32u)
 #define TERMINA_ENEMY_TILE_COUNT ((uint8_t)32u)
-#define TERMINA_MENU_OPTION_COUNT ((uint8_t)3u)
+#define TERMINA_MENU_OPTION_COUNT ((uint8_t)2u)
 #define TERMINA_COIN_OPTION_COUNT ((uint8_t)2u)
 #define TERMINA_ULTIMATE_DAMAGE ((uint8_t)50u)
 #define TERMINA_ULTIMATE_CHANCE ((uint8_t)5u)
 
+/** @brief Number of initials stored for a Termina player tag. */
+#define TERMINA_TAG_SIZE 3u
+/** @brief Number of leaderboard entries persisted in SRAM. */
+#define TERMINA_LEADERBOARD_ENTRY_COUNT 3u
+
+/** @brief One Termina leaderboard entry. */
+typedef struct termina_save_slot_s {
+    /** @brief Three-character player initials. */
+    char tag[TERMINA_TAG_SIZE];
+    /** @brief Highest defeated wave for this tag. */
+    uint8_t wave;
+} termina_save_slot_t;
+
+/** @brief Complete Termina SRAM payload. */
+typedef struct termina_save_s {
+    /** @brief Top leaderboard entries. */
+    termina_save_slot_t slots[TERMINA_LEADERBOARD_ENTRY_COUNT];
+    /** @brief Tag of the current player prompted in the menu. */
+    char current_tag[TERMINA_TAG_SIZE];
+} termina_save_t;
+
+/** @brief Current Termina gameplay screen/state. */
 typedef enum termina_mode_e {
+    /** @brief Title/menu screen. */
     TERMINA_MODE_MENU,
+    /** @brief Main combat action menu. */
     TERMINA_MODE_ACTION,
+    /** @brief Coin flip prediction prompt. */
     TERMINA_MODE_COINFLIP,
+    /** @brief Target selection phase for pending attacks. */
     TERMINA_MODE_TARGET,
+    /** @brief Result message display phase. */
     TERMINA_MODE_RESULT,
+    /** @brief End-of-run screen. */
     TERMINA_MODE_END
 } termina_mode_t;
 
+/** @brief Actions selectable during combat. */
 typedef enum termina_action_e {
+    /** @brief Standard attack action. */
     TERMINA_ACTION_ATTACK,
+    /** @brief Defensive block action. */
     TERMINA_ACTION_BLOCK,
+    /** @brief Dodge action resolved by chance. */
     TERMINA_ACTION_DODGE,
+    /** @brief Leave combat and return to menu. */
     TERMINA_ACTION_LEAVE
 } termina_action_t;
 
+/** @brief Options on the Termina title/menu screen. */
 typedef enum termina_menu_option_e {
+    /** @brief Start a new combat run. */
     TERMINA_MENU_NEW_GAME,
-    TERMINA_MENU_OPTIONS,
+    /** @brief Leave Termina and return to cartridge navigation. */
     TERMINA_MENU_LEAVE
 } termina_menu_option_t;
 
+/** @brief Coin flip prediction choices. */
 typedef enum termina_coin_option_e {
+    /** @brief Predict heads. */
     TERMINA_COIN_HEAD,
+    /** @brief Predict tails. */
     TERMINA_COIN_TAIL
 } termina_coin_option_t;
 
+/** @brief Runtime state for Termina. */
 typedef struct termina_state_s {
+    /** @brief True once video/resources have been initialized. */
     bool initialized;
+    /** @brief Set when the scene should return to the cartridge menu. */
     bool quit_requested;
+    /** @brief Set when combat should return to the Termina menu. */
     bool menu_requested;
+    /** @brief Set when the menu should start combat. */
     bool game_requested;
+    /** @brief Whether the scene should boot directly into combat. */
     bool start_in_combat;
+    /** @brief True while initials are being edited on the menu. */
+    bool editing_tag;
+    /** @brief Current `termina_mode_t` value. */
     uint8_t mode;
+    /** @brief Current menu/action cursor. */
     uint8_t cursor;
+    /** @brief Index of the currently edited initials character. */
+    uint8_t selected_tag_char;
+    /** @brief Player hit points. */
     uint8_t player_hp;
+    /** @brief Enemy hit points. */
     uint8_t enemy_hp;
+    /** @brief Current run score, incremented once per defeated enemy. */
+    uint8_t score;
+    /** @brief Frames remaining for result message display. */
     uint8_t result_timer;
-    uint8_t rng;
+    /** @brief Non-zero when an ultimate attack is awaiting target resolution. */
     uint8_t ultimate_pending;
+    /** @brief Primary status message. */
     const char *message;
+    /** @brief Secondary status message. */
     const char *sub_message;
+    /** @brief Loaded Termina save/leaderboard payload. */
+    termina_save_t data;
 } termina_state_t;
 
+/** @brief Allocate and initialize the Termina menu scene. */
 scene_t *termina_game_create(void);
+/** @brief Allocate and initialize Termina directly in combat mode. */
 scene_t *termina_game_create_combat(void);
+/** @brief Initialize Termina runtime state and video resources. */
 void termina_game_ctor(termina_state_t *state);
+/** @brief Tear down Termina runtime state. */
 void termina_game_dtor(termina_state_t *state);
+/** @brief Reset Termina gameplay variables to menu defaults. */
 void termina_game_reset(termina_state_t *state);
+/** @brief Start or restart a combat run. */
+void termina_game_start_combat(termina_state_t *state);
+/** @brief Update Termina for one frame. */
 void termina_game_update(termina_state_t *state, input_t *input);
+/** @brief Render Termina for one frame. */
 void termina_game_render(termina_state_t *state);
 
 #endif /* TERMINA_GAME_H_ */

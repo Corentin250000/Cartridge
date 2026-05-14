@@ -5,7 +5,13 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file render.c
+ * @brief Shared font rendering, text clearing, palette fades, and typewriter UI.
+ */
+
 #include <gb/gb.h>
+#include <string.h>
 #include "render.h"
 #include "scene_manager.h"
 
@@ -85,13 +91,33 @@ static const uint8_t g_custom_font_tiles[CUSTOM_FONT_TILE_COUNT][16u] = {
     {0x22, 0x22, 0x22, 0x22, 0x14, 0x14, 0x08, 0x08,
         0x08, 0x08, 0x08, 0x08, 0x08, 0x08, 0x00, 0x00}, /* Y */
     {0x3E, 0x3E, 0x02, 0x02, 0x04, 0x04, 0x08, 0x08,
-        0x10, 0x10, 0x20, 0x20, 0x3E, 0x3E, 0x00, 0x00}  /* Z */
+        0x10, 0x10, 0x20, 0x20, 0x3E, 0x3E, 0x00, 0x00}, /* Z */
+    {0x00, 0x00, 0x18, 0x18, 0x18, 0x18, 0x00, 0x00,
+        0x18, 0x18, 0x18, 0x18, 0x00, 0x00, 0x00, 0x00}, /* : */
+    {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x3C, 0x3C,
+        0x3C, 0x3C, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}, /* - */
+    {0x1C, 0x1C, 0x22, 0x22, 0x02, 0x02, 0x04, 0x04,
+        0x08, 0x08, 0x00, 0x00, 0x08, 0x08, 0x00, 0x00}, /* ? */
+    {0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x18, 0x18, 0x18, 0x18}, /* . */
+    {0x0C, 0x0C, 0x12, 0x12, 0x14, 0x14, 0x0C, 0x0C,
+        0x2A, 0x2A, 0x22, 0x22, 0x3D, 0x3D, 0x00, 0x00}  /* & */
 };
 
-static uint8_t render_custom_font_tile_for_char(char character)
+uint8_t render_custom_font_tile_for_char(char character)
 {
     if (character == '>')
         return (uint8_t)(CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_ARROW);
+    if (character == ':')
+        return (uint8_t)(CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_COLON);
+    if (character == '-')
+        return (uint8_t)(CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_DASH);
+    if (character == '?')
+        return (uint8_t)(CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_QUESTION);
+    if (character == '.')
+        return (uint8_t)(CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_DOT);
+    if (character == '&')
+        return (uint8_t)(CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_AMPERSAND);
     if (character >= '0' && character <= '9')
         return (uint8_t)(CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_DIGIT_START +
             (uint8_t)(character - '0'));
@@ -190,5 +216,100 @@ void render_draw_text(uint8_t tile_x, uint8_t tile_y, const char *text)
     for (uint8_t i = 0; text[i] != '\0' && (tile_x + i) < 20; i++) {
         tile = render_custom_font_tile_for_char(text[i]);
         set_bkg_tiles(tile_x + i, tile_y, 1, 1, &tile);
+    }
+}
+
+void render_clear_text(uint8_t tile_x, uint8_t tile_y, uint8_t length)
+{
+    char buffer[RENDER_CLEAR_ROW_MAX + 1u];
+
+    if (length > RENDER_CLEAR_ROW_MAX)
+        length = RENDER_CLEAR_ROW_MAX;
+    for (uint8_t i = 0u; i < length; i++)
+        buffer[i] = RENDER_CLEAR_ROW[i];
+    buffer[length] = '\0';
+    render_draw_text(tile_x, tile_y, buffer);
+}
+
+static void render_write_reveal_centered(char *line, uint8_t width, const char *text,
+    uint8_t reveal)
+{
+    size_t full_len = 0u;
+    uint8_t draw_len = 0u;
+    uint8_t start = 0u;
+
+    if (!line || !text || width == 0u)
+        return;
+    full_len = strlen(text);
+    if (full_len > width)
+        full_len = width;
+    draw_len = reveal;
+    if (draw_len > full_len)
+        draw_len = (uint8_t)full_len;
+    start = (uint8_t)((width - (uint8_t)full_len) / 2u);
+    for (uint8_t i = 0u; i < draw_len; i++)
+        line[start + i] = text[i];
+}
+
+void render_typewriter_reset(render_typewriter_t *typewriter, uint8_t delay)
+{
+    if (!typewriter)
+        return;
+    typewriter->revealed = 0u;
+    typewriter->tick = 0u;
+    typewriter->delay = delay;
+}
+
+void render_typewriter_update(render_typewriter_t *typewriter, uint8_t total_chars)
+{
+    if (!typewriter)
+        return;
+    if (typewriter->revealed >= total_chars)
+        return;
+    if (typewriter->tick < typewriter->delay) {
+        typewriter->tick++;
+        return;
+    }
+    typewriter->tick = 0u;
+    if (typewriter->revealed < total_chars)
+        typewriter->revealed++;
+}
+
+void render_typewriter_finish(render_typewriter_t *typewriter, uint8_t total_chars)
+{
+    if (!typewriter)
+        return;
+    typewriter->revealed = total_chars;
+    typewriter->tick = 0u;
+}
+
+bool render_typewriter_done(const render_typewriter_t *typewriter, uint8_t total_chars)
+{
+    if (!typewriter)
+        return true;
+    return typewriter->revealed >= total_chars;
+}
+
+void render_typewriter_draw_centered_lines(char *const *rows, uint8_t width,
+    const char *const *lines, uint8_t line_count, const render_typewriter_t *typewriter)
+{
+    uint8_t remaining = 0u;
+
+    if (!rows || !lines || !typewriter)
+        return;
+    remaining = typewriter->revealed;
+    for (uint8_t i = 0u; i < line_count; i++) {
+        uint8_t draw_len = 0u;
+        size_t line_len = strlen(lines[i]);
+
+        if (line_len > width)
+            line_len = width;
+        if (remaining > 0u) {
+            draw_len = remaining;
+            if (draw_len > line_len)
+                draw_len = (uint8_t)line_len;
+            remaining = (uint8_t)(remaining - draw_len);
+        }
+        render_write_reveal_centered(rows[i], width, lines[i], draw_len);
     }
 }

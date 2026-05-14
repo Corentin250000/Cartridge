@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file scene_manager.c
+ * @brief Scene ownership, swap, cleanup, and palette transition implementation.
+ */
+
 #include "scene_manager.h"
 #include <gb/gb.h>
 #include "app.h"
@@ -18,15 +23,28 @@ static const unsigned char g_empty_tile_data[] = {
 
 static unsigned char g_empty_tile_map[20 * 18] = {0};
 
+static const uint8_t g_fade_to_black_sounds[SCENE_TRANSITION_MAX_STEP + 1u]
+[AUDIO_REG_COUNT] = {
+    {0x00, 0x00, 0x00, 0x00, 0x00},
+    {0x00, 0x80, 0xF1, 0x48, 0x87},
+    {0x00, 0x80, 0xF1, 0x38, 0x87},
+    {0x00, 0x80, 0xF1, 0x28, 0x87}
+};
+
+static const uint8_t g_fade_from_black_sounds[SCENE_TRANSITION_MAX_STEP + 1u]
+[AUDIO_REG_COUNT] = {
+    {0x00, 0x80, 0xF1, 0x48, 0x87},
+    {0x00, 0x80, 0xF1, 0x38, 0x87},
+    {0x00, 0x80, 0xF1, 0x28, 0x87},
+    {0x00, 0x80, 0xF1, 0x18, 0x87}
+};
+
 static void scene_manager_clear_tile_data(void)
 {
-    uint8_t tile = 0;
-
-    do {
+    for (uint8_t tile = 0; tile != 0u; tile++) {
         set_bkg_data(tile, 1, g_empty_tile_data);
         set_sprite_data(tile, 1, g_empty_tile_data);
-        tile++;
-    } while (tile != 0u);
+    }
 }
 
 static void scene_manager_clear_video_state(void)
@@ -38,11 +56,13 @@ static void scene_manager_clear_video_state(void)
     HIDE_BKG;
     HIDE_WIN;
     HIDE_SPRITES;
+    BGP_REG = 0xFF;
+    OBP0_REG = 0xFF;
+    OBP1_REG = 0xFF;
     for (sprite_id = 0; sprite_id < 40u; sprite_id++)
         move_sprite(sprite_id, 0, 0);
     scene_manager_clear_tile_data();
     set_bkg_tiles(0, 0, 20, 18, g_empty_tile_map);
-    DISPLAY_ON;
 }
 
 static void scene_manager_set_now(scene_manager_t *scene_manager, scene_t *new_scene)
@@ -79,6 +99,10 @@ static void scene_manager_update_fade_to_black(scene_manager_t *scene_manager,
     scene_manager->transition_counter = 0;
     if (scene_manager->transition_step < SCENE_TRANSITION_MAX_STEP)
         scene_manager->transition_step++;
+    if (scene_manager->transition_step != 0 &&
+        scene_manager->transition_step <= SCENE_TRANSITION_MAX_STEP)
+        audio_play_sound(
+            g_fade_to_black_sounds[scene_manager->transition_step]);
     if (scene_manager->transition_step != SCENE_TRANSITION_MAX_STEP)
         return;
     scene_manager->transition_phase = SCENE_TRANSITION_HOLD_BLACK;
@@ -88,6 +112,9 @@ static void scene_manager_update_fade_to_black(scene_manager_t *scene_manager,
         scene_manager_set_now(scene_manager, scene_manager->pending_scene);
         scene_manager->pending_scene = NULL;
         scene_manager_capture_target_palette(scene_manager, app);
+        BGP_REG = 0xFF;
+        OBP0_REG = 0xFF;
+        OBP1_REG = 0xFF;
     }
 }
 
@@ -99,6 +126,8 @@ static void scene_manager_update_hold_black(scene_manager_t *scene_manager)
     scene_manager->transition_counter = 0;
     scene_manager->transition_phase = SCENE_TRANSITION_FADE_FROM_BLACK;
     scene_manager->transition_step = SCENE_TRANSITION_MAX_STEP;
+    wait_vbl_done();
+    DISPLAY_ON;
 }
 
 static void scene_manager_update_fade_from_black(scene_manager_t *scene_manager)
@@ -107,14 +136,17 @@ static void scene_manager_update_fade_from_black(scene_manager_t *scene_manager)
     if (scene_manager->transition_counter < SCENE_TRANSITION_STEP_FRAMES)
         return;
     scene_manager->transition_counter = 0;
-    if (scene_manager->transition_step > 0)
-        scene_manager->transition_step--;
-    if (scene_manager->transition_step != 0)
+    if (scene_manager->transition_step <= SCENE_TRANSITION_MAX_STEP)
+        audio_play_sound(
+            g_fade_from_black_sounds[scene_manager->transition_step]);
+    if (scene_manager->transition_step == 0) {
+        scene_manager->transition_phase = SCENE_TRANSITION_DONE;
+        BGP_REG = scene_manager->target_bgp;
+        OBP0_REG = scene_manager->target_obp0;
+        OBP1_REG = scene_manager->target_obp1;
         return;
-    scene_manager->transition_phase = SCENE_TRANSITION_DONE;
-    BGP_REG = scene_manager->target_bgp;
-    OBP0_REG = scene_manager->target_obp0;
-    OBP1_REG = scene_manager->target_obp1;
+    }
+    scene_manager->transition_step--;
 }
 
 bool scene_manager_ctor(scene_manager_t *scene_manager)
@@ -157,7 +189,7 @@ bool scene_manager_set(scene_manager_t *scene_manager, scene_t *new_scene)
     return true;
 }
 
-bool scene_manager_transition_to(scene_manager_t *scene_manager, scene_t *new_scene)
+bool scene_manager_transition_to(scene_manager_t *scene_manager, scene_t *new_scene, audio_t *audio)
 {
     if (!scene_manager || !new_scene ||
         scene_manager->transition_phase != SCENE_TRANSITION_DONE)
@@ -172,6 +204,7 @@ bool scene_manager_transition_to(scene_manager_t *scene_manager, scene_t *new_sc
     scene_manager->target_bgp = BGP_REG;
     scene_manager->target_obp0 = OBP0_REG;
     scene_manager->target_obp1 = OBP1_REG;
+    audio_stop_music(audio);
     return true;
 }
 
@@ -204,6 +237,8 @@ void scene_manager_update(scene_manager_t *scene_manager, app_t *app)
 void scene_manager_render(scene_manager_t *scene_manager, app_t *app)
 {
     if (!scene_manager || !scene_manager->current_scene)
+        return;
+    if (scene_manager->transition_phase != SCENE_TRANSITION_DONE)
         return;
     if (scene_manager->current_scene->render)
         scene_manager->current_scene->render(scene_manager->current_scene, app);

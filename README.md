@@ -1,5 +1,19 @@
 # Cartridge
 
+## Build
+
+The project builds three MBC1 Game Boy ROMs:
+
+```sh
+make
+```
+
+Outputs:
+
+- `Qix.gb`
+- `Persona.gb`
+- `Termina.gb`
+
 ## Documentation
 
 Project documentation is hosted from `doc/docsify/` using Docsify.

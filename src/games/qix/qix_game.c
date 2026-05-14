@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file qix_game.c
+ * @brief Qix scene adapter callbacks and allocation.
+ */
+
 #include "qix_game.h"
 #include "app.h"
 
@@ -38,7 +43,7 @@ scene_t *qix_game_create(void)
 {
     static qix_state_t qix_state;
     static scene_t qix_scene = {
-        "qix",
+        QIX_GAME_NAME,
         &qix_state,
         qix_scene_update,
         qix_scene_render,

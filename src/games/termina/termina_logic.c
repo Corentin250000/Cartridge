@@ -5,17 +5,43 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file termina_logic.c
+ * @brief Termina combat state machine and action resolution.
+ */
+
 #include "termina_game.h"
+#include "gb_random.h"
+#include "memory.h"
+
+static void termina_save_score(termina_state_t *state)
+{
+    uint8_t lowest = 0u;
+    uint8_t i = 0;
+
+    if (!state)
+        return;
+    for (i = 0; i < TERMINA_LEADERBOARD_ENTRY_COUNT; i++) {
+        if (state->data.slots[i].wave < state->data.slots[lowest].wave)
+            lowest = i;
+    }
+    if (state->score > state->data.slots[lowest].wave) {
+        for (i = 0; i < TERMINA_TAG_SIZE; i++)
+            state->data.slots[lowest].tag[i] = state->data.current_tag[i];
+        state->data.slots[lowest].wave = state->score;
+    }
+    memory_save_data(TERMINA_GAME_NAME, &state->data,
+        (uint16_t)sizeof(state->data));
+}
 
 static uint8_t termina_enemy_dead(termina_state_t *state)
 {
     return state->enemy_hp == 0u;
 }
 
-static uint8_t termina_roll(termina_state_t *state)
+static uint8_t termina_roll(void)
 {
-    state->rng = (uint8_t)((state->rng << 4u) + state->rng + 43u);
-    return state->rng;
+    return (uint8_t)gb_rand_range(0u, 255u);
 }
 
 static void termina_sub_hp(uint8_t *value, uint8_t damage)
@@ -35,10 +61,12 @@ void termina_game_reset(termina_state_t *state)
 {
     state->mode = TERMINA_MODE_MENU;
     state->cursor = 0;
+    state->selected_tag_char = 0u;
+    state->editing_tag = false;
     state->player_hp = TERMINA_PLAYER_MAX_HP;
     state->enemy_hp = TERMINA_ENEMY_MAX_HP;
+    state->score = 0u;
     state->result_timer = 0;
-    state->rng = 91u;
     state->ultimate_pending = 0u;
     state->message = "";
     state->sub_message = "";
@@ -47,14 +75,16 @@ void termina_game_reset(termina_state_t *state)
     state->game_requested = false;
 }
 
-static void termina_start_combat(termina_state_t *state)
+void termina_game_start_combat(termina_state_t *state)
 {
     state->mode = TERMINA_MODE_ACTION;
     state->cursor = 0;
+    state->selected_tag_char = 0u;
+    state->editing_tag = false;
     state->player_hp = TERMINA_PLAYER_MAX_HP;
     state->enemy_hp = TERMINA_ENEMY_MAX_HP;
+    state->score = 0u;
     state->result_timer = 0;
-    state->rng = 91u;
     state->ultimate_pending = 0u;
     state->message = "";
     state->sub_message = "";
@@ -85,7 +115,7 @@ static const char *termina_enemy_attack(termina_state_t *state, uint8_t block,
 {
     uint8_t damage = 14u;
 
-    if (dodge && termina_roll(state) < 154u)
+    if (dodge && termina_roll() < 154u)
         return "DODGED";
     if (state->ultimate_pending) {
         state->ultimate_pending = 0u;
@@ -100,7 +130,7 @@ static const char *termina_enemy_attack(termina_state_t *state, uint8_t block,
             return "ULT BLOCK";
         return "ULTIMATE 50";
     }
-    if (termina_roll(state) < TERMINA_ULTIMATE_CHANCE) {
+    if (termina_roll() < TERMINA_ULTIMATE_CHANCE) {
         state->ultimate_pending = 1u;
         return "ULT INCOMING";
     }
@@ -117,8 +147,15 @@ static const char *termina_enemy_attack(termina_state_t *state, uint8_t block,
 static void termina_finish_turn(termina_state_t *state)
 {
     if (termina_enemy_dead(state)) {
-        state->mode = TERMINA_MODE_END;
-        state->sub_message = "START RETRY";
+        if (state->score < 255u)
+            state->score++;
+        termina_save_score(state);
+        state->enemy_hp = TERMINA_ENEMY_MAX_HP;
+        state->player_hp = TERMINA_PLAYER_MAX_HP;
+        state->mode = TERMINA_MODE_RESULT;
+        state->result_timer = TERMINA_RESULT_FRAMES;
+        state->message = "WAVE CLEAR";
+        state->sub_message = "NEXT FIGHT";
         return;
     }
     if (state->player_hp == 0u) {
@@ -183,6 +220,8 @@ static void termina_update_action(termina_state_t *state, input_t *input)
 static void termina_choose_menu(termina_state_t *state)
 {
     if (state->cursor == TERMINA_MENU_NEW_GAME) {
+        memory_save_data(TERMINA_GAME_NAME, &state->data,
+            (uint16_t)sizeof(state->data));
         state->game_requested = true;
         return;
     }
@@ -193,13 +232,43 @@ static void termina_choose_menu(termina_state_t *state)
 static void termina_update_menu(termina_state_t *state, input_t *input)
 {
     termina_move_cursor(state, input, TERMINA_MENU_OPTION_COUNT);
+    if (input_pressed(input, J_B)) {
+        state->editing_tag = true;
+        state->selected_tag_char = 0u;
+        return;
+    }
     if (input_pressed(input, J_A) || input_pressed(input, J_START))
         termina_choose_menu(state);
 }
 
+static void termina_update_tag(termina_state_t *state, input_t *input)
+{
+    if (input_pressed(input, J_LEFT) && state->selected_tag_char > 0u)
+        state->selected_tag_char--;
+    if (input_pressed(input, J_RIGHT) &&
+        state->selected_tag_char < (uint8_t)(TERMINA_TAG_SIZE - 1u))
+        state->selected_tag_char++;
+    if (input_pressed(input, J_UP)) {
+        state->data.current_tag[state->selected_tag_char]--;
+        if (state->data.current_tag[state->selected_tag_char] < 'A')
+            state->data.current_tag[state->selected_tag_char] = 'Z';
+    }
+    if (input_pressed(input, J_DOWN)) {
+        state->data.current_tag[state->selected_tag_char]++;
+        if (state->data.current_tag[state->selected_tag_char] > 'Z')
+            state->data.current_tag[state->selected_tag_char] = 'A';
+    }
+    if (input_pressed(input, J_A) || input_pressed(input, J_B) ||
+        input_pressed(input, J_START)) {
+        state->editing_tag = false;
+        memory_save_data(TERMINA_GAME_NAME, &state->data,
+            (uint16_t)sizeof(state->data));
+    }
+}
+
 static void termina_resolve_coinflip(termina_state_t *state)
 {
-    uint8_t result = (uint8_t)(termina_roll(state) & 1u);
+    uint8_t result = (uint8_t)gb_rand_range(0u, 1u);
 
     if (result == state->cursor) {
         state->ultimate_pending = 0u;
@@ -246,7 +315,7 @@ static void termina_update_target(termina_state_t *state, input_t *input)
 static void termina_update_end(termina_state_t *state, input_t *input)
 {
     if (input_pressed(input, J_START))
-        termina_start_combat(state);
+        termina_game_start_combat(state);
 }
 
 void termina_game_update(termina_state_t *state, input_t *input)
@@ -254,6 +323,10 @@ void termina_game_update(termina_state_t *state, input_t *input)
     if (!state || !input)
         return;
     if (state->mode == TERMINA_MODE_MENU) {
+        if (state->editing_tag) {
+            termina_update_tag(state, input);
+            return;
+        }
         termina_update_menu(state, input);
         return;
     }

@@ -5,7 +5,13 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file qix_logic.c
+ * @brief Qix per-frame gameplay input logic.
+ */
+
 #include "qix_game.h"
+#include "core/memory.h"
 
 void qix_game_update(qix_state_t *state, input_t *input)
 {
@@ -22,8 +28,4 @@ void qix_game_update(qix_state_t *state, input_t *input)
         player->y--;
     if (input_held(input, J_DOWN) && player->y < QIX_MAX_Y)
         player->y++;
-    if (input_pressed(input, J_A)) {
-        player->x = 84;
-        player->y = 88;
-    }
 }

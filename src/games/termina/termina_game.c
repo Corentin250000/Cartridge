@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file termina_game.c
+ * @brief Termina scene adapter callbacks and allocation.
+ */
+
 #include "termina_game.h"
 #include "app.h"
 #include "main_menu_scene.h"
@@ -20,11 +25,11 @@ static void termina_scene_update(scene_t *scene, app_t *app)
         termina_game_ctor(state);
     termina_game_update(state, &app->input);
     if (state->game_requested)
-        scene_manager_transition_to(&app->scenes, termina_game_create_combat());
+        scene_manager_transition_to(&app->scenes, termina_game_create_combat(), &app->audio);
     if (state->menu_requested)
-        scene_manager_transition_to(&app->scenes, termina_game_create());
+        scene_manager_transition_to(&app->scenes, termina_game_create(), &app->audio);
     if (state->quit_requested)
-        scene_manager_transition_to(&app->scenes, main_menu_scene_create());
+        scene_manager_transition_to(&app->scenes, main_menu_scene_create(), &app->audio);
 }
 
 static void termina_scene_render(scene_t *scene, app_t *app)
