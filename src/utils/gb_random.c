@@ -7,30 +7,39 @@
 #include <gb/gb.h>
 #include "gb_random.h"
 
-static unsigned int g_seed = 1;
+static uint16_t state = 1;
 
 void gb_srand(unsigned int seed)
 {
-    g_seed = seed;
+    if (seed == 0)
+        seed = 1;
+    state = (uint16_t)seed;
 }
 
 unsigned int gb_srand_from_hw(void)
 {
-    unsigned int seed = ((unsigned int)DIV_REG << 8) | (unsigned int)TIMA_REG;
+    uint16_t seed;
+
+    seed = DIV_REG;
+    seed ^= ((uint16_t)TIMA_REG << 8);
+    seed ^= ((uint16_t)LY_REG << 4);
     if (seed == 0)
         seed = 1;
     gb_srand(seed);
     return seed;
 }
 
-unsigned int gb_rand(void)
+uint16_t gb_rand(void)
 {
-    // Simple LCG: X_{n+1} = (aX_n + c) mod m
-    g_seed = (g_seed * 1103515245 + 12345) & 0x7FFFFFFF;
-    return (g_seed >> 8) & 0xFFFF;
+    state ^= state >> 7;
+    state ^= state << 9;
+    state ^= state >> 13;
+    return state;
 }
 
-unsigned int gb_rand_range(unsigned int min, unsigned int max)
+uint16_t gb_rand_range(uint16_t min, uint16_t max)
 {
+    if (max <= min)
+        return min;
     return min + (gb_rand() % (max - min + 1));
 }

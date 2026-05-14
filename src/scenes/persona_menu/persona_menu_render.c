@@ -6,6 +6,7 @@
 */
 
 #include <gb/gb.h>
+#include <string.h>
 #include "persona_menu_scene.h"
 #include "render.h"
 #include "memory.h"
@@ -102,31 +103,6 @@ static bool persona_menu_text_dirty(const persona_menu_state_t *state)
     return dirty;
 }
 
-static void persona_menu_restore_bg_row(uint8_t row, uint8_t x, uint8_t width)
-{
-    if (row >= PERSONA_MENU_BG_HEIGHT || x >= PERSONA_MENU_BG_WIDTH)
-        return;
-    if ((uint8_t)(x + width) > PERSONA_MENU_BG_WIDTH)
-        width = (uint8_t)(PERSONA_MENU_BG_WIDTH - x);
-    set_bkg_tiles(x, row, width, 1u,
-        &g_persona_menu_bg_map[(uint16_t)(row * PERSONA_MENU_BG_WIDTH + x)]);
-}
-
-static void persona_menu_restore_option_rows(void)
-{
-    for (uint8_t i = 0u; i < PERSONA_MENU_OPTION_COUNT; i++) {
-        uint8_t row = (uint8_t)(PERSONA_MENU_FIRST_OPTION_ROW + i);
-
-        persona_menu_restore_bg_row(row, PERSONA_MENU_OPTION_X,
-            (uint8_t)(PERSONA_MENU_BG_WIDTH - PERSONA_MENU_OPTION_X));
-    }
-}
-
-static void persona_menu_restore_cursor(uint8_t row)
-{
-    persona_menu_restore_bg_row(row, PERSONA_MENU_OPTION_X, 1u);
-}
-
 static void persona_menu_render_option(uint8_t row, const char *name, bool selected)
 {
     if (!name)
@@ -146,7 +122,7 @@ static void persona_menu_update_cursor_only(const persona_menu_state_t *state)
     uint8_t last_row = (uint8_t)(PERSONA_MENU_FIRST_OPTION_ROW + g_last_selected_option);
     uint8_t row = (uint8_t)(PERSONA_MENU_FIRST_OPTION_ROW + state->selected_option);
 
-    persona_menu_restore_cursor(last_row);
+    render_draw_text(PERSONA_MENU_OPTION_X, last_row, " ");
     render_draw_text(PERSONA_MENU_OPTION_X, row, ">");
 }
 
@@ -205,11 +181,11 @@ void persona_menu_scene_render(persona_menu_state_t *state)
     }
     render_draw_text(7u, 2u, "PERSONA");
     render_draw_text(5u, 4u, "VELVET ROOM");
-    persona_menu_restore_option_rows();
     if (!state->save_data_exists)
         start_index = 1u;
     for (uint8_t i = start_index; i < PERSONA_MENU_OPTION_COUNT; i++) {
         row = (uint8_t)(PERSONA_MENU_FIRST_OPTION_ROW + i);
+        render_clear_text(PERSONA_MENU_OPTION_X, row, (uint8_t)strlen(options[i]));
         persona_menu_render_option(row, options[i], i == state->selected_option);
     }
     persona_menu_save_draw_state(state);

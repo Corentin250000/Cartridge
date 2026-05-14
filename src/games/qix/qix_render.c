@@ -7,20 +7,7 @@
 
 #include <gb/gb.h>
 #include "qix_game.h"
-
-static const unsigned char g_dark_bg_tile[] = {
-    0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00
-};
-
-static const unsigned char g_white_sprite_tile[] = {
-    0xFF, 0xFF, 0xFF, 0xFF,
-    0xFF, 0xFF, 0xFF, 0xFF,
-    0xFF, 0xFF, 0xFF, 0xFF,
-    0xFF, 0xFF, 0xFF, 0xFF
-};
+#include "assets.h"
 
 static unsigned char g_dark_bg_map[20 * 18] = {0};
 
@@ -41,9 +28,9 @@ void qix_game_ctor(qix_state_t *state)
     SPRITES_8x8;
     wait_vbl_done();
     DISPLAY_OFF;
-    set_bkg_data(0, 1, g_dark_bg_tile);
+    set_bkg_data(0, 1, ASSET_TILE_BLANK_BG);
     set_bkg_tiles(0, 0, 20, 18, g_dark_bg_map);
-    set_sprite_data(0, 1, g_white_sprite_tile);
+    set_sprite_data(0, 1, ASSET_TILE_WHITE_SPRITE);
     player = &state->sprites[QIX_PLAYER_SPRITE_INDEX];
     set_sprite_tile(player->id, player->tile);
     if (player->visible)

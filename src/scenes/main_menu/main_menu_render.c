@@ -6,16 +6,11 @@
 */
 
 #include <gb/gb.h>
+#include <string.h>
 #include "main_menu_scene.h"
+#include "assets.h"
 #include "render.h"
 #include "game.h"
-
-static const unsigned char g_white_bg_tile[] = {
-    0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00
-};
 
 static const uint8_t g_main_menu_bg_tiles[MAIN_MENU_BG_TILE_COUNT][16u] = {
     {0x00, 0x00, 0x80, 0x00, 0x00, 0x00, 0x08, 0x00,
@@ -42,6 +37,7 @@ static uint8_t g_last_visible_count = 0u;
 static uint8_t g_last_game_count = 0u;
 static uint8_t g_last_first_option_row = 0u;
 static uint8_t g_last_max_visible_games = 0u;
+static uint8_t g_last_label_lengths[MAIN_MENU_BG_HEIGHT] = {0};
 
 static void main_menu_build_background(void)
 {
@@ -93,37 +89,6 @@ static bool main_menu_text_dirty(const main_menu_state_t *state)
     return dirty;
 }
 
-static void main_menu_restore_bg_row(uint8_t row, uint8_t x, uint8_t width)
-{
-    if (row >= MAIN_MENU_BG_HEIGHT || x >= MAIN_MENU_BG_WIDTH)
-        return;
-    if ((uint8_t)(x + width) > MAIN_MENU_BG_WIDTH)
-        width = (uint8_t)(MAIN_MENU_BG_WIDTH - x);
-    set_bkg_tiles(x, row, width, 1u,
-        &g_main_menu_bg_map[(uint16_t)(row * MAIN_MENU_BG_WIDTH + x)]);
-}
-
-static void main_menu_restore_option_rows(const main_menu_state_t *state)
-{
-    uint8_t rows = state->max_visible_games;
-
-    if (rows == 0u)
-        rows = 1u;
-    for (uint8_t i = 0u; i < rows; i++) {
-        uint8_t row = (uint8_t)(state->first_option_row + i);
-
-        if (row >= MAIN_MENU_BG_HEIGHT)
-            break;
-        main_menu_restore_bg_row(row, MAIN_MENU_OPTION_X,
-            (uint8_t)(MAIN_MENU_BG_WIDTH - MAIN_MENU_OPTION_X));
-    }
-}
-
-static void main_menu_restore_cursor(uint8_t row)
-{
-    main_menu_restore_bg_row(row, MAIN_MENU_OPTION_X, 1u);
-}
-
 static void main_menu_render_option(uint8_t row, const char *name, bool selected)
 {
     if (!name)
@@ -151,7 +116,7 @@ static void main_menu_update_cursor_only(const main_menu_state_t *state)
     uint8_t row = (uint8_t)(state->first_option_row +
         (uint8_t)(state->selected_option - g_last_offset));
 
-    main_menu_restore_cursor(last_row);
+    render_draw_text(MAIN_MENU_OPTION_X, last_row, " ");
     render_draw_text(MAIN_MENU_OPTION_X, row, ">");
 }
 
@@ -173,6 +138,8 @@ void main_menu_scene_ctor(main_menu_state_t *state)
         return;
     state->initialized = true;
     g_text_cache.ready = false;
+    for (uint8_t i = 0u; i < MAIN_MENU_BG_HEIGHT; i++)
+        g_last_label_lengths[i] = 0u;
     state->game_count = (uint8_t)game_registry_count();
     state->first_option_row = 8;
     state->max_visible_games = 8;
@@ -181,7 +148,7 @@ void main_menu_scene_ctor(main_menu_state_t *state)
     wait_vbl_done();
     DISPLAY_OFF;
     BGP_REG = 0xE4;
-    set_bkg_data(0, 1, g_white_bg_tile);
+    set_bkg_data(0, 1, ASSET_TILE_WHITE_BG);
     set_bkg_data(MAIN_MENU_BG_TILE_START, MAIN_MENU_BG_TILE_COUNT,
         (const uint8_t *)g_main_menu_bg_tiles);
     main_menu_build_background();
@@ -209,6 +176,9 @@ void main_menu_scene_render(main_menu_state_t *state)
     uint8_t index = 0;
     uint8_t row = 0;
     const game_descriptor_t *game = NULL;
+    const char *label = NULL;
+    uint8_t label_len = 0u;
+    uint8_t clear_len = 0u;
 
     if (!state || !state->initialized)
         return;
@@ -230,15 +200,19 @@ void main_menu_scene_render(main_menu_state_t *state)
         return;
     }
     render_draw_text(MAIN_MENU_TITLE_X, MAIN_MENU_TITLE_Y, "CARTRIDGE");
-    main_menu_restore_option_rows(state);
     for (i = 0; i < visible_count; i++) {
         row = (uint8_t)(state->first_option_row + i);
         index = (uint8_t)(offset + i);
         game = game_registry_get((size_t)index);
-        if (!game)
-            main_menu_render_option(row, "Unknown", index == state->selected_option);
-        else
-            main_menu_render_option(row, game->name, index == state->selected_option);
+        label = game ? game->name : "Unknown";
+        label_len = (uint8_t)strlen(label);
+        clear_len = label_len;
+        if (row < MAIN_MENU_BG_HEIGHT && g_last_label_lengths[row] > clear_len)
+            clear_len = g_last_label_lengths[row];
+        render_clear_text(MAIN_MENU_OPTION_X, row, clear_len);
+        if (row < MAIN_MENU_BG_HEIGHT)
+            g_last_label_lengths[row] = label_len;
+        main_menu_render_option(row, label, index == state->selected_option);
     }
     main_menu_save_draw_state(state, offset, visible_count);
 }

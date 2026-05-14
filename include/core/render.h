@@ -24,6 +24,9 @@
 #define CUSTOM_FONT_TILE_AMPERSAND (CUSTOM_FONT_TILE_DOT + 1u)
 #define CUSTOM_FONT_TILE_COUNT (CUSTOM_FONT_TILE_AMPERSAND + 1u)
 
+#define RENDER_CLEAR_ROW_MAX 20u
+#define RENDER_CLEAR_ROW "                    "
+
 typedef struct render_s {
     bool running;
 } render_t;
@@ -40,6 +43,7 @@ void render_begin(render_t *render, scene_manager_t *scene_manager);
 void render_end(render_t *render, scene_manager_t *scene_manager);
 void render_reload_custom_font(render_t *render);
 void render_draw_text(uint8_t tile_x, uint8_t tile_y, const char *text);
+void render_clear_text(uint8_t tile_x, uint8_t tile_y, uint8_t length);
 void render_typewriter_reset(render_typewriter_t *typewriter, uint8_t delay);
 void render_typewriter_update(render_typewriter_t *typewriter, uint8_t total_chars);
 void render_typewriter_finish(render_typewriter_t *typewriter, uint8_t total_chars);

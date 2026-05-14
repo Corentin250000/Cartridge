@@ -16,6 +16,7 @@
 	- [optimization-techniques](technical/optimization-techniques.md)
 - [Architecture](TECHNICAL.md)
 	- [modules-overview](technical/modules-overview.md)
+	- [Class Diagram](class_diagram.md)
 - [Systems](TECHNICAL.md)
 	- [input-system](technical/input-system.md)
 	- [scene-manager](technical/scene-manager.md)
