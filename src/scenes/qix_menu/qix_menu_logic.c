@@ -47,16 +47,6 @@ static void qix_menu_options_input(qix_menu_state_t *state, input_t *input, app_
     }
     if (input_pressed(input, J_A)) {
         if (state->selected_option == 0u) {
-
-            // test ---
-            strcpy(state->data.slots[0].tag, "MAX");
-            state->data.slots[0].score = 2234;
-            strcpy(state->data.slots[1].tag, "GIB");
-            state->data.slots[1].score = 7067;
-            strcpy(state->data.slots[2].tag, "FAB");
-            state->data.slots[2].score = 5000;
-            // test ---
-
             memory_save_data(QIX_GAME_NAME, &state->data, (uint16_t)sizeof(state->data));
             scene_manager_transition_to(&app->scenes, qix_game_create(), &app->audio);
         }
