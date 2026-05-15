@@ -12,6 +12,7 @@
 #include <stdint.h>
 #include "scene.h"
 #include "input.h"
+#include "qix_enemy.h"
 
 #define QIX_MIN_X ((uint8_t)8u)
 #define QIX_MAX_X ((uint8_t)160u)
@@ -33,6 +34,7 @@ typedef struct qix_sprite_s {
 typedef struct qix_state_s {
     bool initialized;
     qix_sprite_t sprites[QIX_SPRITE_COUNT];
+    qix_enemy_t enemy;
     uint8_t nb_lifes;
     uint8_t captured_zone;
     uint16_t score;
