@@ -39,6 +39,13 @@ QIX_SRC = \
 	src/scenes/qix_menu/qix_menu_logic.c \
 	src/scenes/qix_menu/qix_menu_render.c \
 	src/games/qix/qix_game.c \
+	src/games/qix/qix_board.c \
+	src/games/qix/qix_save.c \
+	src/games/qix/qix_music.c \
+	src/games/qix/qix_render_assets.c \
+	src/games/qix/qix_render_board.c \
+	src/games/qix/qix_render_enemy.c \
+	src/games/qix/qix_render_hud.c \
 	src/games/qix/qix_render.c \
 	src/games/qix/qix_enemy.c \
 	src/games/qix/qix_logic.c

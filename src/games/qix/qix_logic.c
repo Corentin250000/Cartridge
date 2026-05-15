@@ -11,81 +11,13 @@
  */
 
 #include "qix_game.h"
-#include "audio.h"
 #include "app.h"
 #include "qix_enemy.h"
-#include "memory.h"
-
-#define QIX_GAME_MUSIC_LENGTH ((uint8_t)48u)
-
-static const uint8_t g_qix_game_music[QIX_GAME_MUSIC_LENGTH][AUDIO_REG_COUNT] = {
-    {0x00, 0x80, 0xF2, 0x15, 0x87},
-    {0x00, 0x80, 0xF2, 0x21, 0x87},
-    {0x00, 0x80, 0xF2, 0x2D, 0x87},
-    {0x00, 0x80, 0xF2, 0x39, 0x87},
-    {0x00, 0x80, 0xF2, 0x2D, 0x87},
-    {0x00, 0x80, 0xF2, 0x21, 0x87},
-    {0x00, 0x80, 0xF2, 0x15, 0x87},
-    {0x00, 0x80, 0xF2, 0x09, 0x87},
-
-    {0x00, 0x80, 0xF2, 0x15, 0x87},
-    {0x00, 0x80, 0xF2, 0x21, 0x87},
-    {0x00, 0x80, 0xF2, 0x39, 0x87},
-    {0x00, 0x80, 0xF2, 0x45, 0x87},
-
-    {0x00, 0x80, 0xF2, 0x39, 0x87},
-    {0x00, 0x80, 0xF2, 0x21, 0x87},
-    {0x00, 0x80, 0xF2, 0x15, 0x87},
-    {0x00, 0x80, 0xF2, 0x05, 0x87},
-
-    {0x00, 0x80, 0xF2, 0x11, 0x87},
-    {0x00, 0x80, 0xF2, 0x1D, 0x87},
-    {0x00, 0x80, 0xF2, 0x29, 0x87},
-    {0x00, 0x80, 0xF2, 0x35, 0x87},
-
-    {0x00, 0x80, 0xF2, 0x29, 0x87},
-    {0x00, 0x80, 0xF2, 0x1D, 0x87},
-    {0x00, 0x80, 0xF2, 0x11, 0x87},
-    {0x00, 0x80, 0xF2, 0x05, 0x87},
-
-    {0x00, 0x80, 0xF2, 0x15, 0x87},
-    {0x00, 0x80, 0xF2, 0x29, 0x87},
-    {0x00, 0x80, 0xF2, 0x45, 0x87},
-    {0x00, 0x80, 0xF2, 0x59, 0x87},
-
-    {0x00, 0x80, 0xF2, 0x45, 0x87},
-    {0x00, 0x80, 0xF2, 0x29, 0x87},
-    {0x00, 0x80, 0xF2, 0x15, 0x87},
-    {0x00, 0x80, 0xF2, 0x09, 0x87},
-
-    {0x00, 0x80, 0xF2, 0x05, 0x87},
-    {0x00, 0x80, 0xF2, 0x11, 0x87},
-    {0x00, 0x80, 0xF2, 0x21, 0x87},
-    {0x00, 0x80, 0xF2, 0x39, 0x87},
-
-    {0x00, 0x80, 0xF2, 0x21, 0x87},
-    {0x00, 0x80, 0xF2, 0x11, 0x87},
-    {0x00, 0x80, 0xF2, 0x05, 0x87},
-    {0x00, 0x80, 0xF2, 0x00, 0x00},
-
-    {0x00, 0x80, 0xF2, 0x15, 0x87},
-    {0x00, 0x80, 0xF2, 0x21, 0x87},
-    {0x00, 0x80, 0xF2, 0x2D, 0x87},
-    {0x00, 0x80, 0xF2, 0x39, 0x87},
-
-    {0x00, 0x80, 0xF2, 0x2D, 0x87},
-    {0x00, 0x80, 0xF2, 0x21, 0x87},
-    {0x00, 0x80, 0xF2, 0x15, 0x87},
-    {0x00, 0x80, 0xF2, 0x00, 0x00}
-};
+#include "qix_board.h"
+#include "qix_save.h"
+#include "qix_music.h"
 
 static uint8_t g_qix_flood_queue[QIX_INNER_SIZE];
-
-static void qix_copy_tag(char *dest, const char *source)
-{
-    for (uint8_t i = 0u; i < QIX_TAG_SIZE; i++)
-        dest[i] = source[i];
-}
 
 static void qix_add_score(qix_state_t *state, uint16_t amount)
 {
@@ -122,43 +54,6 @@ static uint8_t qix_level_enemy_speed(uint8_t level)
     return speed;
 }
 
-static uint8_t qix_find_lowest_score_slot(qix_state_t *state)
-{
-    uint8_t lowest = 0u;
-
-    for (uint8_t i = 1u; i < QIX_LEADERBOARD_ENTRY_COUNT; i++) {
-        if (state->data.slots[i].score < state->data.slots[lowest].score)
-            lowest = i;
-    }
-    return lowest;
-}
-
-static void qix_save_score(qix_state_t *state)
-{
-    uint8_t slot = 0u;
-
-    if (!state)
-        return;
-    slot = qix_find_lowest_score_slot(state);
-    if (state->score > state->data.slots[slot].score) {
-        qix_copy_tag(state->data.slots[slot].tag, state->data.current_tag);
-        state->data.slots[slot].score = state->score;
-    }
-    memory_save_data(QIX_GAME_NAME, &state->data,
-        (uint16_t)sizeof(state->data));
-}
-
-static uint16_t qix_board_index(uint8_t x, uint8_t y)
-{
-    return (uint16_t)((uint16_t)y * QIX_GRID_WIDTH + x);
-}
-
-static uint8_t qix_inner_index(uint8_t x, uint8_t y)
-{
-    return (uint8_t)((uint8_t)(y - 1u) * QIX_INNER_WIDTH +
-        (uint8_t)(x - 1u));
-}
-
 static void qix_player_set_grid(qix_state_t *state, uint8_t x, uint8_t y)
 {
     qix_sprite_t *player = &state->sprites[QIX_PLAYER_SPRITE_INDEX];
@@ -167,37 +62,6 @@ static void qix_player_set_grid(qix_state_t *state, uint8_t x, uint8_t y)
     state->player_grid_y = y;
     player->x = (uint8_t)(QIX_MIN_X + (uint8_t)(x << 3));
     player->y = (uint8_t)(QIX_ARENA_MIN_Y + (uint8_t)(y << 3));
-}
-
-static uint8_t qix_enemy_grid_x(qix_state_t *state)
-{
-    if (state->enemy.x <= QIX_MIN_X)
-        return 0u;
-    return (uint8_t)((state->enemy.x - QIX_MIN_X) >> 3);
-}
-
-static uint8_t qix_enemy_grid_y(qix_state_t *state)
-{
-    if (state->enemy.y <= QIX_ARENA_MIN_Y)
-        return 0u;
-    return (uint8_t)((state->enemy.y - QIX_ARENA_MIN_Y) >> 3);
-}
-
-static void qix_reset_board(qix_state_t *state)
-{
-    uint16_t index = 0u;
-
-    for (uint8_t y = 0u; y < QIX_GRID_HEIGHT; y++) {
-        for (uint8_t x = 0u; x < QIX_GRID_WIDTH; x++) {
-            index = qix_board_index(x, y);
-            if (x == 0u || x == QIX_GRID_WIDTH - 1u ||
-                y == 0u || y == QIX_GRID_HEIGHT - 1u)
-                state->board[index] = QIX_CELL_WALL;
-            else
-                state->board[index] = QIX_CELL_EMPTY;
-        }
-    }
-    state->board_dirty++;
 }
 
 static void qix_reset_round(qix_state_t *state)
@@ -225,7 +89,7 @@ static void qix_reset_round(qix_state_t *state)
     state->sparx_direction[2] = QIX_SPARX_UP;
     qix_enemy_init(&state->enemy, qix_level_enemy_speed(state->level),
         (uint16_t)(sys_time + state->score + state->level));
-    state->board_dirty++;
+    qix_mark_board_full_dirty(state);
 }
 
 static void qix_player_die(qix_state_t *state)
@@ -237,12 +101,6 @@ static void qix_player_die(qix_state_t *state)
         qix_save_score(state);
     }
     qix_reset_round(state);
-}
-
-static uint8_t qix_is_blocker(uint8_t cell)
-{
-    return cell == QIX_CELL_WALL || cell == QIX_CELL_TRAIL ||
-        cell == QIX_CELL_FILL;
 }
 
 static void qix_try_mark_flood(qix_state_t *state, uint8_t x, uint8_t y,
@@ -378,9 +236,7 @@ static void qix_try_move_player(qix_state_t *state, input_t *input)
         state->drawing = true;
     qix_player_set_grid(state, (uint8_t)nx, (uint8_t)ny);
     if (state->drawing && cell == QIX_CELL_EMPTY) {
-        state->board[qix_board_index((uint8_t)nx, (uint8_t)ny)] =
-            QIX_CELL_TRAIL;
-        state->board_dirty++;
+        qix_set_board_cell(state, (uint8_t)nx, (uint8_t)ny, QIX_CELL_TRAIL);
     } else if (state->drawing && qix_is_blocker(cell))
         qix_claim_area(state);
 }
@@ -488,8 +344,7 @@ void qix_game_update(qix_state_t *state, input_t *input, app_t *app)
 
     if (!state || !input || !app)
         return;
-    if (app->audio.current_music_table != g_qix_game_music)
-        audio_set_music(&app->audio, g_qix_game_music, QIX_GAME_MUSIC_LENGTH);
+    qix_play_music_if_needed(app);
     if (input_pressed(input, J_START)) {
         qix_save_score(state);
         state->menu_requested = true;

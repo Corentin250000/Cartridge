@@ -111,8 +111,11 @@ typedef struct qix_state_s {
     bool drawing;
     bool menu_requested;
     bool game_over;
+    bool board_full_dirty;
+    uint8_t board_dirty_count;
     qix_save_t data;
     uint8_t board[QIX_GRID_SIZE];
+    uint8_t board_dirty_cells[QIX_INNER_SIZE];
 } qix_state_t;
 
 /** @brief Cached data for the Qix scene. */
