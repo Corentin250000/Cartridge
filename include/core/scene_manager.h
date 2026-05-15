@@ -45,6 +45,10 @@ typedef struct scene_manager_s {
     scene_t *current_scene;
     /** @brief Scene waiting to replace the current scene after fade-out. */
     scene_t *pending_scene;
+    /** @brief ROM bank containing the current scene object and callbacks. */
+    uint8_t current_scene_bank;
+    /** @brief ROM bank containing the pending scene object and callbacks. */
+    uint8_t pending_scene_bank;
     /** @brief Current transition phase. */
     scene_transition_phase_t transition_phase;
     /** @brief Current fade step. */
@@ -71,8 +75,14 @@ bool scene_manager_ctor(scene_manager_t *scene_manager);
 void scene_manager_dtor(scene_manager_t *scene_manager);
 /** @brief Replace the active scene immediately. */
 bool scene_manager_set(scene_manager_t *scene_manager, scene_t *new_scene);
+/** @brief Replace the active scene immediately and record its ROM bank. */
+bool scene_manager_set_bank(scene_manager_t *scene_manager, scene_t *new_scene,
+    uint8_t scene_bank);
 /** @brief Start a fade transition toward a new scene. */
 bool scene_manager_transition_to(scene_manager_t *scene_manager, scene_t *new_scene, audio_t *audio);
+/** @brief Start a fade transition toward a scene in a specific ROM bank. */
+bool scene_manager_transition_to_bank(scene_manager_t *scene_manager,
+    scene_t *new_scene, uint8_t scene_bank, audio_t *audio);
 /** @brief Update transition state or the current scene. */
 void scene_manager_update(scene_manager_t *scene_manager, app_t *app);
 /** @brief Render the current scene when it is visible. */

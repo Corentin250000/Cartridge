@@ -1,5 +1,8 @@
 *.map
+*.ihx
+*.lst
 *noi
+*.sym
 *.DS_Store
 *.o
 *.gcno
@@ -10,3 +13,4 @@
 *.txt
 *.s2
 doc/doxygen/
+build/

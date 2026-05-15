@@ -18,9 +18,10 @@ Execution starts in `main.c` and runs:
 
 Core file: `src/main.c`
 
-The build emits one ROM per game (`Qix.gb`, `Persona.gb`, `Termina.gb`). Each
-ROM still uses the shared main menu, but `game_registry` is filtered at compile
-time so the menu only lists the game included in that cartridge.
+The build emits one ROM, `Cartridge.gb`. The shared main menu stays in ROM bank
+0, and each game/menu pair is compiled into its own switchable bank. The main
+menu uses `game_registry` to find the selected game's scene factory and ROM
+bank before transitioning.
 
 ## `app` Module
 
@@ -74,13 +75,16 @@ Purpose:
 
 Data:
 - `current_scene`, `pending_scene`
+- `current_scene_bank`, `pending_scene_bank`
 - transition phase/counters/steps
 - source/target palettes for fade transitions
 
 API:
 - `scene_manager_ctor`, `scene_manager_dtor`
 - `scene_manager_set`
+- `scene_manager_set_bank`
 - `scene_manager_transition_to`
+- `scene_manager_transition_to_bank`
 - `scene_manager_update`
 - `scene_manager_render`
 
@@ -93,6 +97,10 @@ Implementation details:
 - Scene switch occurs during black hold.
 - Clears display and sprite/tile state during switch.
 - Stops music when transition starts.
+- Switches to `current_scene_bank` before scene update/render/dtor callbacks,
+  then switches back to bank 0.
+- Uses explicit `_bank` APIs when crossing between the main menu and a game
+  bank.
 
 Files:
 - `include/core/scene_manager.h`
@@ -166,7 +174,6 @@ Implementation details:
 - Each game owns a fixed SRAM slice from `game_registry` (`save_offset`, `save_capacity`).
 - Header validation + checksum prevents loading invalid or corrupted data.
 - Writes header + payload to the primary registry slot, then disables SRAM.
-- Reads support a compatibility fallback from offset `0` for temporary split-cartridge saves.
 - Clearing a save zeroes the entire slot, including header and payload.
 
 Files:
@@ -211,10 +218,13 @@ Files:
 Purpose:
 - Central list of available games shown in the main menu.
 - Filters entries with `CARTRIDGE_QIX`, `CARTRIDGE_PERSONA`, and
-  `CARTRIDGE_TERMINA` so each split ROM only exposes its own game.
+  `CARTRIDGE_TERMINA`.
+- Stores each game's entry scene bank so the main menu can switch before
+  calling the scene factory.
 
 Data:
-- static array of `game_descriptor_t { name, create_scene, save_offset, save_capacity }`
+- static array of
+  `game_descriptor_t { name, create_scene, scene_bank, save_offset, save_capacity }`
 
 API:
 - `game_registry_count`

@@ -18,6 +18,7 @@
 	- [Optimization Techniques](technical/optimization-techniques.md)
 - [Architecture](TECHNICAL.md)
 	- [Build And Cartridge Layout](technical/build-cartridges.md)
+	- [Memory Banking](technical/memory-banking.md)
 	- [Modules Overview](technical/modules-overview.md)
 	- [Class Diagram](class_diagram.md)
 - [Systems](TECHNICAL.md)
