@@ -2,7 +2,7 @@
 
 ## Build
 
-The project builds three MBC1 Game Boy ROMs:
+The project builds three MBC5 Game Boy ROMs with external SRAM saves:
 
 ```sh
 make

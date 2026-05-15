@@ -7,7 +7,9 @@ write persistent data.
 
 - External SRAM lives at `$A000-$BFFF`.
 - The project uses one 8 KB SRAM bank (`0x2000` bytes).
-- The runtime stays on MBC1-style RAM access and does not use RAM banking.
+- ROMs are built as MBC5 + RAM + battery by default (`CARTRIDGE_TYPE=27`,
+  header byte `0x1B`).
+- The runtime stays on SRAM bank 0 and does not use RAM banking.
 
 Constants:
 - `SRAM_BASE` = `0xA000`

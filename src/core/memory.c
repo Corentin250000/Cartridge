@@ -7,7 +7,7 @@
 
 /**
  * @file memory.c
- * @brief MBC1 SRAM persistence implementation with save headers.
+ * @brief Cartridge SRAM persistence implementation with save headers.
  */
 
 #include "core/memory.h"
@@ -17,9 +17,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// MBC1 SRAM is typically 8KB max (0x2000)
+// The save system uses the first external SRAM bank only.
 #define SRAM_SIZE_BYTES 0x2000
-// MBC1 --> we force BANK 0 only.
 #define SRAM_ENABLE()  ENABLE_RAM
 #define SRAM_DISABLE() DISABLE_RAM
 #define SRAM_BANK(x)   (void)(x)

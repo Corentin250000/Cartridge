@@ -162,7 +162,7 @@ API:
 - `memory_clear_data`, `memory_save_exists`
 
 Implementation details:
-- Uses MBC1-style SRAM enable/disable helpers and stays on SRAM bank 0.
+- Uses cartridge SRAM enable/disable helpers and stays on SRAM bank 0.
 - Each game owns a fixed SRAM slice from `game_registry` (`save_offset`, `save_capacity`).
 - Header validation + checksum prevents loading invalid or corrupted data.
 - Writes header + payload to the primary registry slot, then disables SRAM.

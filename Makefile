@@ -68,7 +68,7 @@ TERMINA_SRC = \
 	src/games/termina/termina_game.c
 
 CFLAGS = -Iinclude -Iinclude/core -Iinclude/games -Iinclude/scenes -Iinclude/utils -I$(GBDK_HOME)/include
-LDFLAGS = -Wm-yt3 -Wm-yo8 -Wm-ya1
+LDFLAGS = -Wm-yt0x1B -Wm-yo8 -Wm-ya1
 
 all: $(ROMS)
 

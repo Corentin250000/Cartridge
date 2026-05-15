@@ -4,7 +4,7 @@ This documentation site is powered by Docsify.
 
 ## Current Build Shape
 
-The project builds three split MBC1 ROMs:
+The project builds three split MBC5 ROMs with external SRAM saves:
 
 - `Qix.gb`
 - `Persona.gb`

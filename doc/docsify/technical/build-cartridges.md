@@ -14,10 +14,17 @@ Outputs:
 
 ## Why Split ROMs
 
-The project keeps MBC1 and does not use ROM/code banking. A single combined ROM
-with all game code and assets can overflow the fixed code area and corrupt the
-game at runtime. Splitting the games into separate cartridges keeps each ROM
-small while preserving the full feature set.
+The project uses MBC5 with external SRAM saves and does not use ROM/code
+banking. A single combined ROM with all game code and assets can overflow the
+fixed code area and corrupt the game at runtime. Splitting the games into
+separate cartridges keeps each ROM small while preserving the full feature set.
+
+The default cartridge header is `0x1B` (`MBC5 + RAM + BATTERY`). It can be
+overridden for compatibility tests:
+
+```sh
+make CARTRIDGE_TYPE=3
+```
 
 ## Source Groups
 
