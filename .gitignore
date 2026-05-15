@@ -4,8 +4,8 @@
 *.o
 *.gcno
 *.gcda
-*.pdf
 .vscode/
 *.gb
 *.sav
 *.txt
+doxygen/
