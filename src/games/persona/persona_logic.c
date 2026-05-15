@@ -15,25 +15,37 @@
 #include "gb_random.h"
 
 const spell_t g_spells[SPELL_COUNT] = {
-    {SPELL_NONE, "None", ELEM_PHYS, 0u, 0u},
-    {SPELL_PHYS, "Attack", ELEM_PHYS, 0u, 20u},
-    {SPELL_AGI, "Agi", ELEM_FIRE, 5u, 25u},
-    {SPELL_BUFU, "Bufu", ELEM_ICE, 5u, 25u},
+    {SPELL_NONE, "None", ELEM_PHYS, 0u, 0u, false},
+    {SPELL_PHYS, "Attack", ELEM_PHYS, 0u, 18u, false},
+    {SPELL_AGI, "Agi", ELEM_FIRE, 4u, 24u, false},
+    {SPELL_BUFU, "Bufu", ELEM_ICE, 4u, 24u, false},
+    {SPELL_ZIO, "Zio", ELEM_ELEC, 5u, 26u, false},
+    {SPELL_GARU, "Garu", ELEM_WIND, 5u, 26u, false},
+    {SPELL_HAMA, "Hama", ELEM_LIGHT, 6u, 30u, false},
+    {SPELL_MUDO, "Mudo", ELEM_DARK, 6u, 30u, false},
+    {SPELL_DIA, "Dia", ELEM_LIGHT, 5u, 30u, true},
+    {SPELL_MEDIA, "Media", ELEM_LIGHT, 8u, 50u, true},
 };
 
 const persona_def_t g_personas[PERSONA_COUNT] = {
-    {"Orpheus", 100u, 50u, {0, -1, 1}, {SPELL_PHYS, SPELL_AGI, SPELL_NONE}},
-    {"JackFrost", 80u, 60u, {0, 1, -1}, {SPELL_PHYS, SPELL_BUFU, SPELL_NONE}},
-    {"PyroJack", 90u, 55u, {0, 1, -1}, {SPELL_PHYS, SPELL_AGI, SPELL_NONE}},
-    {"Pixie", 70u, 80u, {-1, 0, 1}, {SPELL_PHYS, SPELL_BUFU, SPELL_AGI}},
-    {"Succubus", 80u, 45u, {0, -1, 0}, {SPELL_PHYS, SPELL_AGI, SPELL_NONE}},
-    {"Seraph", 110u, 45u, {1, 1, -1}, {SPELL_PHYS, SPELL_AGI, SPELL_NONE}},
+    {"Orpheus", 105u, 42u, {0, 0, 1, -1, 0, 0, -1},
+        {SPELL_AGI, SPELL_NONE, SPELL_NONE}},
+    {"JackFrost", 85u, 58u, {0, -1, 1, 0, 0, 0, 0},
+        {SPELL_BUFU, SPELL_DIA, SPELL_NONE}},
+    {"PyroJack", 95u, 52u, {0, 1, -1, 0, -1, 0, 0},
+        {SPELL_AGI, SPELL_HAMA, SPELL_NONE}},
+    {"Pixie", 75u, 78u, {-1, 0, 0, 1, -1, 0, 0},
+        {SPELL_ZIO, SPELL_DIA, SPELL_MEDIA}},
+    {"Succubus", 90u, 64u, {0, -1, 0, 0, 1, -1, 1},
+        {SPELL_GARU, SPELL_MUDO, SPELL_DIA}},
+    {"Seraph", 120u, 70u, {1, 0, -1, 0, 0, 1, -1},
+        {SPELL_HAMA, SPELL_AGI, SPELL_MEDIA}},
 };
 
 const item_def_t g_items[PERSONA_ITEM_COUNT] = {
-    {"Potion", 30u, 0u},
+    {"Potion", 70u, 0u},
     {"SoulDrop", 0u, 20u},
-    {"BigPotion", 60u, 0u},
+    {"BigPotion", 140u, 0u},
     {"BigSoul", 0u, 40u},
 };
 

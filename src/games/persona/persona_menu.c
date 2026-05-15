@@ -134,21 +134,24 @@ static void persona_draw_persona_menu(const persona_state_t *state)
 
 static void persona_draw_spell_menu(const persona_state_t *state)
 {
+    uint8_t draw_row = PERSONA_MENU_START_ROW;
+
     persona_clear_menu_rows();
     for (uint8_t i = 0u; i < PERSONA_SPELL_SLOT_COUNT; i++) {
-        uint8_t row = (uint8_t)(PERSONA_MENU_START_ROW + i);
         spell_id_t spell = g_personas[state->battle.player.persona_idx].spells[i];
         bool selected = (state->battle.spell_idx == i) && persona_show_menu_cursor(state);
 
-        persona_draw_menu_item(row, selected,
-            spell == SPELL_NONE || spell >= SPELL_COUNT ? "NONE" : g_spells[spell].name, 5u);
-        if (spell < SPELL_COUNT) {
-            persona_copy(g_rows[row], (uint8_t)(PERSONA_MENU_TEXT_COL + 5u), "C", 1u);
-            persona_write_u2(g_rows[row], (uint8_t)(PERSONA_MENU_TEXT_COL + 6u), g_spells[spell].cost);
-        }
+        if (spell == SPELL_NONE || spell >= SPELL_COUNT)
+            continue;
+        persona_draw_menu_item(draw_row, selected, g_spells[spell].name, 5u);
+        persona_copy(g_rows[draw_row], (uint8_t)(PERSONA_MENU_TEXT_COL + 5u),
+            "C", 1u);
+        persona_write_u2(g_rows[draw_row], (uint8_t)(PERSONA_MENU_TEXT_COL + 6u),
+            g_spells[spell].cost);
+        draw_row++;
     }
-    persona_copy(g_rows[(uint8_t)(PERSONA_MENU_START_ROW + PERSONA_SPELL_SLOT_COUNT - 1u)], 
-        PERSONA_MENU_BACK_COL, "B:BACK", 6u);
+    persona_copy(g_rows[PERSONA_MENU_BACK_ROW], PERSONA_MENU_BACK_COL,
+        "B:BACK", 6u);
 }
 
 static void persona_draw_item_menu(const persona_state_t *state)

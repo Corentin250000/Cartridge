@@ -103,6 +103,14 @@ typedef enum {
     ELEM_FIRE = 1,
     /** @brief Ice spells. */
     ELEM_ICE = 2,
+    /** @brief Electric spells. */
+    ELEM_ELEC = 3,
+    /** @brief Wind spells. */
+    ELEM_WIND = 4,
+    /** @brief Light spells. */
+    ELEM_LIGHT = 5,
+    /** @brief Dark spells. */
+    ELEM_DARK = 6,
     /** @brief Number of element entries. */
     ELEM_COUNT
 } element_t;
@@ -117,6 +125,18 @@ typedef enum {
     SPELL_AGI,
     /** @brief Ice spell. */
     SPELL_BUFU,
+    /** @brief Electric spell. */
+    SPELL_ZIO,
+    /** @brief Wind spell. */
+    SPELL_GARU,
+    /** @brief Light instant-kill themed damage spell. */
+    SPELL_HAMA,
+    /** @brief Dark instant-kill themed damage spell. */
+    SPELL_MUDO,
+    /** @brief Single-target heal spell. */
+    SPELL_DIA,
+    /** @brief Stronger heal spell. */
+    SPELL_MEDIA,
     /** @brief Number of spell entries. */
     SPELL_COUNT
 } spell_id_t;
@@ -133,6 +153,8 @@ typedef struct {
     uint8_t cost;
     /** @brief Base damage or healing power. */
     uint8_t power;
+    /** @brief True when the spell restores HP instead of dealing damage. */
+    bool heals;
 } spell_t;
 
 /** @brief Static Persona definition. */
