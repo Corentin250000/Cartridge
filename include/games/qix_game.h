@@ -17,6 +17,7 @@
 #include <stdint.h>
 #include "scene.h"
 #include "input.h"
+#include "qix_enemy.h"
 
 /** @brief Stable registry and save-system name for Qix. */
 #define QIX_GAME_NAME "Qix"
@@ -73,6 +74,7 @@ typedef struct qix_state_s {
     bool initialized;
     /** @brief Sprites owned by Qix. */
     qix_sprite_t sprites[QIX_SPRITE_COUNT];
+    qix_enemy_t enemy;
     uint8_t nb_lifes;
     uint8_t captured_zone;
     uint16_t score;
@@ -90,6 +92,10 @@ typedef struct qix_render_cache_s {
     uint8_t sparx_y;
     uint8_t sparx_tile;
     bool sparx_visible;
+    uint8_t enemy_x;
+    uint8_t enemy_y;
+    uint8_t enemy_anim_frame;
+    bool enemy_active;
     uint8_t nb_lifes;
     uint8_t captured_zone;
     uint16_t score;

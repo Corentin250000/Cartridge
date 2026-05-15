@@ -40,6 +40,7 @@ QIX_SRC = \
 	src/scenes/qix_menu/qix_menu_render.c \
 	src/games/qix/qix_game.c \
 	src/games/qix/qix_render.c \
+	src/games/qix/qix_enemy.c \
 	src/games/qix/qix_logic.c
 
 PERSONA_SRC = \

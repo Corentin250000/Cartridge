@@ -14,6 +14,7 @@
 #include "audio.h"
 #include "app.h"
 #include "main_menu_scene.h"
+#include "qix_enemy.h"
 
 #define QIX_GAME_MUSIC_LENGTH ((uint8_t)48u)
 
@@ -157,4 +158,7 @@ void qix_game_update(qix_state_t *state, input_t *input, app_t *app)
         scene_manager_transition_to(&app->scenes,
             main_menu_scene_create(), &app->audio);
     qix_game_update_sparx(state);
+    qix_enemy_update(&state->enemy,
+        (uint8_t)(QIX_MIN_X + 4u), (uint8_t)(QIX_MAX_X - 4u),
+        (uint8_t)(QIX_ARENA_MIN_Y + 4u), (uint8_t)(QIX_MAX_Y - 4u));
 }
