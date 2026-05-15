@@ -128,7 +128,7 @@ static void scene_manager_update_hold_black(scene_manager_t *scene_manager)
     scene_manager->transition_counter = 0;
     scene_manager->transition_phase = SCENE_TRANSITION_FADE_FROM_BLACK;
     scene_manager->transition_step = SCENE_TRANSITION_MAX_STEP;
-    wait_vbl_done();
+    vsync();
     DISPLAY_ON;
 }
 

@@ -644,7 +644,7 @@ static void termina_init_combat_video(termina_state_t *state)
     OBP0_REG = 0xE4;
     OBP1_REG = 0xE4;
     SPRITES_8x16;
-    wait_vbl_done();
+    vsync();
     DISPLAY_OFF;
     set_bkg_data(0, 1, g_blank_bg_tile);
     render_reload_custom_font(NULL);

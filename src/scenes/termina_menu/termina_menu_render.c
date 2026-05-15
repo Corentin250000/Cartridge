@@ -290,7 +290,7 @@ void termina_menu_scene_render(termina_menu_state_t *state)
         BGP_REG = 0xE4;
         OBP0_REG = 0xE4;
         OBP1_REG = 0xE4;
-        wait_vbl_done();
+        vsync();
         DISPLAY_OFF;
         set_bkg_data(0u, 1u, g_blank_bg_tile);
         render_reload_custom_font(NULL);

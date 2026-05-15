@@ -150,7 +150,7 @@ void main_menu_scene_ctor(main_menu_state_t *state)
     state->max_visible_games = 8;
     state->selected_option = 0;
     g_options_drawn = false;
-    wait_vbl_done();
+    vsync();
     DISPLAY_OFF;
     BGP_REG = 0xE4;
     set_bkg_data(0, 1, ASSET_TILE_WHITE_BG);
@@ -159,7 +159,7 @@ void main_menu_scene_ctor(main_menu_state_t *state)
     main_menu_build_background();
     set_bkg_tiles(0, 0, MAIN_MENU_BG_WIDTH, MAIN_MENU_BG_HEIGHT, g_main_menu_bg_map);
     SHOW_BKG;
-    wait_vbl_done();
+    vsync();
     DISPLAY_ON;
 }
 

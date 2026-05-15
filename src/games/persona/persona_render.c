@@ -98,14 +98,14 @@ void persona_game_ctor(persona_state_t *state)
     OBP1_REG = 0x1B;
     SPRITES_8x8;
 
-    wait_vbl_done();
+    vsync();
     DISPLAY_OFF;
     persona_load_assets();
     render_reload_custom_font(NULL);
 
     SHOW_BKG;
     SHOW_SPRITES;
-    wait_vbl_done();
+    vsync();
     DISPLAY_ON;
 }
 
