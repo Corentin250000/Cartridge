@@ -256,10 +256,13 @@ static void qix_menu_render_leaderboard(const qix_menu_state_t *state)
     for (int i = 0; i < QIX_LEADERBOARD_ENTRY_COUNT; i++) {
         if (sorted_leaderboard[i].score == 0)
             continue;
-        score_str[0] = '0' + (sorted_leaderboard[i].score / 1000) % 10;
-        score_str[1] = '0' + (sorted_leaderboard[i].score / 100) % 10;
-        score_str[2] = '0' + (sorted_leaderboard[i].score / 10) % 10;
-        score_str[3] = '0' + sorted_leaderboard[i].score % 10;
+        score_str[0] = '0' + (sorted_leaderboard[i].score / 10000u) % 10u;
+        score_str[1] = '0' + (sorted_leaderboard[i].score / 1000u) % 10u;
+        score_str[2] = '0' + (sorted_leaderboard[i].score / 100u) % 10u;
+        score_str[3] = '0' + (sorted_leaderboard[i].score / 10u) % 10u;
+        score_str[4] = '0' + sorted_leaderboard[i].score % 10u;
+        score_str[5] = ' ';
+        score_str[6] = '\0';
         render_draw_text(2, 8 + i, score_str);
         tag_str[3] = sorted_leaderboard[i].tag[0];
         tag_str[4] = sorted_leaderboard[i].tag[1];

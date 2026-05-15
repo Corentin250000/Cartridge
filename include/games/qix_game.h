@@ -30,8 +30,28 @@
 #define QIX_MAX_Y ((uint8_t)152u)
 #define QIX_ARENA_MIN_Y ((uint8_t)35u)
 #define QIX_PLAYER_SPRITE_INDEX ((uint8_t)0u)
-#define QIX_SPARX_SPRITE_INDEX ((uint8_t)1u)
-#define QIX_SPRITE_COUNT ((uint8_t)2u)
+#define QIX_SPARX_FIRST_INDEX ((uint8_t)1u)
+#define QIX_SPARX_COUNT ((uint8_t)3u)
+#define QIX_SPARX_SPRITE_INDEX QIX_SPARX_FIRST_INDEX
+#define QIX_SPRITE_COUNT ((uint8_t)(1u + QIX_SPARX_COUNT))
+#define QIX_LIFE_SPRITE_ID ((uint8_t)20u)
+#define QIX_GRID_WIDTH ((uint8_t)20u)
+#define QIX_GRID_HEIGHT ((uint8_t)16u)
+#define QIX_GRID_SIZE ((uint16_t)(QIX_GRID_WIDTH * QIX_GRID_HEIGHT))
+#define QIX_GRID_BG_Y ((uint8_t)2u)
+#define QIX_CELL_EMPTY ((uint8_t)0u)
+#define QIX_CELL_WALL ((uint8_t)1u)
+#define QIX_CELL_TRAIL ((uint8_t)2u)
+#define QIX_CELL_FILL ((uint8_t)3u)
+#define QIX_CELL_MARK ((uint8_t)0x80u)
+
+#define QIX_MOVE_DELAY ((uint8_t)5u)
+#define QIX_CAPTURE_TARGET ((uint8_t)75u)
+#define QIX_QUOTA_MAX ((uint8_t)90u)
+#define QIX_LEVEL_MAX ((uint8_t)30u)
+#define QIX_INNER_WIDTH ((uint8_t)(QIX_GRID_WIDTH - 2u))
+#define QIX_INNER_HEIGHT ((uint8_t)(QIX_GRID_HEIGHT - 2u))
+#define QIX_INNER_SIZE ((uint8_t)(QIX_INNER_WIDTH * QIX_INNER_HEIGHT))
 
 /** @brief Number of initials stored for a Qix player tag. */
 #define QIX_TAG_SIZE 3u
@@ -78,9 +98,21 @@ typedef struct qix_state_s {
     uint8_t nb_lifes;
     uint8_t captured_zone;
     uint16_t score;
-    uint8_t sparx_direction;
+    uint8_t quota;
+    uint8_t level;
+    uint8_t sparx_count;
+    uint8_t sparx_direction[QIX_SPARX_COUNT];
     uint8_t sparx_frame;
     uint8_t sparx_move_tick;
+    uint8_t player_grid_x;
+    uint8_t player_grid_y;
+    uint8_t move_tick;
+    uint8_t board_dirty;
+    bool drawing;
+    bool menu_requested;
+    bool game_over;
+    qix_save_t data;
+    uint8_t board[QIX_GRID_SIZE];
 } qix_state_t;
 
 /** @brief Cached data for the Qix scene. */
@@ -88,18 +120,29 @@ typedef struct qix_render_cache_s {
     uint8_t player_x;
     uint8_t player_y;
     bool player_visible;
-    uint8_t sparx_x;
-    uint8_t sparx_y;
-    uint8_t sparx_tile;
-    bool sparx_visible;
+    uint8_t sparx_x[QIX_SPARX_COUNT];
+    uint8_t sparx_y[QIX_SPARX_COUNT];
+    uint8_t sparx_tile[QIX_SPARX_COUNT];
+    bool sparx_visible[QIX_SPARX_COUNT];
     uint8_t enemy_x;
     uint8_t enemy_y;
     uint8_t enemy_anim_frame;
     bool enemy_active;
     uint8_t nb_lifes;
     uint8_t captured_zone;
+    uint8_t quota;
     uint16_t score;
+    uint8_t board_dirty_token;
+    bool game_over;
 } qix_render_cache_t;
+
+/** @brief Enumeration of possible Qix sparx directions. */
+enum qix_sparx_direction_e {
+    QIX_SPARX_RIGHT = 0u,
+    QIX_SPARX_DOWN = 1u,
+    QIX_SPARX_LEFT = 2u,
+    QIX_SPARX_UP = 3u
+};
 
 /** @brief Allocate and initialize the Qix scene object. */
 scene_t *qix_game_create(void);
