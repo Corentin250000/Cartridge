@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file app.c
+ * @brief Application lifecycle orchestration.
+ */
+
 #include "core/app.h"
 
 bool app_ctor(app_t *app)

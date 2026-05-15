@@ -5,6 +5,11 @@
 ** Combat actions for Persona
 */
 
+/**
+ * @file persona_combat.c
+ * @brief Persona combat action resolution and enemy AI.
+ */
+
 #include "persona_game.h"
 #include "gb_random.h"
 #include "audio.h"

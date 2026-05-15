@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file qix_menu_render.c
+ * @brief Qix menu background, leaderboard, cursor, and tag rendering.
+ */
+
 #include <gb/gb.h>
 #include "qix_menu_scene.h"
 #include "assets.h"

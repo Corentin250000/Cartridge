@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file scene_manager.c
+ * @brief Scene ownership, swap, cleanup, and palette transition implementation.
+ */
+
 #include "scene_manager.h"
 #include <gb/gb.h>
 #include "app.h"
@@ -34,6 +39,14 @@ static const uint8_t g_fade_from_black_sounds[SCENE_TRANSITION_MAX_STEP + 1u]
     {0x00, 0x80, 0xF1, 0x18, 0x87}
 };
 
+static void scene_manager_clear_tile_data(void)
+{
+    for (uint8_t tile = 0; tile != 0u; tile++) {
+        set_bkg_data(tile, 1, g_empty_tile_data);
+        set_sprite_data(tile, 1, g_empty_tile_data);
+    }
+}
+
 static void scene_manager_clear_video_state(void)
 {
     uint8_t sprite_id = 0;
@@ -48,8 +61,7 @@ static void scene_manager_clear_video_state(void)
     OBP1_REG = 0xFF;
     for (sprite_id = 0; sprite_id < 40u; sprite_id++)
         move_sprite(sprite_id, 0, 0);
-    set_bkg_data(0, 1, g_empty_tile_data);
-    set_sprite_data(0, 1, g_empty_tile_data);
+    scene_manager_clear_tile_data();
     set_bkg_tiles(0, 0, 20, 18, g_empty_tile_map);
 }
 

@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file persona_logic.c
+ * @brief Persona save initialization, fight setup, rewards, and stat helpers.
+ */
+
 #include "persona_game.h"
 #include "memory.h"
 #include "gb_random.h"

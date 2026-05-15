@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file qix_game.c
+ * @brief Qix scene adapter callbacks and allocation.
+ */
+
 #include "qix_game.h"
 #include "app.h"
 

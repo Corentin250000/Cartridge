@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file main_menu_scene.c
+ * @brief Main-menu scene adapter callbacks and allocation.
+ */
+
 #include "main_menu_scene.h"
 #include "app.h"
 

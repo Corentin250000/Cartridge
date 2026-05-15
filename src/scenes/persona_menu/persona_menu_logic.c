@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file persona_menu_logic.c
+ * @brief Persona menu save detection, clear-save, and launch logic.
+ */
+
 #include "persona_menu_scene.h"
 #include "main_menu_scene.h"
 #include "app.h"

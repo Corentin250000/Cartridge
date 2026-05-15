@@ -4,6 +4,11 @@
 ** Simple random number generator for Game Boy
 */
 
+/**
+ * @file gb_random.c
+ * @brief Shared linear congruential pseudo-random number generator.
+ */
+
 #include <gb/gb.h>
 #include "gb_random.h"
 

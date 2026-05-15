@@ -5,6 +5,11 @@
 ** Shared asset tiles
 */
 
+/**
+ * @file assets.c
+ * @brief Shared 2bpp tile data definitions.
+ */
+
 #include "assets.h"
 
 const uint8_t g_asset_tile_blank_bg[16] = {

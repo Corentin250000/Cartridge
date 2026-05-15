@@ -5,6 +5,11 @@
 ** Turn resolution and update loop for Persona
 */
 
+/**
+ * @file persona_update.c
+ * @brief Persona frame update, animation timers, and turn resolution.
+ */
+
 #include "persona_game.h"
 #include "memory.h"
 

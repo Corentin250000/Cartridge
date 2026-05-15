@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file qix_menu_logic.c
+ * @brief Qix menu tag editing, save clearing, and launch logic.
+ */
+
 #include "qix_menu_scene.h"
 #include "qix_game.h"
 #include "main_menu_scene.h"

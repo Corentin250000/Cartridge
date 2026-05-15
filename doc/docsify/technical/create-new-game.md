@@ -25,17 +25,20 @@ Before creating files, align with the real runtime flow:
 - `scene->dtor(scene)` when leaving the scene
 4. The main menu reads games from `game_registry` and transitions to the selected game scene when `A` is pressed.
 
-If your game is not exposed through `game_registry`, it will never appear in the menu.
+The project builds one ROM per cartridge target. The registry is filtered by
+compile-time defines, so your game must be registered and assigned to a
+cartridge build target before it appears in that ROM's menu.
 
 ## 2. Choose Your Integration Pattern
 
 This repository currently uses two valid patterns:
 
-- **Pattern A (direct game scene, Qix-style)**  
-Main menu entry points directly to the playable scene factory (`qix_game_create`).
+- **Pattern A (direct game scene)**
+Main menu entry points directly to the playable scene factory.
 
-- **Pattern B (launcher scene + game scene, Persona-style)**  
-Main menu entry points to a dedicated pre-menu scene (`persona_menu_scene_create`) that then enters the game scene.
+- **Pattern B (launcher scene + game scene, Qix/Persona/Termina-style)**
+Main menu entry points to a dedicated pre-menu or title scene that then enters
+the game scene.
 
 Use Pattern A unless you need an intermediate UI (Continue/New Game/Back, difficulty selection, etc.).
 
@@ -96,7 +99,16 @@ Gameplay rules and input-driven state mutations.
 - `pong_render.c`  
 GBDK video setup in ctor, per-frame visual updates in render, cleanup in dtor.
 
-No Makefile edit is needed: `Makefile` already compiles all `src/**/*.c` via `find src/ -name "*.c"`.
+Add the new source files to the appropriate source list in `Makefile`.
+
+Current build groups:
+- `COMMON_SRC` for shared engine code.
+- `QIX_SRC` for `Qix.gb`.
+- `PERSONA_SRC` for `Persona.gb`.
+- `TERMINA_SRC` for `Termina.gb`.
+
+For a fourth cartridge, add a new `<GAME>_SRC` group, a new ROM target, and a
+new cartridge define such as `CARTRIDGE_PONG`.
 
 ## 5. Implement The Scene Wrapper (`pong_game.c`)
 
@@ -211,22 +223,30 @@ Edit `src/games/game_registry.c`.
 #include "pong_game.h"
 ```
 
-2. Add entry in `g_games`:
+2. Add a cartridge-gated entry in `g_games`.
 
-```c
-// [Name] [Scene Factory] [Save Offset] [Save Capacity]
-{PONG_GAME_NAME, pong_game_create, 0x040Cu, 0x0200u},
-```
-
-Current entries are:
-- `{QIX_GAME_NAME, qix_game_create, 0x0000u, 0x0400u}`
-- `{PERSONA_GAME_NAME, persona_menu_scene_create, 0x0400u, 12u}`
+Current save offsets are allocated with compact payload capacities:
+- Qix starts at `0`.
+- Persona starts at `SLOT_SIZE(QIX_SIZE)`.
+- Termina starts at `SLOT_SIZE(QIX_SIZE) + SLOT_SIZE(PERSONA_SIZE)`.
 
 So the next safe offset is:
 
-`0x0400 + SAVE_HEADER_SIZE(10) + 12 = 0x040C`
+`SLOT_SIZE(QIX_SIZE) + SLOT_SIZE(PERSONA_SIZE) + SLOT_SIZE(TERMINA_SIZE)`
 
-Main menu integration is automatic after registry update because `main_menu_scene` renders `game_registry_get()` entries.
+Wrap the new entry in the matching cartridge define:
+
+```c
+#if defined(CARTRIDGE_PONG)
+    {PONG_GAME_NAME, pong_game_create,
+        SLOT_SIZE(QIX_SIZE) + SLOT_SIZE(PERSONA_SIZE) + SLOT_SIZE(TERMINA_SIZE),
+        PONG_SIZE},
+#endif
+```
+
+Main menu integration is automatic for the ROM target that defines
+`CARTRIDGE_PONG`, because `main_menu_scene` renders `game_registry_get()`
+entries.
 
 ## 9. Add Save Support (Optional But Recommended)
 
@@ -259,9 +279,15 @@ Build:
 make
 ```
 
+This builds all cartridge ROMs. To build one:
+
+```sh
+make Termina.gb
+```
+
 Validation checklist:
 
-1. Game appears in main menu list.
+1. Game appears in the main menu for the intended cartridge ROM.
 2. `A` on the menu transitions to your scene.
 3. First entry calls ctor exactly once (`initialized` gate works).
 4. Re-entering the game after leaving does not keep stale sprites/tiles.
@@ -279,6 +305,7 @@ Mandatory (Pattern A):
 - `src/games/pong/pong_logic.c`
 - `src/games/pong/pong_render.c`
 - update `src/games/game_registry.c`
+- update `Makefile` with the new source group and ROM target
 
 Optional (Pattern B launcher):
 - `include/scenes/pong_menu_scene.h`
@@ -289,7 +316,8 @@ Optional (Pattern B launcher):
 
 ## 12. Common Failure Cases
 
-- Game not visible in menu: missing registry entry or wrong include.
+- Game not visible in menu: missing registry entry, wrong cartridge define, or
+  missing ROM target/source list entry in `Makefile`.
 - Black/garbled screen on entry: unsafe VRAM update sequence (`DISPLAY_OFF`/VBlank misuse).
 - Scene re-entry broken: dtor does not reset `initialized` or visual state.
 - Save always failing: `game_id` mismatch with registry `name`.

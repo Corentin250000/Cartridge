@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file main_menu_logic.c
+ * @brief Cartridge main-menu selection and transition logic.
+ */
+
 #include "main_menu_scene.h"
 #include "app.h"
 #include "scene_manager.h"
@@ -74,7 +79,7 @@ void main_menu_scene_update(main_menu_state_t *state, input_t *input, app_t *app
     if (input_pressed(input, J_DOWN))
         state->selected_option =
             (uint8_t)((state->selected_option + 1u) % option_count);
-    if (input_pressed(input, J_A)) {
+    if (input_pressed(input, J_A) || input_pressed(input, J_START)) {
         selected_game = game_registry_get((size_t)state->selected_option);
         if (selected_game && selected_game->create_scene)
             scene_manager_transition_to(&app->scenes,

@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file main_menu_render.c
+ * @brief Cartridge main-menu background, cursor, and option rendering.
+ */
+
 #include <gb/gb.h>
 #include <string.h>
 #include "main_menu_scene.h"

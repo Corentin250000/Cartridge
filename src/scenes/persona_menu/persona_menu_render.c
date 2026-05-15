@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file persona_menu_render.c
+ * @brief Persona menu background, option, and cursor rendering.
+ */
+
 #include <gb/gb.h>
 #include <string.h>
 #include "persona_menu_scene.h"

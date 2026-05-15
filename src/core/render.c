@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file render.c
+ * @brief Shared font rendering, text clearing, palette fades, and typewriter UI.
+ */
+
 #include <gb/gb.h>
 #include <string.h>
 #include "render.h"

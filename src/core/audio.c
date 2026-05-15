@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file audio.c
+ * @brief Game Boy audio register setup, sound effects, and simple sequencing.
+ */
+
 #include "audio.h"
 
 bool audio_ctor(audio_t *audio)

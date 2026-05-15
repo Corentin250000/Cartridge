@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file persona_rows.c
+ * @brief Persona text row staging and flushing helpers.
+ */
+
 #include <gb/gb.h>
 #include <string.h>
 #include "persona_game.h"

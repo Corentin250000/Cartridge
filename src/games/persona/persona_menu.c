@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file persona_menu.c
+ * @brief Persona combat menu and intro panel row composition.
+ */
+
 #include "persona_game.h"
 
 static const char *const g_action_names[PERSONA_ACTION_COUNT] = {

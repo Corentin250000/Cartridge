@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file main.c
+ * @brief Game Boy entry point and frame loop.
+ */
+
 #include <gb/gb.h>
 #include "app.h"
 #include "scene_manager.h"

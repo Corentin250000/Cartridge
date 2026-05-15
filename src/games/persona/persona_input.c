@@ -5,6 +5,11 @@
 ** Player input handling for Persona
 */
 
+/**
+ * @file persona_input.c
+ * @brief Persona battle and intro input handling.
+ */
+
 #include "persona_game.h"
 
 static uint8_t persona_wrap_prev(uint8_t value, uint8_t count)

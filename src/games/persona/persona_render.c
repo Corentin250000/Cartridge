@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file persona_render.c
+ * @brief Persona video lifecycle, redraw cache, and frame rendering.
+ */
+
 #include <gb/gb.h>
 #include <gb/metasprites.h>
 #include <string.h>

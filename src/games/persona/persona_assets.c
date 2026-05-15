@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file persona_assets.c
+ * @brief Persona tile, sprite, and arena background asset loading.
+ */
+
 #include <gb/gb.h>
 #include <string.h>
 #include "persona_game.h"

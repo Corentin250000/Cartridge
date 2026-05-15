@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file persona_game.c
+ * @brief Persona scene adapter callbacks and allocation.
+ */
+
 #include "persona_game.h"
 #include "app.h"
 #include "persona_menu_scene.h"

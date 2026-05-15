@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file persona_sprite.c
+ * @brief Persona metasprite construction and sprite placement.
+ */
+
 #include <gb/gb.h>
 #include <gb/metasprites.h>
 #include "persona_game.h"

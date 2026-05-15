@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file qix_menu_scene.c
+ * @brief Qix menu scene adapter callbacks and allocation.
+ */
+
 #include "qix_menu_scene.h"
 #include "app.h"
 
