@@ -10,7 +10,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
-Limited cone
+
 #define QIX_ENEMY_SPRITE_ID ((uint8_t)5u)
 #define QIX_ENEMY_SPRITE_COUNT ((uint8_t)4u)
 #define QIX_ENEMY_TILE_START ((uint8_t)16u)
