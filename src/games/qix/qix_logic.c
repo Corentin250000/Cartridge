@@ -138,7 +138,8 @@ void qix_game_update(qix_state_t *state, input_t *input, app_t *app)
 
     if (!state || !input || !app)
         return;
-    audio_set_music(&app->audio, g_qix_game_music, QIX_GAME_MUSIC_LENGTH);
+    if (app->audio.current_music_table != g_qix_game_music)
+        audio_set_music(&app->audio, g_qix_game_music, QIX_GAME_MUSIC_LENGTH);
     player = &state->sprites[QIX_PLAYER_SPRITE_INDEX];
     if (input_held(input, J_LEFT) && player->x > QIX_MIN_X - 3u)
         player->x--;

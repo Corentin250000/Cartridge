@@ -63,6 +63,8 @@ static const unsigned char g_sparx_sprite_tiles[] = {
 
 static unsigned char g_dark_bg_map[20 * 18] = {0};
 
+static qix_render_cache_t g_render_cache;
+
 static const unsigned char g_line_tiles[8 * 16] = {
     /* offset 0 */
     0xFF,0xFF, 0x00,0x00, 0x00,0x00, 0x00,0x00,
@@ -132,6 +134,23 @@ static const unsigned char g_corner_tiles[4 * 16] = {
     0x01,0x01, 0x01,0x01, 0x01,0x01, 0xFF,0xFF
 };
 
+static void qix_render_reset_cache(void)
+{
+    g_render_cache.player_x = 0xFFu;
+    g_render_cache.player_y = 0xFFu;
+    g_render_cache.player_visible = false;
+    g_render_cache.sparx_x = 0xFFu;
+    g_render_cache.sparx_y = 0xFFu;
+    g_render_cache.sparx_tile = 0xFFu;
+    g_render_cache.sparx_visible = false;
+    g_render_cache.nb_lifes = 0xFFu;
+    g_render_cache.captured_zone = 0xFFu;
+    g_render_cache.score = 0xFFFFu;
+}
+
+static void qix_game_topbar_render(qix_state_t *state);
+static void qix_game_arena_render(void);
+
 void qix_game_ctor(qix_state_t *state)
 {
     qix_sprite_t *player = NULL;
@@ -156,6 +175,7 @@ void qix_game_ctor(qix_state_t *state)
     state->sparx_direction = 0x00u;
     state->sparx_frame = 0x00u;
     state->sparx_move_tick = 0x00u;
+    qix_render_reset_cache();
     BGP_REG = 0xE4;
     OBP0_REG = 0xE4;
     SPRITES_8x8;
@@ -179,6 +199,8 @@ void qix_game_ctor(qix_state_t *state)
         move_sprite(state->sprites[QIX_SPARX_SPRITE_INDEX].id, state->sprites[QIX_SPARX_SPRITE_INDEX].x, state->sprites[QIX_SPARX_SPRITE_INDEX].y);
     else
         move_sprite(state->sprites[QIX_SPARX_SPRITE_INDEX].id, 0, 0);
+    qix_game_topbar_render(state);
+    qix_game_arena_render();
     DISPLAY_ON;
     SHOW_BKG;
     SHOW_SPRITES;
@@ -198,14 +220,22 @@ static void qix_game_topbar_render(qix_state_t *state)
     char score[7];
 
     render_draw_text(0, 1, "QIX 75%");
-    for (uint8_t i = 0; i < state->nb_lifes; i++) {
-        set_sprite_tile(i + 2u, 0);
-        move_sprite(i + 2u, 62u + ((i + 1u) << 3), 24u);
+    for (uint8_t i = 0; i < 3u; i++) {
+        if (i < state->nb_lifes) {
+            set_sprite_tile(i + 2u, 0);
+            move_sprite(i + 2u, 62u + ((i + 1u) << 3), 24u);
+        } else
+            move_sprite(i + 2u, 0, 0);
     }
+    render_clear_text(11, 1, 4u);
     render_draw_text(11, 1, uint8_to_str(state->captured_zone, captured_zone));
     render_draw_text(11 + my_strlen(captured_zone), 1, "%");
+    render_clear_text(15, 1, 5u);
     uint16_to_str(state->score, score);
     render_draw_text(20 - my_strlen(score), 1, score);
+    g_render_cache.nb_lifes = state->nb_lifes;
+    g_render_cache.captured_zone = state->captured_zone;
+    g_render_cache.score = state->score;
 }
 
 static void qix_game_arena_render(void)
@@ -260,20 +290,41 @@ void qix_game_render(qix_state_t *state)
 {
     qix_sprite_t *player = NULL;
     qix_sprite_t *sparx = NULL;
+    uint8_t sparx_tile = 0;
 
     if (!state || !state->initialized)
         return;
     player = &state->sprites[QIX_PLAYER_SPRITE_INDEX];
     sparx = &state->sprites[QIX_SPARX_SPRITE_INDEX];
-    if (player->visible)
-        move_sprite(player->id, player->x, player->y);
-    else
-        move_sprite(player->id, 0, 0);
-    set_sprite_tile(sparx->id, (uint8_t)(1u + state->sparx_frame));
-    if (sparx->visible)
-        move_sprite(sparx->id, sparx->x, sparx->y);
-    else
-        move_sprite(sparx->id, 0, 0);
-    qix_game_topbar_render(state);
-    qix_game_arena_render();
+    if (player->x != g_render_cache.player_x ||
+        player->y != g_render_cache.player_y ||
+        player->visible != g_render_cache.player_visible) {
+        g_render_cache.player_x = player->x;
+        g_render_cache.player_y = player->y;
+        g_render_cache.player_visible = player->visible;
+        if (player->visible)
+            move_sprite(player->id, player->x, player->y);
+        else
+            move_sprite(player->id, 0, 0);
+    }
+    sparx_tile = (uint8_t)(1u + state->sparx_frame);
+    if (sparx_tile != g_render_cache.sparx_tile) {
+        set_sprite_tile(sparx->id, sparx_tile);
+        g_render_cache.sparx_tile = sparx_tile;
+    }
+    if (sparx->x != g_render_cache.sparx_x ||
+        sparx->y != g_render_cache.sparx_y ||
+        sparx->visible != g_render_cache.sparx_visible) {
+        g_render_cache.sparx_x = sparx->x;
+        g_render_cache.sparx_y = sparx->y;
+        g_render_cache.sparx_visible = sparx->visible;
+        if (sparx->visible)
+            move_sprite(sparx->id, sparx->x, sparx->y);
+        else
+            move_sprite(sparx->id, 0, 0);
+    }
+    if (state->nb_lifes != g_render_cache.nb_lifes ||
+        state->captured_zone != g_render_cache.captured_zone ||
+        state->score != g_render_cache.score)
+        qix_game_topbar_render(state);
 }

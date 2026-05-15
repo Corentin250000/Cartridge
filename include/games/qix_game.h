@@ -81,6 +81,20 @@ typedef struct qix_state_s {
     uint8_t sparx_move_tick;
 } qix_state_t;
 
+/** @brief Cached data for the Qix scene. */
+typedef struct qix_render_cache_s {
+    uint8_t player_x;
+    uint8_t player_y;
+    bool player_visible;
+    uint8_t sparx_x;
+    uint8_t sparx_y;
+    uint8_t sparx_tile;
+    bool sparx_visible;
+    uint8_t nb_lifes;
+    uint8_t captured_zone;
+    uint16_t score;
+} qix_render_cache_t;
+
 /** @brief Allocate and initialize the Qix scene object. */
 scene_t *qix_game_create(void);
 /** @brief Initialize Qix runtime state and video resources. */
