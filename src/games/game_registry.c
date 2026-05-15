@@ -13,6 +13,7 @@
 #include "game.h"
 #include "qix_game.h"
 #include "termina_game.h"
+#include "termina_menu_scene.h"
 #include "qix_menu_scene.h"
 #include "persona_menu_scene.h"
 #include "persona_game.h"
@@ -30,7 +31,7 @@ static const game_descriptor_t g_games[] = {
         PERSONA_SIZE},
 #endif
 #if defined(CARTRIDGE_TERMINA)
-    {TERMINA_GAME_NAME, termina_game_create,
+    {TERMINA_GAME_NAME, termina_menu_scene_create,
         SLOT_SIZE(QIX_SIZE) + SLOT_SIZE(PERSONA_SIZE),
         TERMINA_SIZE},
 #endif

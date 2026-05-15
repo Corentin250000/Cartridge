@@ -12,8 +12,8 @@
 
 #include "termina_game.h"
 #include "app.h"
-#include "main_menu_scene.h"
 #include "scene_manager.h"
+#include "termina_menu_scene.h"
 
 static void termina_scene_update(scene_t *scene, app_t *app)
 {
@@ -24,12 +24,9 @@ static void termina_scene_update(scene_t *scene, app_t *app)
     if (!state->initialized)
         termina_game_ctor(state);
     termina_game_update(state, &app->input);
-    if (state->game_requested)
-        scene_manager_transition_to(&app->scenes, termina_game_create_combat(), &app->audio);
     if (state->menu_requested)
-        scene_manager_transition_to(&app->scenes, termina_game_create(), &app->audio);
-    if (state->quit_requested)
-        scene_manager_transition_to(&app->scenes, main_menu_scene_create(), &app->audio);
+        scene_manager_transition_to(&app->scenes, termina_menu_scene_create(),
+            &app->audio);
 }
 
 static void termina_scene_render(scene_t *scene, app_t *app)
@@ -58,21 +55,10 @@ scene_t *termina_game_create(void)
         termina_scene_dtor
     };
 
-    termina_state.start_in_combat = false;
     return &termina_scene;
 }
 
 scene_t *termina_game_create_combat(void)
 {
-    static termina_state_t termina_state;
-    static scene_t termina_scene = {
-        "termina",
-        &termina_state,
-        termina_scene_update,
-        termina_scene_render,
-        termina_scene_dtor
-    };
-
-    termina_state.start_in_combat = true;
-    return &termina_scene;
+    return termina_game_create();
 }

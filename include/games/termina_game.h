@@ -23,9 +23,11 @@
 /** @brief Serialized Termina save payload size. */
 #define TERMINA_SIZE (15u)
 
-#define TERMINA_ACTION_COUNT ((uint8_t)4u)
+#define TERMINA_ACTION_COUNT ((uint8_t)5u)
+#define TERMINA_ITEM_COUNT ((uint8_t)5u)
 #define TERMINA_RESULT_FRAMES ((uint8_t)55u)
 #define TERMINA_PLAYER_MAX_HP ((uint8_t)100u)
+#define TERMINA_PLAYER_MAX_SP ((uint8_t)100u)
 #define TERMINA_ENEMY_MAX_HP ((uint8_t)80u)
 #define TERMINA_ACTOR_SPRITE_COUNT ((uint8_t)16u)
 #define TERMINA_PLAYER_SPRITE_COUNT TERMINA_ACTOR_SPRITE_COUNT
@@ -61,12 +63,12 @@ typedef struct termina_save_s {
 
 /** @brief Current Termina gameplay screen/state. */
 typedef enum termina_mode_e {
-    /** @brief Title/menu screen. */
-    TERMINA_MODE_MENU,
     /** @brief Main combat action menu. */
     TERMINA_MODE_ACTION,
     /** @brief Coin flip prediction prompt. */
     TERMINA_MODE_COINFLIP,
+    /** @brief Combat item selection prompt. */
+    TERMINA_MODE_ITEM,
     /** @brief Target selection phase for pending attacks. */
     TERMINA_MODE_TARGET,
     /** @brief Result message display phase. */
@@ -81,11 +83,27 @@ typedef enum termina_action_e {
     TERMINA_ACTION_ATTACK,
     /** @brief Defensive block action. */
     TERMINA_ACTION_BLOCK,
+    /** @brief Use a consumable combat item. */
+    TERMINA_ACTION_ITEM,
     /** @brief Dodge action resolved by chance. */
     TERMINA_ACTION_DODGE,
     /** @brief Leave combat and return to menu. */
     TERMINA_ACTION_LEAVE
 } termina_action_t;
+
+/** @brief Consumable Termina combat items. */
+typedef enum termina_item_e {
+    /** @brief Blue vial restores a small amount of HP. */
+    TERMINA_ITEM_BLUE_VIAL,
+    /** @brief Light blue vial restores a large amount of HP. */
+    TERMINA_ITEM_LIGHT_BLUE_VIAL,
+    /** @brief Pep pills restore SP. */
+    TERMINA_ITEM_PEP_PILLS,
+    /** @brief Murky vial damages the enemy. */
+    TERMINA_ITEM_MURKY_VIAL,
+    /** @brief Gasoline canister deals heavy fire damage. */
+    TERMINA_ITEM_GASOLINE_CANISTER
+} termina_item_t;
 
 /** @brief Options on the Termina title/menu screen. */
 typedef enum termina_menu_option_e {
@@ -107,24 +125,18 @@ typedef enum termina_coin_option_e {
 typedef struct termina_state_s {
     /** @brief True once video/resources have been initialized. */
     bool initialized;
-    /** @brief Set when the scene should return to the cartridge menu. */
-    bool quit_requested;
     /** @brief Set when combat should return to the Termina menu. */
     bool menu_requested;
-    /** @brief Set when the menu should start combat. */
-    bool game_requested;
-    /** @brief Whether the scene should boot directly into combat. */
-    bool start_in_combat;
-    /** @brief True while initials are being edited on the menu. */
-    bool editing_tag;
     /** @brief Current `termina_mode_t` value. */
     uint8_t mode;
-    /** @brief Current menu/action cursor. */
+    /** @brief Current combat menu cursor. */
     uint8_t cursor;
-    /** @brief Index of the currently edited initials character. */
-    uint8_t selected_tag_char;
+    /** @brief Consumable combat item counts. */
+    uint8_t item_counts[TERMINA_ITEM_COUNT];
     /** @brief Player hit points. */
     uint8_t player_hp;
+    /** @brief Player skill points. */
+    uint8_t player_sp;
     /** @brief Enemy hit points. */
     uint8_t enemy_hp;
     /** @brief Current run score, incremented once per defeated enemy. */
@@ -149,15 +161,15 @@ typedef struct termina_state_s {
     termina_save_t data;
 } termina_state_t;
 
-/** @brief Allocate and initialize the Termina menu scene. */
+/** @brief Allocate and initialize the Termina combat scene. */
 scene_t *termina_game_create(void);
-/** @brief Allocate and initialize Termina directly in combat mode. */
+/** @brief Allocate and initialize the Termina combat scene. */
 scene_t *termina_game_create_combat(void);
 /** @brief Initialize Termina runtime state and video resources. */
 void termina_game_ctor(termina_state_t *state);
 /** @brief Tear down Termina runtime state. */
 void termina_game_dtor(termina_state_t *state);
-/** @brief Reset Termina gameplay variables to menu defaults. */
+/** @brief Reset Termina gameplay variables to combat defaults. */
 void termina_game_reset(termina_state_t *state);
 /** @brief Start or restart a combat run. */
 void termina_game_start_combat(termina_state_t *state);

@@ -57,7 +57,10 @@ PERSONA_SRC = \
 	src/games/persona/persona_combat.c
 
 TERMINA_SRC = \
-	src/games/termina/termina_menu_data.c \
+	src/scenes/termina_menu/termina_menu_scene.c \
+	src/scenes/termina_menu/termina_menu_logic.c \
+	src/scenes/termina_menu/termina_menu_render.c \
+	src/scenes/termina_menu/termina_menu_data.c \
 	src/games/termina/termina_logic.c \
 	src/games/termina/termina_render.c \
 	src/games/termina/termina_game.c
