@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file input.c
+ * @brief Joypad polling implementation.
+ */
+
 #include "input.h"
 
 bool input_ctor(input_t *input)

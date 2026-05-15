@@ -5,12 +5,18 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file main.c
+ * @brief Game Boy entry point and frame loop.
+ */
+
 #include <gb/gb.h>
 #include "app.h"
 #include "scene_manager.h"
 #include "input.h"
 #include "render.h"
 #include "main_menu_scene.h"
+#include "gb_random.h"
 
 int main(void)
 {
@@ -18,6 +24,7 @@ int main(void)
 
     if (!app_ctor(&app))
         return 84;
+    gb_srand_from_hw();
     scene_manager_set(&app.scenes, main_menu_scene_create());
     while (app.running) {
         input_poll(&app.input);

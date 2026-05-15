@@ -4,3 +4,8 @@
 ** File description:
 ** Cartridge_mirror
 */
+
+/**
+ * @file log.h
+ * @brief Reserved project logging header.
+ */

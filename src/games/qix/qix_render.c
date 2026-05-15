@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file qix_render.c
+ * @brief Qix video setup and sprite rendering.
+ */
+
 #include <gb/gb.h>
 #include "qix_game.h"
 #include "qix_enemy.h"
