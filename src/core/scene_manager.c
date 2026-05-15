@@ -41,7 +41,9 @@ static const uint8_t g_fade_from_black_sounds[SCENE_TRANSITION_MAX_STEP + 1u]
 
 static void scene_manager_clear_tile_data(void)
 {
-    for (uint8_t tile = 0; tile != 0u; tile++) {
+    uint16_t tile = 0u;
+
+    for (tile = 0u; tile < 256u; tile++) {
         set_bkg_data(tile, 1, g_empty_tile_data);
         set_sprite_data(tile, 1, g_empty_tile_data);
     }
