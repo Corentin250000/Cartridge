@@ -8,4 +8,5 @@
 *.gb
 *.sav
 *.txt
-doxygen/
+*.s2
+doc/doxygen/

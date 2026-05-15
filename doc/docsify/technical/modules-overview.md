@@ -18,6 +18,10 @@ Execution starts in `main.c` and runs:
 
 Core file: `src/main.c`
 
+The build emits one ROM per game (`Qix.gb`, `Persona.gb`, `Termina.gb`). Each
+ROM still uses the shared main menu, but `game_registry` is filtered at compile
+time so the menu only lists the game included in that cartridge.
+
 ## `app` Module
 
 Purpose:
@@ -147,10 +151,23 @@ Files:
 ## `memory` Module
 
 Purpose:
-- Reserved subsystem slot for memory-related services.
+- Provide SRAM save/load helpers for games.
 
-Current state:
-- Stub implementation (`ctor` returns true, `dtor` no-op).
+Data:
+- Save header constants (`SAVE_MAGIC`, `SAVE_VERSION`, `SAVE_HEADER_SIZE`).
+
+API:
+- `memory_ctor`, `memory_dtor`
+- `memory_save_data`, `memory_load_data`
+- `memory_clear_data`, `memory_save_exists`
+
+Implementation details:
+- Uses MBC1-style SRAM enable/disable helpers and stays on SRAM bank 0.
+- Each game owns a fixed SRAM slice from `game_registry` (`save_offset`, `save_capacity`).
+- Header validation + checksum prevents loading invalid or corrupted data.
+- Writes header + payload to the primary registry slot, then disables SRAM.
+- Reads support a compatibility fallback from offset `0` for temporary split-cartridge saves.
+- Clearing a save zeroes the entire slot, including header and payload.
 
 Files:
 - `include/core/memory.h`
@@ -193,13 +210,16 @@ Files:
 
 Purpose:
 - Central list of available games shown in the main menu.
+- Filters entries with `CARTRIDGE_QIX`, `CARTRIDGE_PERSONA`, and
+  `CARTRIDGE_TERMINA` so each split ROM only exposes its own game.
 
 Data:
-- static array of `game_descriptor_t { name, create_scene }`
+- static array of `game_descriptor_t { name, create_scene, save_offset, save_capacity }`
 
 API:
 - `game_registry_count`
 - `game_registry_get`
+- `game_registry_find`
 
 Files:
 - `include/games/game.h`
@@ -218,15 +238,15 @@ Example files:
 - `src/games/qix/qix_logic.c`
 - `src/games/qix/qix_render.c`
 
-## `utils` Modules (`log`, `error`, `config`)
+## `utils` Modules
 
 Purpose:
-- Reserved for cross-cutting utilities.
+- Shared utility code used across games and systems.
 
 Current state:
-- Files exist but are placeholders (no exported runtime behavior yet).
+- `gb_random` provides the shared hardware-seeded PRNG used by games.
+- `assets` provides shared blank/white tile data.
 
 Files:
-- `include/utils/log.h`, `src/utils/log.c`
-- `include/utils/error.h`, `src/utils/error.c`
-- `include/utils/config.h`, `src/utils/config.c`
+- `include/utils/gb_random.h`, `src/utils/gb_random.c`
+- `include/utils/assets.h`, `src/utils/assets.c`

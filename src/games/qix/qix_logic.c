@@ -5,6 +5,11 @@
 ** Cartridge_mirror
 */
 
+/**
+ * @file qix_logic.c
+ * @brief Qix per-frame gameplay input logic.
+ */
+
 #include "qix_game.h"
 #include "audio.h"
 #include "app.h"
