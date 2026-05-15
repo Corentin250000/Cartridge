@@ -181,6 +181,8 @@ static const unsigned char g_claim_tiles[2 * 16] = {
 
 static void qix_render_reset_cache(void)
 {
+    uint16_t i = 0u;
+
     g_render_cache.player_x = 0xFFu;
     g_render_cache.player_y = 0xFFu;
     g_render_cache.player_visible = false;
@@ -200,6 +202,8 @@ static void qix_render_reset_cache(void)
     g_render_cache.score = 0xFFFFu;
     g_render_cache.board_dirty_token = 0xFFu;
     g_render_cache.game_over = false;
+    for (i = 0u; i < QIX_GRID_SIZE; i++)
+        g_render_cache.board[i] = 0xFFu;
 }
 
 static void qix_game_topbar_render(qix_state_t *state);
@@ -440,18 +444,22 @@ static uint8_t qix_board_tile(uint8_t cell)
 
 static void qix_game_board_render(qix_state_t *state)
 {
-    uint8_t row[QIX_GRID_WIDTH - 2u];
+    uint8_t tile = 0u;
     uint16_t index = 0u;
+    uint8_t bg_y = 0u;
 
     if (!state)
         return;
     for (uint8_t y = 1u; y < QIX_GRID_HEIGHT - 1u; y++) {
+        bg_y = (uint8_t)(QIX_GRID_BG_Y + y);
         for (uint8_t x = 1u; x < QIX_GRID_WIDTH - 1u; x++) {
             index = (uint16_t)y * QIX_GRID_WIDTH + x;
-            row[x - 1u] = qix_board_tile(state->board[index]);
+            if (state->board[index] == g_render_cache.board[index])
+                continue;
+            tile = qix_board_tile(state->board[index]);
+            set_bkg_tiles(x, bg_y, 1, 1, &tile);
+            g_render_cache.board[index] = state->board[index];
         }
-        set_bkg_tiles(1u, (uint8_t)(QIX_GRID_BG_Y + y),
-            (uint8_t)(QIX_GRID_WIDTH - 2u), 1u, row);
     }
     g_render_cache.board_dirty_token = state->board_dirty;
 }

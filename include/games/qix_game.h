@@ -134,6 +134,7 @@ typedef struct qix_render_cache_s {
     uint16_t score;
     uint8_t board_dirty_token;
     bool game_over;
+    uint8_t board[QIX_GRID_SIZE];
 } qix_render_cache_t;
 
 /** @brief Enumeration of possible Qix sparx directions. */
