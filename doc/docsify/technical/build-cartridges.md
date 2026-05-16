@@ -153,7 +153,7 @@ Clean object/intermediate files:
 make clean
 ```
 
-Remove generated ROMs, including old standalone ROM names:
+Remove generated ROM and intermediate build artifacts:
 
 ```sh
 make fclean

@@ -43,7 +43,8 @@ This page lists optimization techniques that are already implemented in the curr
 
 ## 6. Redundant Audio Setup Elimination
 
-- `audio_set_music` exits early if the current table and length are unchanged.
+- `audio_set_music_track` exits early if the selected built-in table and length
+  are already active.
 - This avoids resetting music cursor/timers every frame when menu code repeatedly sets the same track.
 - File: `src/core/audio.c`
 

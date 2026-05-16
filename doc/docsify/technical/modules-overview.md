@@ -6,7 +6,7 @@ This page explains the current modules and how they interact in runtime.
 
 Execution starts in `main.c` and runs:
 - `app_ctor(&app)`
-- `scene_manager_set(..., main_menu_scene_create())`
+- `scene_manager_set_bank(..., main_menu_scene_create(), MAIN_ROM_BANK)`
 - main loop:
 - `input_poll(&app.input)`
 - `scene_manager_update(&app.scenes, &app)`
@@ -137,20 +137,23 @@ Purpose:
 
 Data:
 - current music table pointer
+- current music bank
 - current music length/index
 - frame tick and step period
 
 API:
 - `audio_ctor`, `audio_dtor`
-- `audio_set_music`
+- `audio_set_music_track`
 - `audio_stop_music`
 - `audio_play_sound`
+- `audio_play_sfx`
 - `audio_play_music`
 
 Implementation details:
 - `audio_play_music` is called each frame by the main loop.
 - Register writes are rate-limited by `music_step_frames`.
-- `audio_set_music` avoids reset work if same table is already active.
+- `audio_set_music_track` selects built-in ROM0 music tables and avoids reset
+  work if the same track table is already active.
 
 Files:
 - `include/core/audio.h`
@@ -205,7 +208,8 @@ Behavior:
 - Initializes background/font usage and menu state.
 - Renders game list from game registry.
 - Handles up/down selection and `A` to launch selected game through scene transition.
-- Sets menu music table each frame (deduplicated by `audio_set_music`).
+- Selects the main menu music track each frame (deduplicated by the audio
+  module when the same table is already active).
 
 Files:
 - `include/scenes/main_menu_scene.h`
@@ -256,7 +260,10 @@ Purpose:
 Current state:
 - `gb_random` provides the shared hardware-seeded PRNG used by games.
 - `assets` provides shared blank/white tile data.
+- `config` provides small numeric/string helpers such as `uint8_to_str`,
+  `uint16_to_str`, and `my_strlen`.
 
 Files:
 - `include/utils/gb_random.h`, `src/utils/gb_random.c`
 - `include/utils/assets.h`, `src/utils/assets.c`
+- `include/utils/config.h`, `src/utils/config.c`

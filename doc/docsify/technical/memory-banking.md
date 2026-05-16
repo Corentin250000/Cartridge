@@ -156,18 +156,19 @@ scene_manager_call_dtor:
 The frame loop remains in bank 0. Game callbacks run only while their game bank
 is mapped.
 
-## Banked Music Tables
+## Music Tables And Banks
 
-Music tables can live in game banks. `audio_set_music` captures `CURRENT_BANK`
-when a scene selects a table, and `audio_play_music` temporarily switches to
-that stored bank before reading the next row.
+Built-in music tables currently live in ROM bank 0 inside `src/core/audio.c`.
+Game and menu code selects them by enum with `audio_set_music_track`, and the
+main loop advances the sequencer after `scene_manager_update` restores bank 0.
 
-This matters because `audio_play_music` is called from the main loop after
-`scene_manager_update` has restored bank 0. Without the stored music bank, Qix,
-Persona, or Termina music tables would be read from the wrong ROM bank.
+`audio_t` still records `current_music_bank`, and `audio_play_music`
+temporarily switches to that bank before reading the next row. With the current
+ROM0-only track API this value is `MAIN_ROM_BANK`, but the field keeps the
+sequencer explicit about where its table is stored.
 
-One-shot SFX usually do not hit this issue because `audio_play_sound` consumes
-the five register bytes immediately while the caller's bank is still mapped.
+One-shot SFX are also stored in ROM0 and played through `audio_play_sfx`.
+`audio_play_sound` remains available for immediate five-register rows.
 
 ## Transition Rules
 
