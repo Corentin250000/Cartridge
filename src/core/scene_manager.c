@@ -246,6 +246,21 @@ bool scene_manager_transition_to_bank(scene_manager_t *scene_manager,
     return true;
 }
 
+bool scene_manager_transition_to_factory_bank(scene_manager_t *scene_manager,
+    scene_t *(*create_scene)(void), uint8_t scene_bank, audio_t *audio)
+{
+    uint8_t saved_bank = CURRENT_BANK;
+    scene_t *new_scene = NULL;
+
+    if (!scene_manager || !create_scene)
+        return false;
+    SWITCH_ROM(scene_bank);
+    new_scene = create_scene();
+    SWITCH_ROM(saved_bank);
+    return scene_manager_transition_to_bank(scene_manager, new_scene,
+        scene_bank, audio);
+}
+
 static void scene_manager_update_transition(scene_manager_t *scene_manager, app_t *app)
 {
     if (scene_manager->transition_phase == SCENE_TRANSITION_FADE_TO_BLACK) {

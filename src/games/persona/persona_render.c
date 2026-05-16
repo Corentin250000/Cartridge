@@ -86,7 +86,8 @@ void persona_game_ctor(persona_state_t *state)
         out_size != sizeof(state->data)) {
         persona_init_data(state);
         new_game = true;
-    }
+    } else
+        persona_sanitize_data(state);
     persona_start_fight(state, &state->battle);
     state->intro_active = new_game;
     state->intro_step = 0u;

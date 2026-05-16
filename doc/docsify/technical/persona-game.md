@@ -48,7 +48,8 @@ Turns:
 ## Personas, Spells, Items
 
 - Personas: Orpheus, JackFrost, PyroJack, Pixie, Succubus, Seraph.
-- Spells: Attack (phys), Agi (fire), Bufu (ice).
+- Spells: Agi (fire), Bufu (ice), Zio (electric), Garu (wind), Hama
+  (light damage), Mudo (dark damage), Dia, Media.
 - Items: Potion, SoulDrop, BigPotion, BigSoul.
 
 ## Save Data
@@ -61,6 +62,9 @@ The Persona game stores a compact save struct with:
 - Item quantities.
 
 Save data is written when a fight starts and after victory rewards are applied.
+Loaded saves are sanitized before entering combat: fight index, unlocked
+Persona bits, equipped Persona, HP/SP, and item counts are clamped to valid
+gameplay ranges.
 
 ## Rendering Notes
 

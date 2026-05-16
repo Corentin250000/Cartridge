@@ -9,7 +9,8 @@
 
 ## Changed
 
-- Updated save-system documentation for MBC1 SRAM, split ROM filenames, original SRAM offsets, and compatibility fallback reads.
+- Updated save-system documentation for cartridge SRAM slots, ROM filenames, and
+  original SRAM offsets.
 - Reordered documentation navigation into Guides, Architecture, Systems, and Games.
 - Updated Termina documentation after removing the unused `OPTIONS` entry and switching combat randomness to the shared random module.
 - Documented the final combat actor rendering path: both Marco and Henry use

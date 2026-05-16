@@ -106,7 +106,8 @@ typedef struct game_descriptor_s {
 `src/games/game_registry.c` binds game name, factory, bank, and save slot:
 
 ```c
-{QIX_GAME_NAME, qix_menu_scene_create, QIX_ROM_BANK, 0u, QIX_SIZE}
+{PERSONA_GAME_NAME, persona_menu_scene_create, PERSONA_ROM_BANK,
+    SLOT_SIZE(QIX_SIZE), PERSONA_SIZE}
 ```
 
 The registry is the source of truth used by:
@@ -115,6 +116,9 @@ The registry is the source of truth used by:
 - the save system, to find the correct SRAM slot
 - game integration documentation, to prevent drift between menu, bank, and save
   metadata
+
+Persona's menu and battle scenes are both in bank 2, so transitions between
+them use normal same-bank scene transitions.
 
 ## Scene Manager Bank Tracking
 
@@ -151,6 +155,19 @@ scene_manager_call_dtor:
 
 The frame loop remains in bank 0. Game callbacks run only while their game bank
 is mapped.
+
+## Banked Music Tables
+
+Music tables can live in game banks. `audio_set_music` captures `CURRENT_BANK`
+when a scene selects a table, and `audio_play_music` temporarily switches to
+that stored bank before reading the next row.
+
+This matters because `audio_play_music` is called from the main loop after
+`scene_manager_update` has restored bank 0. Without the stored music bank, Qix,
+Persona, or Termina music tables would be read from the wrong ROM bank.
+
+One-shot SFX usually do not hit this issue because `audio_play_sound` consumes
+the five register bytes immediately while the caller's bank is still mapped.
 
 ## Transition Rules
 
@@ -211,7 +228,7 @@ The correct fix is to control placement:
 
 ## Adding A New Game Bank
 
-To add a fourth game, for example Pong:
+To add another game, for example Pong:
 
 1. Add a bank constant:
 

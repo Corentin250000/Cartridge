@@ -105,14 +105,17 @@ When the user selects a game, the main menu reads the chosen
 `game_descriptor_t` from `game_registry`:
 
 ```c
-{QIX_GAME_NAME, qix_menu_scene_create, QIX_ROM_BANK, ...}
+{PERSONA_GAME_NAME, persona_menu_scene_create, PERSONA_ROM_BANK, ...}
 ```
 
-The main menu then:
+The main menu then calls the fixed-bank helper
+`scene_manager_transition_to_factory_bank(...)`, which:
 
-1. Switches to `selected_game->scene_bank`.
-2. Calls the selected game's first scene factory.
-3. Starts a scene transition and stores the target bank in the scene manager.
+1. Saves the current ROM bank.
+2. Switches to `selected_game->scene_bank`.
+3. Calls the selected game's first scene factory.
+4. Restores the previous bank.
+5. Starts a scene transition and stores the target bank in the scene manager.
 
 During gameplay, `scene_manager` switches to `current_scene_bank` before calling:
 

@@ -83,6 +83,9 @@ bool scene_manager_transition_to(scene_manager_t *scene_manager, scene_t *new_sc
 /** @brief Start a fade transition toward a scene in a specific ROM bank. */
 bool scene_manager_transition_to_bank(scene_manager_t *scene_manager,
     scene_t *new_scene, uint8_t scene_bank, audio_t *audio);
+/** @brief Create a banked scene through a fixed-bank trampoline and transition to it. */
+bool scene_manager_transition_to_factory_bank(scene_manager_t *scene_manager,
+    scene_t *(*create_scene)(void), uint8_t scene_bank, audio_t *audio);
 /** @brief Update transition state or the current scene. */
 void scene_manager_update(scene_manager_t *scene_manager, app_t *app);
 /** @brief Render the current scene when it is visible. */

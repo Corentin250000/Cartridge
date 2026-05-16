@@ -36,9 +36,13 @@ static uint16_t memory_checksum(const uint8_t *data, uint16_t size)
 
 static uint8_t *memory_entry_base(const game_descriptor_t *game)
 {
+    uint32_t end = 0u;
+
     if (!game || game->save_capacity == 0)
         return NULL;
-    if (game->save_offset + SAVE_HEADER_SIZE + game->save_capacity > SRAM_SIZE_BYTES)
+    end = (uint32_t)game->save_offset + SAVE_HEADER_SIZE +
+        game->save_capacity;
+    if (end > SRAM_SIZE_BYTES)
         return NULL;
     return SRAM_BASE + game->save_offset;
 }
@@ -106,10 +110,6 @@ static const uint8_t *memory_find_load_base(const game_descriptor_t *game,
         return NULL;
     if (memory_validate_entry(base, game->save_capacity, max_size, out_size))
         return base;
-    if (game->save_offset != 0u &&
-        memory_validate_entry(SRAM_BASE, game->save_capacity, max_size,
-            out_size))
-        return SRAM_BASE;
     return NULL;
 }
 

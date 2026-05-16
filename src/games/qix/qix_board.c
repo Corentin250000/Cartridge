@@ -58,16 +58,18 @@ uint8_t qix_is_blocker(uint8_t cell)
 
 uint8_t qix_enemy_grid_x(qix_state_t *state)
 {
-    if (state->enemy.x <= QIX_MIN_X)
+    if (state->enemy.x <= 4u)
         return 0u;
-    return (uint8_t)((state->enemy.x - QIX_MIN_X) >> 3);
+    return (uint8_t)((state->enemy.x - 4u) >> 3);
 }
 
 uint8_t qix_enemy_grid_y(qix_state_t *state)
 {
-    if (state->enemy.y <= QIX_ARENA_MIN_Y)
+    uint16_t center_y = (uint16_t)state->enemy.y + 4u;
+
+    if (center_y <= QIX_ARENA_MIN_Y)
         return 0u;
-    return (uint8_t)((state->enemy.y - QIX_ARENA_MIN_Y) >> 3);
+    return (uint8_t)((center_y - QIX_ARENA_MIN_Y) >> 3);
 }
 
 void qix_reset_board(qix_state_t *state)

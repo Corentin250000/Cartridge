@@ -82,11 +82,9 @@ void main_menu_scene_update(main_menu_state_t *state, input_t *input, app_t *app
             (uint8_t)((state->selected_option + 1u) % option_count);
     if (input_pressed(input, J_A) || input_pressed(input, J_START)) {
         selected_game = game_registry_get((size_t)state->selected_option);
-        if (selected_game && selected_game->create_scene) {
-            SWITCH_ROM(selected_game->scene_bank);
-            scene_manager_transition_to_bank(&app->scenes,
-                selected_game->create_scene(), selected_game->scene_bank,
+        if (selected_game && selected_game->create_scene)
+            scene_manager_transition_to_factory_bank(&app->scenes,
+                selected_game->create_scene, selected_game->scene_bank,
                 &app->audio);
-        }
     }
 }

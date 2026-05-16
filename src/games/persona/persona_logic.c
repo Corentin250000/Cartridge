@@ -73,6 +73,34 @@ void persona_init_data(persona_state_t *state)
         state->data.items[i] = 1u;
 }
 
+void persona_sanitize_data(persona_state_t *state)
+{
+    uint16_t valid_personas = (uint16_t)((1u << PERSONA_COUNT) - 1u);
+
+    if (!state)
+        return;
+    if (state->data.current_fight_idx > PERSONA_FIGHT_COUNT)
+        state->data.current_fight_idx = PERSONA_FIGHT_COUNT;
+    if (state->data.max_hp == 0u)
+        state->data.max_hp = g_personas[0].max_hp;
+    if (state->data.max_sp == 0u)
+        state->data.max_sp = g_personas[0].max_sp;
+    if (state->data.hp > state->data.max_hp)
+        state->data.hp = state->data.max_hp;
+    if (state->data.sp > state->data.max_sp)
+        state->data.sp = state->data.max_sp;
+    state->data.unlocked_personas &= valid_personas;
+    state->data.unlocked_personas |= 0x0001u;
+    if (state->data.equipped_persona_idx >= PERSONA_COUNT ||
+        (state->data.unlocked_personas &
+            (uint16_t)(1u << state->data.equipped_persona_idx)) == 0u)
+        state->data.equipped_persona_idx = 0u;
+    for (uint8_t i = 0u; i < PERSONA_ITEM_COUNT; i++) {
+        if (state->data.items[i] > 10u)
+            state->data.items[i] = 10u;
+    }
+}
+
 static void persona_setup_player(battle_entity_t *player, persona_state_t *state, uint8_t persona_idx)
 {
     if (!player || !state)

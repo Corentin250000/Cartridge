@@ -30,11 +30,13 @@ void persona_menu_scene_update(persona_menu_state_t *state, input_t *input, app_
     }
     if (input_pressed(input, J_A)) {
         if (state->selected_option == 0) {
-            scene_manager_transition_to(&app->scenes, persona_game_create(), &app->audio);
+            scene_manager_transition_to(&app->scenes, persona_game_create(),
+                &app->audio);
         }
         if (state->selected_option == 1) {
             memory_clear_data(PERSONA_GAME_NAME);
-            scene_manager_transition_to(&app->scenes, persona_game_create(), &app->audio);
+            scene_manager_transition_to(&app->scenes, persona_game_create(),
+                &app->audio);
         }
         if (state->selected_option == 2) {
             scene_manager_transition_to_bank(&app->scenes,

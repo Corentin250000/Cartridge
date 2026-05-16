@@ -4,11 +4,9 @@ This documentation site is powered by Docsify.
 
 ## Current Build Shape
 
-The project builds three split MBC5 ROMs with external SRAM saves:
+The project builds one MBC5 ROM with external SRAM saves:
 
-- `Qix.gb`
-- `Persona.gb`
-- `Termina.gb`
+- `Cartridge.gb`
 
 See [Build And Cartridge Layout](technical/build-cartridges.md) for the source
 groups, registry filtering, and save-file behavior.

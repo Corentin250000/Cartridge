@@ -129,9 +129,9 @@ typedef enum {
     SPELL_ZIO,
     /** @brief Wind spell. */
     SPELL_GARU,
-    /** @brief Light instant-kill themed damage spell. */
+    /** @brief Light damage spell. */
     SPELL_HAMA,
-    /** @brief Dark instant-kill themed damage spell. */
+    /** @brief Dark damage spell. */
     SPELL_MUDO,
     /** @brief Single-target heal spell. */
     SPELL_DIA,
@@ -372,6 +372,8 @@ void persona_game_update(persona_state_t *state, input_t *input);
 void persona_game_render(persona_state_t *state);
 /** @brief Initialize Persona save data with default progression. */
 void persona_init_data(persona_state_t *state);
+/** @brief Clamp loaded Persona save bytes to valid gameplay ranges. */
+void persona_sanitize_data(persona_state_t *state);
 /** @brief Start a battle using the current fight index. */
 void persona_start_fight(persona_state_t *state, battle_state_t *battle);
 /** @brief Apply fight completion rewards to persistent state. */

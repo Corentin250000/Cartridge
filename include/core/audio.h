@@ -32,6 +32,8 @@ typedef struct audio_s {
     bool running;
     /** @brief Active music table, or `NULL` when no music is playing. */
     const uint8_t (*current_music_table)[AUDIO_REG_COUNT];
+    /** @brief ROM bank containing the active music table. */
+    uint8_t current_music_bank;
     /** @brief Number of rows in the active music table. */
     uint8_t current_music_length;
     /** @brief Current row in the active music table. */

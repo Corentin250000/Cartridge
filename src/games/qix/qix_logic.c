@@ -241,13 +241,32 @@ static void qix_try_move_player(qix_state_t *state, input_t *input)
         qix_claim_area(state);
 }
 
-static uint8_t qix_sprite_near(uint8_t ax, uint8_t ay, uint8_t bx, uint8_t by,
-    uint8_t distance)
+static uint8_t qix_boxes_overlap(int16_t a_left, int16_t a_top,
+    int16_t a_right, int16_t a_bottom, int16_t b_left, int16_t b_top,
+    int16_t b_right, int16_t b_bottom)
 {
-    uint8_t dx = (ax > bx) ? (uint8_t)(ax - bx) : (uint8_t)(bx - ax);
-    uint8_t dy = (ay > by) ? (uint8_t)(ay - by) : (uint8_t)(by - ay);
+    return a_left <= b_right && a_right >= b_left &&
+        a_top <= b_bottom && a_bottom >= b_top;
+}
 
-    return dx <= distance && dy <= distance;
+static uint8_t qix_8x8_sprites_overlap(uint8_t ax, uint8_t ay,
+    uint8_t bx, uint8_t by)
+{
+    return qix_boxes_overlap((int16_t)ax - 8, (int16_t)ay - 16,
+        (int16_t)ax - 1, (int16_t)ay - 9, (int16_t)bx - 8,
+        (int16_t)by - 16, (int16_t)bx - 1, (int16_t)by - 9);
+}
+
+static uint8_t qix_player_enemy_overlap(const qix_sprite_t *player,
+    const qix_enemy_t *enemy)
+{
+    if (!player || !enemy)
+        return 0u;
+    return qix_boxes_overlap((int16_t)player->x - 8,
+        (int16_t)player->y - 16, (int16_t)player->x - 1,
+        (int16_t)player->y - 9, (int16_t)enemy->x - 12,
+        (int16_t)enemy->y - 20, (int16_t)enemy->x + 3,
+        (int16_t)enemy->y - 5);
 }
 
 static void qix_check_hazards(qix_state_t *state)
@@ -257,14 +276,14 @@ static void qix_check_hazards(qix_state_t *state)
     uint8_t enemy_cell = state->board[qix_board_index(qix_enemy_grid_x(state),
         qix_enemy_grid_y(state))];
 
-    if (qix_sprite_near(player->x, player->y, state->enemy.x, state->enemy.y,
-        7u)) {
+    if (qix_player_enemy_overlap(player, &state->enemy)) {
         qix_player_die(state);
         return;
     }
     for (uint8_t i = 0u; i < state->sparx_count; i++) {
         sparx = &state->sprites[(uint8_t)(QIX_SPARX_FIRST_INDEX + i)];
-        if (qix_sprite_near(player->x, player->y, sparx->x, sparx->y, 5u)) {
+        if (qix_8x8_sprites_overlap(player->x, player->y, sparx->x,
+            sparx->y)) {
             qix_player_die(state);
             return;
         }

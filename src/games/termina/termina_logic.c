@@ -70,6 +70,10 @@ static void termina_sub_hp(uint8_t *value, uint8_t damage)
 static void termina_add_capped_u8(uint8_t *value, uint8_t amount,
     uint8_t maximum)
 {
+    if (*value >= maximum) {
+        *value = maximum;
+        return;
+    }
     if ((uint8_t)(maximum - *value) < amount)
         *value = maximum;
     else

@@ -14,9 +14,11 @@
 #define TERMINA_MENU_DATA_H_
 
 #include <stdint.h>
+#include "render.h"
 
 /** @brief First VRAM tile index used by the Termina menu background. */
-#define TERMINA_MENU_BG_TILE_START ((uint8_t)39u)
+#define TERMINA_MENU_BG_TILE_START \
+    ((uint8_t)(CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_COUNT))
 /** @brief Number of generated background tiles. */
 #define TERMINA_MENU_BG_TILE_COUNT ((uint8_t)208u)
 /** @brief Width of the Termina menu tile map in tiles. */
