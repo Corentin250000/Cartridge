@@ -147,7 +147,7 @@ void persona_menu_scene_ctor(persona_menu_state_t *state)
     state->save_data_exists = memory_save_exists(PERSONA_GAME_NAME);
     state->selected_option = state->save_data_exists ? 0 : 1;
     g_options_drawn = false;
-    wait_vbl_done();
+    vsync();
     DISPLAY_OFF;
     BGP_REG = 0xE4;
     set_bkg_data(0, 1, g_white_bg_tile);
@@ -157,7 +157,7 @@ void persona_menu_scene_ctor(persona_menu_state_t *state)
     set_bkg_tiles(0, 0, PERSONA_MENU_BG_WIDTH, PERSONA_MENU_BG_HEIGHT,
         g_persona_menu_bg_map);
     SHOW_BKG;
-    wait_vbl_done();
+    vsync();
     DISPLAY_ON;
 }
 

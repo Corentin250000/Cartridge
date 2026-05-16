@@ -15,13 +15,14 @@
 #include "termina_game.h"
 #include "render.h"
 #include "memory.h"
+#include "assets.h"
 
 #define TERMINA_ENEMY_START_X ((uint8_t)112u)
 #define TERMINA_ENEMY_START_Y ((uint8_t)24u)
 #define TERMINA_PLAYER_START_X ((uint8_t)16u)
 #define TERMINA_PLAYER_START_Y ((uint8_t)48u)
 #define TERMINA_PLAYER_TILE_START \
-    ((uint8_t)(CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_COUNT))
+    ((uint8_t)((CUSTOM_FONT_TILE_START + CUSTOM_FONT_TILE_COUNT + 1u) & 0xFEu))
 #define TERMINA_ENEMY_TILE_START \
     ((uint8_t)(TERMINA_PLAYER_TILE_START + TERMINA_ENEMY_TILE_COUNT))
 #define TERMINA_TEXT_WIDTH ((uint8_t)20u)
@@ -35,13 +36,6 @@
     ((uint8_t)(TERMINA_ENEMY_SPRITE_START + TERMINA_ENEMY_SPRITE_COUNT))
 #define TERMINA_ACTOR_TILE_COLS ((uint8_t)4u)
 #define TERMINA_ACTOR_TILE_PAIR_ROWS ((uint8_t)4u)
-
-static const unsigned char g_blank_bg_tile[] = {
-    0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00
-};
 
 static const uint8_t g_henry_tiles[TERMINA_ENEMY_TILE_COUNT * 16u] = {
     0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -644,9 +638,9 @@ static void termina_init_combat_video(termina_state_t *state)
     OBP0_REG = 0xE4;
     OBP1_REG = 0xE4;
     SPRITES_8x16;
-    wait_vbl_done();
+    vsync();
     DISPLAY_OFF;
-    set_bkg_data(0, 1, g_blank_bg_tile);
+    set_bkg_data(0, 1, ASSET_TILE_BLANK_BG);
     render_reload_custom_font(NULL);
     set_bkg_tiles(0, 0, 20, 18, g_blank_bg_map);
     termina_upload_actor_sprite_tiles(g_player_tiles, TERMINA_PLAYER_TILE_START);

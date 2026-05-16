@@ -12,6 +12,8 @@
 
 #include "qix_game.h"
 #include "app.h"
+#include "scene_manager.h"
+#include "qix_menu_scene.h"
 
 static void qix_scene_update(scene_t *scene, app_t *app)
 {
@@ -21,7 +23,12 @@ static void qix_scene_update(scene_t *scene, app_t *app)
         return;
     if (!state->initialized)
         qix_game_ctor(state);
-    qix_game_update(state, &app->input);
+    qix_game_update(state, &app->input, app);
+    if (state->menu_requested) {
+        state->menu_requested = false;
+        scene_manager_transition_to(&app->scenes, qix_menu_scene_create(),
+            &app->audio);
+    }
 }
 
 static void qix_scene_render(scene_t *scene, app_t *app)

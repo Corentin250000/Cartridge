@@ -7,7 +7,7 @@
 
 /**
  * @file memory.c
- * @brief MBC1 SRAM persistence implementation with save headers.
+ * @brief Cartridge SRAM persistence implementation with save headers.
  */
 
 #include "core/memory.h"
@@ -17,9 +17,8 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-// MBC1 SRAM is typically 8KB max (0x2000)
+// The save system uses the first external SRAM bank only.
 #define SRAM_SIZE_BYTES 0x2000
-// MBC1 --> we force BANK 0 only.
 #define SRAM_ENABLE()  ENABLE_RAM
 #define SRAM_DISABLE() DISABLE_RAM
 #define SRAM_BANK(x)   (void)(x)
@@ -37,9 +36,13 @@ static uint16_t memory_checksum(const uint8_t *data, uint16_t size)
 
 static uint8_t *memory_entry_base(const game_descriptor_t *game)
 {
+    uint32_t end = 0u;
+
     if (!game || game->save_capacity == 0)
         return NULL;
-    if (game->save_offset + SAVE_HEADER_SIZE + game->save_capacity > SRAM_SIZE_BYTES)
+    end = (uint32_t)game->save_offset + SAVE_HEADER_SIZE +
+        game->save_capacity;
+    if (end > SRAM_SIZE_BYTES)
         return NULL;
     return SRAM_BASE + game->save_offset;
 }
@@ -107,10 +110,6 @@ static const uint8_t *memory_find_load_base(const game_descriptor_t *game,
         return NULL;
     if (memory_validate_entry(base, game->save_capacity, max_size, out_size))
         return base;
-    if (game->save_offset != 0u &&
-        memory_validate_entry(SRAM_BASE, game->save_capacity, max_size,
-            out_size))
-        return SRAM_BASE;
     return NULL;
 }
 

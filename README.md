@@ -2,17 +2,19 @@
 
 ## Build
 
-The project builds three MBC1 Game Boy ROMs:
+The project builds one MBC5 Game Boy ROM with external SRAM saves and ROM
+banking:
 
 ```sh
 make
 ```
 
-Outputs:
+Output:
 
-- `Qix.gb`
-- `Persona.gb`
-- `Termina.gb`
+- `Cartridge.gb`
+
+The cartridge contains the shared menu plus Qix, Persona, and Termina. Runtime
+bank switching loads only the selected game bank while that game is active.
 
 ## Documentation
 

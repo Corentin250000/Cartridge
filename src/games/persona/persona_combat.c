@@ -72,24 +72,109 @@ static void persona_set_action_animation(battle_state_t *battle, bool is_enemy_a
     }
 }
 
-static spell_id_t persona_enemy_choose_spell(const battle_entity_t *enemy)
+static void persona_set_self_animation(battle_state_t *battle, bool is_enemy_action)
+{
+    if (!battle)
+        return;
+    battle->anim_timer = PERSONA_ATTACK_ANIM_FRAMES;
+    battle->action_is_enemy = is_enemy_action;
+    if (is_enemy_action) {
+        battle->enemy_anim = ATTACK_ANIM_CHARGE;
+        battle->player_anim = ATTACK_ANIM_NONE;
+    } else {
+        battle->player_anim = ATTACK_ANIM_CHARGE;
+        battle->enemy_anim = ATTACK_ANIM_NONE;
+    }
+}
+
+static void persona_restore_hp(battle_entity_t *target, uint8_t amount)
+{
+    uint16_t hp = 0u;
+
+    if (!target)
+        return;
+    hp = (uint16_t)target->hp + amount;
+    if (hp > target->max_hp)
+        hp = target->max_hp;
+    target->hp = (uint8_t)hp;
+}
+
+static uint8_t persona_player_heal_power(uint8_t power)
+{
+    uint16_t amount = (uint16_t)power + (uint16_t)(power >> 1u);
+
+    if (amount > 255u)
+        return 255u;
+    return (uint8_t)amount;
+}
+
+static uint8_t persona_enemy_heal_power(uint8_t power)
+{
+    uint8_t amount = (uint8_t)(power >> 1u);
+
+    if (amount == 0u)
+        return 1u;
+    return amount;
+}
+
+static bool persona_spell_available(const battle_entity_t *caster,
+    spell_id_t spell)
+{
+    if (!caster || spell <= SPELL_NONE || spell >= SPELL_COUNT)
+        return false;
+    return g_spells[spell].cost <= caster->sp;
+}
+
+static bool persona_spell_is_heal(spell_id_t spell)
+{
+    if (spell <= SPELL_NONE || spell >= SPELL_COUNT)
+        return false;
+    return g_spells[spell].heals;
+}
+
+static spell_id_t persona_enemy_choose_heal(const battle_entity_t *enemy)
 {
     const persona_def_t *def = NULL;
-    spell_id_t candidates[PERSONA_SPELL_SLOT_COUNT];
-    uint8_t count = 0u;
 
-    if (!enemy)
-        return SPELL_PHYS;
+    if (!enemy || enemy->hp > (uint8_t)(enemy->max_hp / 3u))
+        return SPELL_NONE;
     def = &g_personas[enemy->persona_idx];
     for (uint8_t i = 0u; i < PERSONA_SPELL_SLOT_COUNT; i++) {
         spell_id_t spell = def->spells[i];
 
-        if (spell == SPELL_NONE || spell >= SPELL_COUNT)
+        if (persona_spell_is_heal(spell) && persona_spell_available(enemy, spell))
+            return spell;
+    }
+    return SPELL_NONE;
+}
+
+static spell_id_t persona_enemy_choose_spell(const battle_entity_t *enemy,
+    const battle_entity_t *player)
+{
+    const persona_def_t *def = NULL;
+    spell_id_t candidates[PERSONA_SPELL_SLOT_COUNT];
+    spell_id_t weak_candidates[PERSONA_SPELL_SLOT_COUNT];
+    uint8_t count = 0u;
+    uint8_t weak_count = 0u;
+    spell_id_t heal = SPELL_NONE;
+
+    if (!enemy)
+        return SPELL_PHYS;
+    heal = persona_enemy_choose_heal(enemy);
+    if (heal != SPELL_NONE)
+        return heal;
+    def = &g_personas[enemy->persona_idx];
+    for (uint8_t i = 0u; i < PERSONA_SPELL_SLOT_COUNT; i++) {
+        spell_id_t spell = def->spells[i];
+
+        if (!persona_spell_available(enemy, spell) || persona_spell_is_heal(spell))
             continue;
-        if (g_spells[spell].cost > enemy->sp)
-            continue;
+        if (player && persona_affinity_for_spell(player->persona_idx, spell) < 0)
+            weak_candidates[weak_count++] = spell;
         candidates[count++] = spell;
     }
+    if (weak_count != 0u)
+        return weak_candidates[gb_rand_range(0u, (unsigned int)(weak_count - 1u))];
     if (count == 0u)
         return SPELL_PHYS;
     return candidates[gb_rand_range(0u, (unsigned int)(count - 1u))];
@@ -147,6 +232,16 @@ void persona_player_spell(battle_state_t *battle, persona_state_t *state)
         return;
     battle->player.sp = (uint8_t)(battle->player.sp - g_spells[spell].cost);
     audio_play_sound(g_attack_sound);
+    if (g_spells[spell].heals) {
+        persona_restore_hp(&battle->player,
+            persona_player_heal_power(g_spells[spell].power));
+        persona_set_self_animation(battle, false);
+        persona_reset_affinity_feedback(battle);
+        persona_set_message(state, "YOU", g_spells[spell].name);
+        battle->in_spell_menu = false;
+        persona_queue_enemy_turn(battle);
+        return;
+    }
     affinity = persona_affinity_for_spell(battle->enemy.persona_idx, spell);
     damage = persona_damage_for_spell(battle->enemy.persona_idx, spell, false);
     apply_damage(&battle->enemy, damage);
@@ -194,12 +289,6 @@ void persona_switch_current(battle_state_t *battle, persona_state_t *state)
     if ((state->data.unlocked_personas & (uint16_t)(1u << idx)) == 0u)
         return;
     battle->player.persona_idx = idx;
-    battle->player.max_hp = g_personas[idx].max_hp;
-    battle->player.max_sp = g_personas[idx].max_sp;
-    if (battle->player.hp > battle->player.max_hp)
-        battle->player.hp = battle->player.max_hp;
-    if (battle->player.sp > battle->player.max_sp)
-        battle->player.sp = battle->player.max_sp;
     state->data.equipped_persona_idx = idx;
     battle->in_persona_menu = false;
     battle->menu_idx = 1u;
@@ -212,10 +301,22 @@ void persona_enemy_turn(persona_state_t *state)
     uint8_t damage = 0;
     int8_t affinity = 0;
 
-    spell = persona_enemy_choose_spell(&battle->enemy);
+    spell = persona_enemy_choose_spell(&battle->enemy, &battle->player);
     if (g_spells[spell].cost <= battle->enemy.sp)
         battle->enemy.sp = (uint8_t)(battle->enemy.sp - g_spells[spell].cost);
     audio_play_sound(g_attack_sound);
+    if (g_spells[spell].heals) {
+        persona_restore_hp(&battle->enemy,
+            persona_enemy_heal_power(g_spells[spell].power));
+        persona_set_self_animation(battle, true);
+        persona_reset_affinity_feedback(battle);
+        persona_set_message(state, "FOE", g_spells[spell].name);
+        battle->turn_delay_timer = PERSONA_TURN_DELAY_FRAMES;
+        battle->enemy_turn_pending = false;
+        battle->guarding = false;
+        battle->player_turn = true;
+        return;
+    }
     affinity = persona_affinity_for_spell(battle->player.persona_idx, spell);
     damage = persona_damage_for_spell(battle->player.persona_idx, spell, battle->guarding);
     apply_damage(&battle->player, damage);

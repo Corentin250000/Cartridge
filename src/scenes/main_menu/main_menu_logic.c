@@ -14,6 +14,7 @@
 #include "app.h"
 #include "scene_manager.h"
 #include "game.h"
+#include <gb/gb.h>
 
 #define MAIN_MENU_MUSIC_LENGTH ((uint8_t)32u)
 
@@ -82,7 +83,8 @@ void main_menu_scene_update(main_menu_state_t *state, input_t *input, app_t *app
     if (input_pressed(input, J_A) || input_pressed(input, J_START)) {
         selected_game = game_registry_get((size_t)state->selected_option);
         if (selected_game && selected_game->create_scene)
-            scene_manager_transition_to(&app->scenes,
-                selected_game->create_scene(), &app->audio);
+            scene_manager_transition_to_factory_bank(&app->scenes,
+                selected_game->create_scene, selected_game->scene_bank,
+                &app->audio);
     }
 }

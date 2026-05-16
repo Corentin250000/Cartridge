@@ -103,6 +103,14 @@ typedef enum {
     ELEM_FIRE = 1,
     /** @brief Ice spells. */
     ELEM_ICE = 2,
+    /** @brief Electric spells. */
+    ELEM_ELEC = 3,
+    /** @brief Wind spells. */
+    ELEM_WIND = 4,
+    /** @brief Light spells. */
+    ELEM_LIGHT = 5,
+    /** @brief Dark spells. */
+    ELEM_DARK = 6,
     /** @brief Number of element entries. */
     ELEM_COUNT
 } element_t;
@@ -117,6 +125,18 @@ typedef enum {
     SPELL_AGI,
     /** @brief Ice spell. */
     SPELL_BUFU,
+    /** @brief Electric spell. */
+    SPELL_ZIO,
+    /** @brief Wind spell. */
+    SPELL_GARU,
+    /** @brief Light damage spell. */
+    SPELL_HAMA,
+    /** @brief Dark damage spell. */
+    SPELL_MUDO,
+    /** @brief Single-target heal spell. */
+    SPELL_DIA,
+    /** @brief Stronger heal spell. */
+    SPELL_MEDIA,
     /** @brief Number of spell entries. */
     SPELL_COUNT
 } spell_id_t;
@@ -133,6 +153,8 @@ typedef struct {
     uint8_t cost;
     /** @brief Base damage or healing power. */
     uint8_t power;
+    /** @brief True when the spell restores HP instead of dealing damage. */
+    bool heals;
 } spell_t;
 
 /** @brief Static Persona definition. */
@@ -350,6 +372,8 @@ void persona_game_update(persona_state_t *state, input_t *input);
 void persona_game_render(persona_state_t *state);
 /** @brief Initialize Persona save data with default progression. */
 void persona_init_data(persona_state_t *state);
+/** @brief Clamp loaded Persona save bytes to valid gameplay ranges. */
+void persona_sanitize_data(persona_state_t *state);
 /** @brief Start a battle using the current fight index. */
 void persona_start_fight(persona_state_t *state, battle_state_t *battle);
 /** @brief Apply fight completion rewards to persistent state. */

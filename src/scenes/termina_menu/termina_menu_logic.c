@@ -14,6 +14,7 @@
 #include "main_menu_scene.h"
 #include "memory.h"
 #include "scene_manager.h"
+#include "banks.h"
 
 static void termina_menu_move_cursor(termina_menu_state_t *state,
     input_t *input)
@@ -46,8 +47,8 @@ static void termina_menu_choose_option(termina_menu_state_t *state,
     }
     if (state->selected_option == TERMINA_MENU_LEAVE) {
         state->quit_requested = true;
-        scene_manager_transition_to(&app->scenes, main_menu_scene_create(),
-            &app->audio);
+        scene_manager_transition_to_bank(&app->scenes,
+            main_menu_scene_create(), MAIN_ROM_BANK, &app->audio);
     }
 }
 

@@ -29,7 +29,7 @@ yet have hand-written Doxygen comments.
 - `src/core/scene_manager.c`: scene lifecycle and transitions.
 - `src/games/game_registry.c`: cartridge-filtered game registry and SRAM slot
   metadata.
-- `src/core/memory.c`: MBC1 SRAM save/load helpers.
+- `src/core/memory.c`: cartridge SRAM save/load helpers.
 
 ## Game Modules
 

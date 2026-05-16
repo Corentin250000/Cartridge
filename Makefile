@@ -6,7 +6,7 @@
 ##
 
 GBDK_HOME ?= /opt/gbdk
-LCC ?= $(GBDK_HOME)/bin/lcc
+LCC       ?= $(GBDK_HOME)/bin/lcc
 
 ifeq ($(wildcard $(LCC)),)
 LCC := $(shell command -v lcc 2>/dev/null)
@@ -16,9 +16,23 @@ ifeq ($(strip $(LCC)),)
 $(error Could not find GBDK lcc. Install GBDK-2020 or set GBDK_HOME/LCC)
 endif
 
-ROMS = Qix.gb Persona.gb Termina.gb
+NAME    = Cartridge.gb
+OBJ_DIR = build/obj/cartridge
 
-COMMON_SRC = \
+CFLAGS  = -Iinclude \
+          -Iinclude/core \
+          -Iinclude/games \
+          -Iinclude/scenes \
+          -Iinclude/utils \
+          -I$(GBDK_HOME)/include
+
+LDFLAGS = -Wm-yt0x1B -Wm-yo8 -Wm-ya1
+
+DEFINES = -DCARTRIDGE_QIX \
+          -DCARTRIDGE_PERSONA \
+          -DCARTRIDGE_TERMINA
+
+BANK0_SRC = \
 	src/scenes/main_menu/main_menu_scene.c \
 	src/scenes/main_menu/main_menu_logic.c \
 	src/scenes/main_menu/main_menu_render.c \
@@ -29,19 +43,28 @@ COMMON_SRC = \
 	src/core/audio.c \
 	src/core/app.c \
 	src/utils/gb_random.c \
+	src/utils/config.c \
 	src/utils/assets.c \
 	src/main.c \
 	src/games/game_registry.c
 
-QIX_SRC = \
+BANK1_SRC = \
 	src/scenes/qix_menu/qix_menu_scene.c \
 	src/scenes/qix_menu/qix_menu_logic.c \
 	src/scenes/qix_menu/qix_menu_render.c \
 	src/games/qix/qix_game.c \
+	src/games/qix/qix_board.c \
+	src/games/qix/qix_save.c \
+	src/games/qix/qix_music.c \
+	src/games/qix/qix_render_assets.c \
+	src/games/qix/qix_render_board.c \
+	src/games/qix/qix_render_enemy.c \
+	src/games/qix/qix_render_hud.c \
 	src/games/qix/qix_render.c \
+	src/games/qix/qix_enemy.c \
 	src/games/qix/qix_logic.c
 
-PERSONA_SRC = \
+BANK2_SRC = \
 	src/scenes/persona_menu/persona_menu_scene.c \
 	src/scenes/persona_menu/persona_menu_render.c \
 	src/scenes/persona_menu/persona_menu_logic.c \
@@ -56,7 +79,7 @@ PERSONA_SRC = \
 	src/games/persona/persona_sprite.c \
 	src/games/persona/persona_combat.c
 
-TERMINA_SRC = \
+BANK3_SRC = \
 	src/scenes/termina_menu/termina_menu_scene.c \
 	src/scenes/termina_menu/termina_menu_logic.c \
 	src/scenes/termina_menu/termina_menu_render.c \
@@ -65,31 +88,40 @@ TERMINA_SRC = \
 	src/games/termina/termina_render.c \
 	src/games/termina/termina_game.c
 
-CFLAGS = -Iinclude -Iinclude/core -Iinclude/games -Iinclude/scenes -Iinclude/utils -I$(GBDK_HOME)/include
-LDFLAGS = -Wm-yt3 -Wm-yo8 -Wm-ya1
+BANK0_OBJ = $(BANK0_SRC:%.c=$(OBJ_DIR)/bank0/%.o)
+BANK1_OBJ = $(BANK1_SRC:%.c=$(OBJ_DIR)/bank1/%.o)
+BANK2_OBJ = $(BANK2_SRC:%.c=$(OBJ_DIR)/bank2/%.o)
+BANK3_OBJ = $(BANK3_SRC:%.c=$(OBJ_DIR)/bank3/%.o)
 
-all: $(ROMS)
+OBJS = $(BANK0_OBJ) $(BANK1_OBJ) $(BANK2_OBJ) $(BANK3_OBJ)
 
-Qix.gb: $(COMMON_SRC) $(QIX_SRC)
-	$(LCC) $(CFLAGS) -DCARTRIDGE_QIX $(LDFLAGS) -o $@ $(COMMON_SRC) $(QIX_SRC)
+all: $(NAME)
 
-Persona.gb: $(COMMON_SRC) $(PERSONA_SRC)
-	$(LCC) $(CFLAGS) -DCARTRIDGE_PERSONA $(LDFLAGS) -o $@ $(COMMON_SRC) $(PERSONA_SRC)
+$(NAME): $(OBJS)
+	$(LCC) $(CFLAGS) $(LDFLAGS) -o $@ $^
 
-Termina.gb: $(COMMON_SRC) $(TERMINA_SRC)
-	$(LCC) $(CFLAGS) -DCARTRIDGE_TERMINA $(LDFLAGS) -o $@ $(COMMON_SRC) $(TERMINA_SRC)
+$(OBJ_DIR)/bank0/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(LCC) $(CFLAGS) $(DEFINES) -c -o $@ $<
+
+$(OBJ_DIR)/bank1/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(LCC) $(CFLAGS) $(DEFINES) -Wf-bo1 -c -o $@ $<
+
+$(OBJ_DIR)/bank2/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(LCC) $(CFLAGS) $(DEFINES) -Wf-bo2 -c -o $@ $<
+
+$(OBJ_DIR)/bank3/%.o: %.c
+	@mkdir -p $(dir $@)
+	$(LCC) $(CFLAGS) $(DEFINES) -Wf-bo3 -c -o $@ $<
 
 clean:
-	find src -name '*.o' -type f -delete
-	rm -f *.lst
-	rm -f *.map
-	rm -f *.noi
-	rm -f *.sym
-	rm -f *.ihx
+	$(RM) -r build
+	$(RM) *.lst *.map *.noi *.sym *.ihx
 
 fclean: clean
-	rm -f $(ROMS)
-	rm -f Cartridge.gb
+	$(RM) $(NAME)
 
 re: fclean all
 
@@ -99,4 +131,4 @@ doc:
 doxygen:
 	doxygen Doxyfile
 
-.PHONY: all clean fclean re doc doxygen Qix.gb Persona.gb Termina.gb
+.PHONY: all clean fclean re doc doxygen

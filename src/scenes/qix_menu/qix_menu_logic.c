@@ -14,6 +14,7 @@
 #include "qix_game.h"
 #include "main_menu_scene.h"
 #include "app.h"
+#include "banks.h"
 
 static void qix_menu_tag_input(qix_menu_state_t *state, input_t *input)
 {
@@ -56,7 +57,8 @@ static void qix_menu_options_input(qix_menu_state_t *state, input_t *input, app_
             scene_manager_transition_to(&app->scenes, qix_game_create(), &app->audio);
         }
         if (state->selected_option == 1u) {
-            scene_manager_transition_to(&app->scenes, main_menu_scene_create(), &app->audio);
+            scene_manager_transition_to_bank(&app->scenes,
+                main_menu_scene_create(), MAIN_ROM_BANK, &app->audio);
         }
     }
     if (input_pressed(input, J_B)) {

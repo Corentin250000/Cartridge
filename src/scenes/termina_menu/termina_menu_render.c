@@ -17,19 +17,12 @@
 #include "memory.h"
 #include "render.h"
 
-#define TERMINA_MENU_COLON_TILE ((uint8_t)247u)
+#define TERMINA_MENU_GENERATED_TILE_START ((uint8_t)39u)
 
 static const unsigned char g_blank_bg_tile[] = {
     0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00,
     0x00, 0x00, 0x00, 0x00,
-    0x00, 0x00, 0x00, 0x00
-};
-
-static const unsigned char g_colon_tile[] = {
-    0x00, 0x00, 0x18, 0x18,
-    0x18, 0x18, 0x00, 0x00,
-    0x18, 0x18, 0x18, 0x18,
     0x00, 0x00, 0x00, 0x00
 };
 
@@ -167,10 +160,8 @@ static void termina_menu_save_cache(termina_menu_state_t *state,
 
 static void termina_menu_draw_edit_prompt(uint8_t row)
 {
-    uint8_t tile = TERMINA_MENU_COLON_TILE;
-
     render_draw_text(11u, row, "B");
-    set_bkg_tiles(12u, row, 1u, 1u, &tile);
+    render_draw_text(12u, row, ":");
     render_draw_text(13u, row, " EDIT");
 }
 
@@ -284,21 +275,28 @@ void termina_menu_scene_dtor(termina_menu_state_t *state)
 
 void termina_menu_scene_render(termina_menu_state_t *state)
 {
+    static uint8_t adjusted_map[TERMINA_MENU_BG_MAP_WIDTH *
+        TERMINA_MENU_BG_MAP_HEIGHT];
+
     if (!state || !state->initialized)
         return;
     if (!g_video_ready) {
+        for (uint16_t i = 0u; i < (TERMINA_MENU_BG_MAP_WIDTH *
+            TERMINA_MENU_BG_MAP_HEIGHT); i++) {
+            adjusted_map[i] = (uint8_t)(g_termina_menu_bg_map[i] -
+                TERMINA_MENU_GENERATED_TILE_START + TERMINA_MENU_BG_TILE_START);
+        }
         BGP_REG = 0xE4;
         OBP0_REG = 0xE4;
         OBP1_REG = 0xE4;
-        wait_vbl_done();
+        vsync();
         DISPLAY_OFF;
         set_bkg_data(0u, 1u, g_blank_bg_tile);
         render_reload_custom_font(NULL);
         set_bkg_data(TERMINA_MENU_BG_TILE_START, TERMINA_MENU_BG_TILE_COUNT,
             g_termina_menu_bg_tiles);
-        set_bkg_data(TERMINA_MENU_COLON_TILE, 1u, g_colon_tile);
         set_bkg_tiles(0u, 0u, TERMINA_MENU_BG_MAP_WIDTH,
-            TERMINA_MENU_BG_MAP_HEIGHT, g_termina_menu_bg_map);
+            TERMINA_MENU_BG_MAP_HEIGHT, adjusted_map);
         DISPLAY_ON;
         SHOW_BKG;
         HIDE_SPRITES;

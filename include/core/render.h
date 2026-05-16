@@ -23,8 +23,9 @@
 #define CUSTOM_FONT_TILE_SPACE 0u
 /** @brief Tile offset for the menu arrow glyph. */
 #define CUSTOM_FONT_TILE_ARROW 1u
+#define CUSTOM_FONT_TILE_PERCENT 2u
 /** @brief First tile offset for digit glyphs. */
-#define CUSTOM_FONT_TILE_DIGIT_START 2u
+#define CUSTOM_FONT_TILE_DIGIT_START 3u
 /** @brief First tile offset for uppercase alphabet glyphs. */
 #define CUSTOM_FONT_TILE_ALPHA_START (CUSTOM_FONT_TILE_DIGIT_START + 10u)
 #define CUSTOM_FONT_TILE_COLON (CUSTOM_FONT_TILE_ALPHA_START + 26u)

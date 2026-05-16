@@ -256,10 +256,13 @@ static void qix_menu_render_leaderboard(const qix_menu_state_t *state)
     for (int i = 0; i < QIX_LEADERBOARD_ENTRY_COUNT; i++) {
         if (sorted_leaderboard[i].score == 0)
             continue;
-        score_str[0] = '0' + (sorted_leaderboard[i].score / 1000) % 10;
-        score_str[1] = '0' + (sorted_leaderboard[i].score / 100) % 10;
-        score_str[2] = '0' + (sorted_leaderboard[i].score / 10) % 10;
-        score_str[3] = '0' + sorted_leaderboard[i].score % 10;
+        score_str[0] = '0' + (sorted_leaderboard[i].score / 10000u) % 10u;
+        score_str[1] = '0' + (sorted_leaderboard[i].score / 1000u) % 10u;
+        score_str[2] = '0' + (sorted_leaderboard[i].score / 100u) % 10u;
+        score_str[3] = '0' + (sorted_leaderboard[i].score / 10u) % 10u;
+        score_str[4] = '0' + sorted_leaderboard[i].score % 10u;
+        score_str[5] = ' ';
+        score_str[6] = '\0';
         render_draw_text(2, 8 + i, score_str);
         tag_str[3] = sorted_leaderboard[i].tag[0];
         tag_str[4] = sorted_leaderboard[i].tag[1];
@@ -312,7 +315,7 @@ void qix_menu_scene_ctor(qix_menu_state_t *state)
     g_options_drawn = false;
     for (uint16_t i = 0u; i < (QIX_MENU_BG_WIDTH * QIX_MENU_BG_HEIGHT); i++)
         adjusted_map[i] = (uint8_t)(g_qix_menu_bg_map[i] + QIX_MENU_BG_TILE_START);
-    wait_vbl_done();
+    vsync();
     DISPLAY_OFF;
     BGP_REG = 0xE4;
     set_bkg_data(QIX_MENU_BG_TILE_START, QIX_MENU_BG_TILE_COUNT,
@@ -320,7 +323,7 @@ void qix_menu_scene_ctor(qix_menu_state_t *state)
     set_bkg_tiles(0, 0, QIX_MENU_BG_WIDTH, QIX_MENU_BG_HEIGHT,
         adjusted_map);
     SHOW_BKG;
-    wait_vbl_done();
+    vsync();
     DISPLAY_ON;
 }
 

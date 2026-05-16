@@ -7,7 +7,7 @@
 
 /**
  * @file memory.h
- * @brief MBC1 external SRAM save/load API.
+ * @brief External cartridge SRAM save/load API.
  *
  * Save payloads are wrapped in a small header containing a magic value,
  * version, payload size, and checksum. Game names are resolved through the game

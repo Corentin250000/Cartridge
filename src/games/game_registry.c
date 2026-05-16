@@ -18,20 +18,24 @@
 #include "persona_menu_scene.h"
 #include "persona_game.h"
 #include "core/memory.h"
+#include "banks.h"
 
 static const game_descriptor_t g_games[] = {
 #if defined(CARTRIDGE_QIX)
     {QIX_GAME_NAME, qix_menu_scene_create,
+        QIX_ROM_BANK,
         0u,
         QIX_SIZE},
 #endif
 #if defined(CARTRIDGE_PERSONA)
     {PERSONA_GAME_NAME, persona_menu_scene_create,
+        PERSONA_ROM_BANK,
         SLOT_SIZE(QIX_SIZE),
         PERSONA_SIZE},
 #endif
 #if defined(CARTRIDGE_TERMINA)
     {TERMINA_GAME_NAME, termina_menu_scene_create,
+        TERMINA_ROM_BANK,
         SLOT_SIZE(QIX_SIZE) + SLOT_SIZE(PERSONA_SIZE),
         TERMINA_SIZE},
 #endif

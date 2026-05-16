@@ -17,6 +17,7 @@
 #include "render.h"
 #include "main_menu_scene.h"
 #include "gb_random.h"
+#include "banks.h"
 
 int main(void)
 {
@@ -25,7 +26,8 @@ int main(void)
     if (!app_ctor(&app))
         return 84;
     gb_srand_from_hw();
-    scene_manager_set(&app.scenes, main_menu_scene_create());
+    scene_manager_set_bank(&app.scenes, main_menu_scene_create(),
+        MAIN_ROM_BANK);
     while (app.running) {
         input_poll(&app.input);
         scene_manager_update(&app.scenes, &app);

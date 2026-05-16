@@ -25,9 +25,10 @@ Before creating files, align with the real runtime flow:
 - `scene->dtor(scene)` when leaving the scene
 4. The main menu reads games from `game_registry` and transitions to the selected game scene when `A` is pressed.
 
-The project builds one ROM per cartridge target. The registry is filtered by
-compile-time defines, so your game must be registered and assigned to a
-cartridge build target before it appears in that ROM's menu.
+The project builds one cartridge, `Cartridge.gb`. The registry is filtered by
+compile-time defines, and every game must also be assigned to a ROM bank. The
+main menu remains in bank 0; the selected game bank is loaded only while that
+game's scene callbacks are running.
 
 ## 2. Choose Your Integration Pattern
 
@@ -99,16 +100,34 @@ Gameplay rules and input-driven state mutations.
 - `pong_render.c`  
 GBDK video setup in ctor, per-frame visual updates in render, cleanup in dtor.
 
-Add the new source files to the appropriate source list in `Makefile`.
+Add the new source files to a dedicated source list in `Makefile`.
 
 Current build groups:
-- `COMMON_SRC` for shared engine code.
-- `QIX_SRC` for `Qix.gb`.
-- `PERSONA_SRC` for `Persona.gb`.
-- `TERMINA_SRC` for `Termina.gb`.
+- `BANK0_SRC` for shared engine code in fixed ROM bank 0.
+- `BANK1_SRC` for Qix code placed in ROM bank 1.
+- `BANK2_SRC` for Persona code placed in ROM bank 2.
+- `BANK3_SRC` for Termina code placed in ROM bank 3.
 
-For a fourth cartridge, add a new `<GAME>_SRC` group, a new ROM target, and a
-new cartridge define such as `CARTRIDGE_PONG`.
+For a fourth game, add a new bank source list, add its object list to
+`OBJS`, define a new bank in `include/games/banks.h`, and add a
+matching compile rule with `-Wf-bo4`.
+
+Example:
+
+```make
+BANK4_SRC = \
+    src/scenes/pong_menu/pong_menu_scene.c \
+    src/scenes/pong_menu/pong_menu_logic.c \
+    src/scenes/pong_menu/pong_menu_render.c \
+    src/games/pong/pong_game.c \
+    src/games/pong/pong_logic.c \
+    src/games/pong/pong_render.c
+
+BANK4_OBJ = $(BANK4_SRC:%.c=$(OBJ_DIR)/bank4/%.o)
+OBJS = $(BANK0_OBJ) $(BANK1_OBJ) $(BANK2_OBJ) $(BANK3_OBJ) $(BANK4_OBJ)
+```
+
+Then add a `bank4` compile rule that uses `-Wf-bo4`.
 
 ## 5. Implement The Scene Wrapper (`pong_game.c`)
 
@@ -211,9 +230,26 @@ Typical pattern:
 
 If your game needs a “back to menu” action:
 - set a state flag in update
-- perform `scene_manager_transition_to(...)` from the scene wrapper (`pong_game.c`) where `app_t` is available
+- perform the scene transition from the scene wrapper (`pong_game.c`) where
+  `app_t` is available
+- if the target is the cartridge main menu, use
+  `scene_manager_transition_to_bank(..., MAIN_ROM_BANK, ...)`
 
-## 8. Register The Game In `game_registry`
+## 8. Assign A ROM Bank
+
+Edit `include/games/banks.h`.
+
+Add one constant for the new game:
+
+```c
+#define PONG_ROM_BANK ((uint8_t)4u)
+```
+
+The number must match the Makefile's `-Wf-boN` assignment. If the constant says
+bank 4 but the Makefile puts the files into bank 5, the main menu will switch
+to the wrong bank before calling the scene factory.
+
+## 9. Register The Game In `game_registry`
 
 Edit `src/games/game_registry.c`.
 
@@ -221,6 +257,7 @@ Edit `src/games/game_registry.c`.
 
 ```c
 #include "pong_game.h"
+#include "banks.h"
 ```
 
 2. Add a cartridge-gated entry in `g_games`.
@@ -234,21 +271,69 @@ So the next safe offset is:
 
 `SLOT_SIZE(QIX_SIZE) + SLOT_SIZE(PERSONA_SIZE) + SLOT_SIZE(TERMINA_SIZE)`
 
-Wrap the new entry in the matching cartridge define:
+Wrap the new entry in the matching cartridge define and include the scene bank:
 
 ```c
 #if defined(CARTRIDGE_PONG)
-    {PONG_GAME_NAME, pong_game_create,
+    {PONG_GAME_NAME, pong_game_create, PONG_ROM_BANK,
         SLOT_SIZE(QIX_SIZE) + SLOT_SIZE(PERSONA_SIZE) + SLOT_SIZE(TERMINA_SIZE),
         PONG_SIZE},
 #endif
 ```
 
-Main menu integration is automatic for the ROM target that defines
-`CARTRIDGE_PONG`, because `main_menu_scene` renders `game_registry_get()`
-entries.
+Main menu integration is automatic for the cartridge build because
+`main_menu_scene` renders `game_registry_get()` entries. The main menu will
+switch to `PONG_ROM_BANK` before calling `pong_game_create`.
 
-## 9. Add Save Support (Optional But Recommended)
+## 10. Add The Build Define And Bank Rule
+
+Edit `Makefile`.
+
+Add the game define to `DEFINES`:
+
+```make
+DEFINES = -DCARTRIDGE_QIX -DCARTRIDGE_PERSONA \
+    -DCARTRIDGE_TERMINA -DCARTRIDGE_PONG
+```
+
+Add the object list and compile rule:
+
+```make
+BANK4_OBJ = $(BANK4_SRC:%.c=$(OBJ_DIR)/bank4/%.o)
+
+$(OBJ_DIR)/bank4/%.o: %.c
+    mkdir -p $(dir $@)
+    $(LCC) $(CFLAGS) $(DEFINES) -Wf-bo4 -c -o $@ $<
+```
+
+This is the compile-time side of memory banking. The runtime side is the
+`PONG_ROM_BANK` value stored in the registry.
+
+## 11. Handle Cross-Bank Transitions
+
+Inside a game bank, normal scene transitions are fine:
+
+```c
+scene_manager_transition_to(&app->scenes, pong_game_create(), &app->audio);
+```
+
+Use that only when both scenes live in the same bank, for example Pong menu to
+Pong game.
+
+When returning to the cartridge main menu, explicitly transition to bank 0:
+
+```c
+#include "banks.h"
+#include "main_menu_scene.h"
+
+scene_manager_transition_to_bank(&app->scenes,
+    main_menu_scene_create(), MAIN_ROM_BANK, &app->audio);
+```
+
+This is required because the Pong menu runs while Pong's bank is mapped, but
+`main_menu_scene_create` lives in bank 0.
+
+## 12. Add Save Support (Optional But Recommended)
 
 If you persist data:
 
@@ -271,7 +356,7 @@ Important constraints from `core/memory.c`:
 - each slot also consumes a 10-byte header (`SAVE_HEADER_SIZE`)
 - slot must stay inside SRAM (`0x2000` bytes total)
 
-## 10. Build And Validate
+## 13. Build And Validate
 
 Build:
 
@@ -279,33 +364,34 @@ Build:
 make
 ```
 
-This builds all cartridge ROMs. To build one:
-
-```sh
-make Termina.gb
-```
+This builds `Cartridge.gb`.
 
 Validation checklist:
 
-1. Game appears in the main menu for the intended cartridge ROM.
+1. Game appears in the main cartridge menu.
 2. `A` on the menu transitions to your scene.
 3. First entry calls ctor exactly once (`initialized` gate works).
 4. Re-entering the game after leaving does not keep stale sprites/tiles.
-5. If save is enabled:
+5. Returning to the main menu does not crash, which confirms the transition
+   uses `MAIN_ROM_BANK`.
+6. `make` prints no `Write from one bank spans into the next` warnings.
+7. If save is enabled:
 - write succeeds
 - load succeeds
 - corrupted/absent save fails safely
 - reset clears slot as expected
 
-## 11. Full File Checklist
+## 14. Full File Checklist
 
 Mandatory (Pattern A):
 - `include/games/pong_game.h`
+- `include/games/banks.h` updated with `PONG_ROM_BANK`
 - `src/games/pong/pong_game.c`
 - `src/games/pong/pong_logic.c`
 - `src/games/pong/pong_render.c`
 - update `src/games/game_registry.c`
-- update `Makefile` with the new source group and ROM target
+- update `Makefile` with the new bank source list, cartridge define, object
+  list, and compile rule
 
 Optional (Pattern B launcher):
 - `include/scenes/pong_menu_scene.h`
@@ -314,11 +400,19 @@ Optional (Pattern B launcher):
 - `src/scenes/pong_menu/pong_menu_render.c`
 - register `pong_menu_scene_create` instead of `pong_game_create`
 
-## 12. Common Failure Cases
+## 15. Common Failure Cases
 
 - Game not visible in menu: missing registry entry, wrong cartridge define, or
-  missing ROM target/source list entry in `Makefile`.
+  missing source list entry in `Makefile`.
 - Black/garbled screen on entry: unsafe VRAM update sequence (`DISPLAY_OFF`/VBlank misuse).
 - Scene re-entry broken: dtor does not reset `initialized` or visual state.
 - Save always failing: `game_id` mismatch with registry `name`.
 - Random save corruption: overlapping `save_offset`/`save_capacity` allocations.
+- Crash after selecting the game: registry `scene_bank`, `banks.h`, and
+  the Makefile bank source/object lists do not agree, or the scene factory was
+  called before switching banks.
+- Crash when returning to main menu: game code used `scene_manager_transition_to`
+  instead of `scene_manager_transition_to_bank(..., MAIN_ROM_BANK, ...)`.
+- Linker bank-span warning: the game bank is larger than 16 KiB; split code,
+  move shared code to bank 0 only when it is truly shared, or assign large
+  optional data/code to another bank.

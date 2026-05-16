@@ -12,6 +12,7 @@ This page documents the audio wrapper and the simple music sequencer.
 
 `audio_t` stores:
 - `current_music_table`: pointer to a table of register frames
+- `current_music_bank`: ROM bank that contains the active music table
 - `current_music_length`: frame count
 - `current_music_idx`: current frame index
 - `music_tick`: frame timer
@@ -47,6 +48,8 @@ static const uint8_t music_table[][AUDIO_REG_COUNT] = {
 - rejects `length > MUSIC_MAX_LENGTH`
 - accepts `length == 0` to clear music
 - resets the frame index if the table changes
+- captures `CURRENT_BANK` so banked game music can be read later from the main
+  loop
 
 ## Sequencer Tick
 
@@ -54,7 +57,10 @@ static const uint8_t music_table[][AUDIO_REG_COUNT] = {
 
 1. increments `music_tick`
 2. if `music_tick < music_step_frames`, does nothing
-3. otherwise resets tick, plays the current frame, advances index
+3. otherwise resets tick
+4. switches to `current_music_bank`
+5. plays the current frame
+6. restores the previous ROM bank and advances index
 
 If the index reaches `current_music_length`, it loops to zero.
 
@@ -66,5 +72,7 @@ If the index reaches `current_music_length`, it loops to zero.
 ## Usage Notes
 
 - Call `audio_play_music` in the main loop, after `scene_manager_update`.
+- Call `audio_set_music` from the scene/game bank that owns the table; the audio
+  system stores that bank for future sequencer reads.
 - Keep music tables small; each frame is a full register snapshot.
 - For short SFX, call `audio_play_sound` directly.

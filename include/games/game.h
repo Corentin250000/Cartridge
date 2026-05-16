@@ -30,6 +30,8 @@ typedef struct game_descriptor_s {
 	const char *name;
 	/** @brief Factory creating the first scene for this game. */
 	scene_t *(*create_scene)(void);
+	/** @brief ROM bank containing the entry scene factory. */
+	uint8_t scene_bank;
 	/** @brief Offset of this game's save slot inside external SRAM. */
 	uint16_t save_offset;
 	/** @brief Maximum payload size accepted for this game's save data. */

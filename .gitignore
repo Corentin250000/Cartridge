@@ -1,12 +1,16 @@
 *.map
+*.ihx
+*.lst
 *noi
+*.sym
 *.DS_Store
 *.o
 *.gcno
 *.gcda
-*.pdf
 .vscode/
 *.gb
 *.sav
+*.txt
 *.s2
 doc/doxygen/
+build/

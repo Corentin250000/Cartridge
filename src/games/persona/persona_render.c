@@ -86,7 +86,8 @@ void persona_game_ctor(persona_state_t *state)
         out_size != sizeof(state->data)) {
         persona_init_data(state);
         new_game = true;
-    }
+    } else
+        persona_sanitize_data(state);
     persona_start_fight(state, &state->battle);
     state->intro_active = new_game;
     state->intro_step = 0u;
@@ -98,14 +99,14 @@ void persona_game_ctor(persona_state_t *state)
     OBP1_REG = 0x1B;
     SPRITES_8x8;
 
-    wait_vbl_done();
+    vsync();
     DISPLAY_OFF;
     persona_load_assets();
     render_reload_custom_font(NULL);
 
     SHOW_BKG;
     SHOW_SPRITES;
-    wait_vbl_done();
+    vsync();
     DISPLAY_ON;
 }
 

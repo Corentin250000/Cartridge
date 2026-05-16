@@ -36,6 +36,51 @@ static void persona_update_selection(uint8_t *value, uint8_t count, input_t *inp
         *value = persona_wrap_next(*value, count);
 }
 
+static bool persona_spell_slot_available(const battle_state_t *battle,
+    uint8_t slot)
+{
+    spell_id_t spell = SPELL_NONE;
+
+    if (!battle || slot >= PERSONA_SPELL_SLOT_COUNT)
+        return false;
+    spell = g_personas[battle->player.persona_idx].spells[slot];
+    return spell != SPELL_NONE && spell < SPELL_COUNT;
+}
+
+static uint8_t persona_first_spell_slot(const battle_state_t *battle)
+{
+    for (uint8_t i = 0u; i < PERSONA_SPELL_SLOT_COUNT; i++) {
+        if (persona_spell_slot_available(battle, i))
+            return i;
+    }
+    return 0u;
+}
+
+static void persona_update_spell_selection(battle_state_t *battle,
+    input_t *input)
+{
+    if (!battle || !input)
+        return;
+    if (!persona_spell_slot_available(battle, battle->spell_idx))
+        battle->spell_idx = persona_first_spell_slot(battle);
+    if (input_pressed(input, J_UP)) {
+        for (uint8_t i = 0u; i < PERSONA_SPELL_SLOT_COUNT; i++) {
+            battle->spell_idx = persona_wrap_prev(battle->spell_idx,
+                PERSONA_SPELL_SLOT_COUNT);
+            if (persona_spell_slot_available(battle, battle->spell_idx))
+                return;
+        }
+    }
+    if (input_pressed(input, J_DOWN)) {
+        for (uint8_t i = 0u; i < PERSONA_SPELL_SLOT_COUNT; i++) {
+            battle->spell_idx = persona_wrap_next(battle->spell_idx,
+                PERSONA_SPELL_SLOT_COUNT);
+            if (persona_spell_slot_available(battle, battle->spell_idx))
+                return;
+        }
+    }
+}
+
 static void persona_handle_root_menu(battle_state_t *battle, input_t *input,
     persona_state_t *state)
 {
@@ -54,6 +99,7 @@ static void persona_handle_root_menu(battle_state_t *battle, input_t *input,
             break;
         case 2u:
             battle->in_spell_menu = true;
+            battle->spell_idx = persona_first_spell_slot(battle);
             break;
         case 3u:
             battle->in_item_menu = true;
@@ -89,7 +135,7 @@ static void persona_handle_spell_menu(battle_state_t *battle, input_t *input,
         battle->in_spell_menu = false;
         return;
     }
-    persona_update_selection(&battle->spell_idx, PERSONA_SPELL_SLOT_COUNT, input);
+    persona_update_spell_selection(battle, input);
     if (input_pressed(input, J_A))
         persona_player_spell(battle, state);
 }
