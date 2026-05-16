@@ -20,7 +20,13 @@
   - `DODGE` opens a `HEAD`/`TAIL` coinflip and fully avoids the incoming move
     only on success.
   - `BLOCK` reduces incoming damage by `80%`.
-  - Henry telegraphs `ULT INCOMING` before the rare `50` damage ultimate.
+  - Henry telegraphs `ULT INCOMING` before the rare ultimate.
+- Added wave difficulty scaling documentation and implementation notes:
+  - every five cleared waves, Henry gains `5` max HP
+  - Henry also gains `5` base damage
+  - the ultimate damage scales by the same `5` damage step
+  - the scaling wave starts with a centered, longer notification showing the
+    new base damage
 
 ## Fixed
 

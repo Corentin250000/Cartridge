@@ -176,14 +176,14 @@
   <h1>Cartridge Mirror Technical Documentation</h1>
   <p class="subtitle">Runtime architecture, module responsibilities, cartridge layout, save format, and concrete integration path for adding a new game.</p>
   <p>This document is built from the existing technical Markdown documentation in <code>doc/docsify/technical</code> and the current source tree. Changelog content, optimization guidance, coding guidelines, and non-technical recommendations are intentionally excluded.</p>
-  <p class="meta">Project: <code>Cartridge_mirror</code><br>Primary platform: Game Boy through GBDK<br>Generated document date: 2026-05-15</p>
+  <p class="meta">Project: <code>Cartridge_mirror</code><br>Primary platform: Game Boy through GBDK<br>Generated document date: 2026-05-16</p>
 
   <h2>1. Runtime Architecture</h2>
   <p>The program starts in <code>src/main.c</code>. It constructs the global application state, seeds the random generator, installs the main menu scene, then runs a fixed per-frame loop until <code>app.running</code> becomes false.</p>
 
   <pre>app_ctor(&amp;app)
 gb_srand_from_hw()
-scene_manager_set(&amp;app.scenes, main_menu_scene_create())
+scene_manager_set_bank(&amp;app.scenes, main_menu_scene_create(), MAIN_ROM_BANK)
 
 while (app.running) {
     input_poll(&amp;app.input)
@@ -295,7 +295,7 @@ app_dtor(&amp;app)</pre>
 
       <rect class="box game" x="745" y="365" width="220" height="70"></rect>
       <text class="text" x="855" y="395" text-anchor="middle">Game Registry</text>
-      <text class="small" x="855" y="417" text-anchor="middle">name, factory, save slot</text>
+      <text class="small" x="855" y="417" text-anchor="middle">name, factory, bank, save slot</text>
 
       <rect class="box game" x="130" y="480" width="190" height="58"></rect>
       <text class="text" x="225" y="515" text-anchor="middle">Qix</text>
@@ -341,29 +341,29 @@ app_dtor(&amp;app)</pre>
   <div class="module">
     <h3>scene_manager</h3>
     <p><strong>Purpose:</strong> own the active scene, hold a pending scene during transitions, route update/render calls, and apply palette fade transitions.</p>
-    <p><strong>State:</strong> <code>current_scene</code>, <code>pending_scene</code>, transition phase/counters, and source/target palette snapshots.</p>
+    <p><strong>State:</strong> <code>current_scene</code>, <code>pending_scene</code>, <code>current_scene_bank</code>, <code>pending_scene_bank</code>, transition phase/counters, and source/target palette snapshots.</p>
     <p><strong>Files:</strong> <code>include/core/scene_manager.h</code>, <code>src/core/scene_manager.c</code></p>
-    <p><strong>API:</strong> <code>scene_manager_ctor</code>, <code>scene_manager_dtor</code>, <code>scene_manager_set</code>, <code>scene_manager_transition_to</code>, <code>scene_manager_update</code>, <code>scene_manager_render</code></p>
+    <p><strong>API:</strong> <code>scene_manager_ctor</code>, <code>scene_manager_dtor</code>, <code>scene_manager_set</code>, <code>scene_manager_set_bank</code>, <code>scene_manager_transition_to</code>, <code>scene_manager_transition_to_bank</code>, <code>scene_manager_transition_to_factory_bank</code>, <code>scene_manager_update</code>, <code>scene_manager_render</code></p>
   </div>
 
   <div class="module">
     <h3>render</h3>
-    <p><strong>Purpose:</strong> synchronize frame end with VBlank, load the custom BG-tile font, draw text, and apply scene transition palette changes.</p>
+    <p><strong>Purpose:</strong> synchronize frame end with VBlank, load the custom BG-tile font, draw and clear text, support typewriter text, and apply scene transition palette changes.</p>
     <p><strong>Files:</strong> <code>include/core/render.h</code>, <code>src/core/render.c</code></p>
-    <p><strong>API:</strong> <code>render_ctor</code>, <code>render_dtor</code>, <code>render_begin</code>, <code>render_end</code>, <code>render_reload_custom_font</code>, <code>render_draw_text</code></p>
+    <p><strong>API:</strong> <code>render_ctor</code>, <code>render_dtor</code>, <code>render_begin</code>, <code>render_end</code>, <code>render_reload_custom_font</code>, <code>render_draw_text</code>, <code>render_clear_text</code>, <code>render_typewriter_*</code></p>
   </div>
 
   <div class="module">
     <h3>audio</h3>
-    <p><strong>Purpose:</strong> wrap sound register writes and run a simple register-table music sequencer.</p>
-    <p><strong>Data:</strong> current music table pointer, music length, music index, tick counter, and step period.</p>
+    <p><strong>Purpose:</strong> wrap sound register writes, expose built-in music/SFX enums, and run a simple register-table music sequencer.</p>
+    <p><strong>Data:</strong> current music table pointer, current music bank, music length, music index, tick counter, and step period.</p>
     <p><strong>Files:</strong> <code>include/core/audio.h</code>, <code>src/core/audio.c</code></p>
-    <p><strong>API:</strong> <code>audio_ctor</code>, <code>audio_dtor</code>, <code>audio_set_music</code>, <code>audio_stop_music</code>, <code>audio_play_sound</code>, <code>audio_play_music</code></p>
+    <p><strong>API:</strong> <code>audio_ctor</code>, <code>audio_dtor</code>, <code>audio_set_music_track</code>, <code>audio_stop_music</code>, <code>audio_play_sound</code>, <code>audio_play_sfx</code>, <code>audio_play_music</code></p>
   </div>
 
   <div class="module">
     <h3>memory</h3>
-    <p><strong>Purpose:</strong> provide MBC1 external SRAM save, load, clear, and existence checks by resolving game names through the registry.</p>
+    <p><strong>Purpose:</strong> provide MBC5 external SRAM save, load, clear, and existence checks by resolving game names through the registry.</p>
     <p><strong>Constants:</strong> <code>SRAM_BASE = 0xA000</code>, <code>SRAM_SIZE = 0x2000</code>, <code>SAVE_MAGIC = 0x53415645</code>, <code>SAVE_VERSION = 1</code>, <code>SAVE_HEADER_SIZE = 10</code></p>
     <p><strong>Files:</strong> <code>include/core/memory.h</code>, <code>src/core/memory.c</code></p>
     <p><strong>API:</strong> <code>memory_ctor</code>, <code>memory_dtor</code>, <code>memory_save_data</code>, <code>memory_load_data</code>, <code>memory_clear_data</code>, <code>memory_save_exists</code></p>
@@ -372,8 +372,8 @@ app_dtor(&amp;app)</pre>
   <div class="module">
     <h3>utils</h3>
     <p><strong>Purpose:</strong> shared helpers used by games and engine code.</p>
-    <p><strong>Current utilities:</strong> <code>gb_random</code> provides hardware-seeded random support; <code>assets</code> provides shared blank/white tile data.</p>
-    <p><strong>Files:</strong> <code>include/utils/gb_random.h</code>, <code>src/utils/gb_random.c</code>, <code>include/utils/assets.h</code>, <code>src/utils/assets.c</code></p>
+    <p><strong>Current utilities:</strong> <code>gb_random</code> provides hardware-seeded random support; <code>assets</code> provides shared blank/white tile data; <code>config</code> provides small numeric/string helpers.</p>
+    <p><strong>Files:</strong> <code>include/utils/gb_random.h</code>, <code>src/utils/gb_random.c</code>, <code>include/utils/assets.h</code>, <code>src/utils/assets.c</code>, <code>include/utils/config.h</code>, <code>src/utils/config.c</code></p>
   </div>
 
   <h2>4. Scene Contract</h2>
@@ -419,12 +419,14 @@ app_dtor(&amp;app)</pre>
   </table>
 
   <h2>5. Cartridge Build Layout</h2>
-  <p>The Makefile builds three separate ROMs:</p>
-  <pre>Qix.gb
-Persona.gb
-Termina.gb</pre>
+  <p>The Makefile builds one MBC5 ROM with external SRAM saves:</p>
+  <pre>Cartridge.gb</pre>
 
-  <p>All ROMs include the shared runtime, main menu, and compile-time filtered registry. Each ROM adds only its own game-specific sources and receives one cartridge define.</p>
+  <p><code>Cartridge.gb</code> contains the shared runtime, main menu, Qix, Persona, and Termina. Bank 0 stays fixed for the engine and menu; banks 1, 2, and 3 contain the game-specific menu/game code.</p>
+
+  <p>The linker flags define the cartridge layout:</p>
+  <pre>LDFLAGS = -Wm-yt0x1B -Wm-yo8 -Wm-ya1</pre>
+  <p><code>-Wm-yt0x1B</code> selects MBC5 + RAM + BATTERY, <code>-Wm-yo8</code> pads to 8 ROM banks, and <code>-Wm-ya1</code> enables one external SRAM bank.</p>
 
   <table>
     <thead>
@@ -435,36 +437,37 @@ Termina.gb</pre>
     </thead>
     <tbody>
       <tr>
-        <td><code>COMMON_SRC</code></td>
-        <td>Main menu, core systems, utilities, <code>src/main.c</code>, and <code>src/games/game_registry.c</code>.</td>
+        <td><code>BANK0_SRC</code></td>
+        <td>Main menu, core systems, utilities, <code>src/main.c</code>, and <code>src/games/game_registry.c</code>. These files compile without <code>-Wf-boN</code>.</td>
       </tr>
       <tr>
-        <td><code>QIX_SRC</code></td>
-        <td>Qix menu and gameplay source files.</td>
+        <td><code>BANK1_SRC</code></td>
+        <td>Qix menu and gameplay source files compiled with <code>-Wf-bo1</code>.</td>
       </tr>
       <tr>
-        <td><code>PERSONA_SRC</code></td>
-        <td>Persona menu, assets, input, menu, combat, update, render, and sprite source files.</td>
+        <td><code>BANK2_SRC</code></td>
+        <td>Persona menu, assets, input, menu, combat, update, render, and sprite source files compiled with <code>-Wf-bo2</code>.</td>
       </tr>
       <tr>
-        <td><code>TERMINA_SRC</code></td>
-        <td>Termina menu and gameplay source files.</td>
+        <td><code>BANK3_SRC</code></td>
+        <td>Termina menu and gameplay source files compiled with <code>-Wf-bo3</code>.</td>
       </tr>
     </tbody>
   </table>
 
-  <p>The ROM link commands define exactly one cartridge macro:</p>
-  <pre>Qix.gb:     -DCARTRIDGE_QIX
-Persona.gb: -DCARTRIDGE_PERSONA
-Termina.gb: -DCARTRIDGE_TERMINA</pre>
+  <p>The normal cartridge build defines all current game macros:</p>
+  <pre>DEFINES = -DCARTRIDGE_QIX \
+          -DCARTRIDGE_PERSONA \
+          -DCARTRIDGE_TERMINA</pre>
 
-  <p><code>src/games/game_registry.c</code> uses those macros to include only the matching registry entry in the compiled cartridge.</p>
+  <p><code>src/games/game_registry.c</code> uses those macros to include all available registry entries in the compiled cartridge.</p>
 
   <h2>6. Game Registry</h2>
   <p>The registry is the bridge between the main menu, scene factories, and save slots.</p>
   <pre>typedef struct game_descriptor_s {
     const char *name;
     scene_t *(*create_scene)(void);
+    uint8_t scene_bank;
     uint16_t save_offset;
     uint16_t save_capacity;
 } game_descriptor_t;</pre>
@@ -478,14 +481,19 @@ Termina.gb: -DCARTRIDGE_TERMINA</pre>
 
   <pre>static const game_descriptor_t g_games[] = {
 #if defined(CARTRIDGE_QIX)
-    {QIX_GAME_NAME, qix_menu_scene_create, 0u, QIX_SIZE},
+    {QIX_GAME_NAME, qix_menu_scene_create,
+        QIX_ROM_BANK,
+        0u,
+        QIX_SIZE},
 #endif
 #if defined(CARTRIDGE_PERSONA)
     {PERSONA_GAME_NAME, persona_menu_scene_create,
+        PERSONA_ROM_BANK,
         SLOT_SIZE(QIX_SIZE), PERSONA_SIZE},
 #endif
 #if defined(CARTRIDGE_TERMINA)
     {TERMINA_GAME_NAME, termina_menu_scene_create,
+        TERMINA_ROM_BANK,
         SLOT_SIZE(QIX_SIZE) + SLOT_SIZE(PERSONA_SIZE), TERMINA_SIZE},
 #endif
 };</pre>
@@ -581,7 +589,7 @@ Termina.gb: -DCARTRIDGE_TERMINA</pre>
     </tbody>
   </table>
 
-  <p>Qix uses the minimal three-file game pattern. Persona and Termina add more files for menu, assets, combat, sprite, and data separation.</p>
+  <p>Qix, Persona, and Termina all follow the same scene-wrapper pattern, then split larger responsibilities into focused files for board logic, combat, rendering, assets, menus, music, or save handling as needed.</p>
 
   <h2 class="page-break">9. Concrete Procedure: Add a New Game</h2>
   <p>The following procedure adds a new cartridge game named <code>Pong</code>. Replace <code>pong</code>, <code>Pong</code>, and <code>PONG</code> with the actual game name.</p>
@@ -716,32 +724,40 @@ void pong_game_dtor(pong_state_t *state)
 
   <h3>Step 5: Register the Game</h3>
   <p>Edit <code>src/games/game_registry.c</code>.</p>
+  <p>First add a bank constant in <code>include/games/banks.h</code>:</p>
+  <pre>#define PONG_ROM_BANK ((uint8_t)4u)</pre>
   <p>Add the include:</p>
   <pre>#include "pong_game.h"</pre>
   <p>Add the cartridge-gated descriptor:</p>
   <pre>#if defined(CARTRIDGE_PONG)
-    {PONG_GAME_NAME, pong_game_create,
+    {PONG_GAME_NAME, pong_game_create, PONG_ROM_BANK,
         SLOT_SIZE(QIX_SIZE) + SLOT_SIZE(PERSONA_SIZE) + SLOT_SIZE(TERMINA_SIZE),
         PONG_SIZE},
 #endif</pre>
 
-  <h3>Step 6: Add a Cartridge Target</h3>
+  <h3>Step 6: Add a ROM Bank to the Cartridge Build</h3>
   <p>Edit <code>Makefile</code>.</p>
-  <p>Add the ROM name:</p>
-  <pre>ROMS = Qix.gb Persona.gb Termina.gb Pong.gb</pre>
-  <p>Add the source group:</p>
-  <pre>PONG_SRC = \
+  <p>Add the cartridge define:</p>
+  <pre>DEFINES = -DCARTRIDGE_QIX \
+          -DCARTRIDGE_PERSONA \
+          -DCARTRIDGE_TERMINA \
+          -DCARTRIDGE_PONG</pre>
+  <p>Add the bank source group:</p>
+  <pre>BANK4_SRC = \
     src/games/pong/pong_game.c \
     src/games/pong/pong_logic.c \
     src/games/pong/pong_render.c</pre>
-  <p>Add the target:</p>
-  <pre>Pong.gb: $(COMMON_SRC) $(PONG_SRC)
-    $(LCC) $(CFLAGS) -DCARTRIDGE_PONG $(LDFLAGS) -o $@ $(COMMON_SRC) $(PONG_SRC)</pre>
-  <p>Add <code>Pong.gb</code> to the <code>.PHONY</code> target list if the project keeps ROM targets there.</p>
+  <p>Add the object list and include it in the final object list:</p>
+  <pre>BANK4_OBJ = $(BANK4_SRC:%.c=$(OBJ_DIR)/bank4/%.o)
+OBJS = $(BANK0_OBJ) $(BANK1_OBJ) $(BANK2_OBJ) $(BANK3_OBJ) $(BANK4_OBJ)</pre>
+  <p>Add a matching compile rule:</p>
+  <pre>$(OBJ_DIR)/bank4/%.o: %.c
+    @mkdir -p $(dir $@)
+    $(LCC) $(CFLAGS) $(DEFINES) -Wf-bo4 -c -o $@ $&lt;</pre>
 
   <h3>Step 7: Add a Launcher Scene When Needed</h3>
   <p>If the new game needs a title menu, continue screen, difficulty picker, or similar pre-game state, create a scene under <code>include/scenes</code> and <code>src/scenes/&lt;game&gt;_menu</code>, then register that launcher scene factory instead of <code>pong_game_create</code>.</p>
-  <pre>{PONG_GAME_NAME, pong_menu_scene_create, next_save_offset, PONG_SIZE}</pre>
+  <pre>{PONG_GAME_NAME, pong_menu_scene_create, PONG_ROM_BANK, next_save_offset, PONG_SIZE}</pre>
 
   <h3>Step 8: Add Save Calls When the Game Persists Data</h3>
   <p>The game name passed to memory functions must match the registry descriptor name.</p>
@@ -755,13 +771,8 @@ if (memory_load_data(PONG_GAME_NAME, &amp;save, sizeof(save), &amp;loaded_size) 
 }</pre>
 
   <h2>10. Build Commands</h2>
-  <p>Build all cartridges:</p>
+  <p>Build the cartridge:</p>
   <pre>make</pre>
-
-  <p>Build one cartridge:</p>
-  <pre>make Qix.gb
-make Persona.gb
-make Termina.gb</pre>
 
   <p>Clean generated build artifacts:</p>
   <pre>make clean

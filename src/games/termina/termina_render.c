@@ -244,6 +244,19 @@ static void termina_copy_text(char *line, uint8_t offset, const char *text)
     }
 }
 
+static void termina_copy_text_centered(char *line, const char *text)
+{
+    uint8_t length = 0u;
+    uint8_t offset = 0u;
+
+    if (!text)
+        return;
+    while (text[length] != '\0' && length < TERMINA_TEXT_WIDTH)
+        length++;
+    offset = (uint8_t)((TERMINA_TEXT_WIDTH - length) >> 1u);
+    termina_copy_text(line, offset, text);
+}
+
 static void termina_write_u8(char *line, uint8_t offset, uint8_t value)
 {
     uint8_t hundreds = 0;
@@ -328,12 +341,24 @@ static void termina_draw_result(termina_state_t *state)
 {
     char line[TERMINA_TEXT_WIDTH + 1u];
 
+    if (state->wave_scale_notice) {
+        termina_fill_line(line);
+        termina_copy_text_centered(line, "WAVE POWER UP");
+        render_draw_text(0u, 12u, line);
+        termina_fill_line(line);
+        termina_copy_text_centered(line, state->message);
+        render_draw_text(0u, 13u, line);
+        termina_fill_line(line);
+        termina_copy_text_centered(line, state->sub_message);
+        render_draw_text(0u, 14u, line);
+        return;
+    }
     termina_fill_line(line);
-    termina_copy_text(line, 0u, state->message);
+    termina_copy_text_centered(line, state->message);
+    render_draw_text(0u, 12u, line);
+    termina_fill_line(line);
+    termina_copy_text_centered(line, state->sub_message);
     render_draw_text(0u, 13u, line);
-    termina_fill_line(line);
-    termina_copy_text(line, 0u, state->sub_message);
-    render_draw_text(0u, 14u, line);
 }
 
 static void termina_draw_action_line(uint8_t row, uint8_t index, uint8_t cursor)
@@ -595,7 +620,8 @@ void termina_game_render(termina_state_t *state)
         g_last_enemy_hp = state->enemy_hp;
     }
     if (!redraw_text) {
-        if (redraw_player_status && state->mode != TERMINA_MODE_END) {
+        if (redraw_player_status && state->mode != TERMINA_MODE_END &&
+            !state->wave_scale_notice) {
             termina_draw_player_status(state);
             g_last_player_hp = state->player_hp;
             g_last_player_sp = state->player_sp;
@@ -617,7 +643,7 @@ void termina_game_render(termina_state_t *state)
         termina_draw_end(state);
     else
         termina_draw_actions(state);
-    if (state->mode != TERMINA_MODE_END)
+    if (state->mode != TERMINA_MODE_END && !state->wave_scale_notice)
         termina_draw_player_status(state);
     g_last_text_mode = state->mode;
     g_last_cursor = state->cursor;

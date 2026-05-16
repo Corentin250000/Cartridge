@@ -16,10 +16,12 @@ using `set_bkg_data`.
 
 Tile indices:
 - `CUSTOM_FONT_TILE_START` = 1
-- Space = 0
-- Arrow `>` = 1
-- Digits = 2..11
-- Letters = 12..37
+- Space = 1
+- Arrow `>` = 2
+- Percent `%` = 3
+- Digits = 4..13
+- Letters = 14..39
+- `:`, `-`, `?`, `.`, `&` follow the letters
 
 The helper `render_custom_font_tile_for_char()` maps ASCII to those tiles.
 Unknown characters map to space.
@@ -28,7 +30,7 @@ Unknown characters map to space.
 
 `render_end` is called once per frame and does:
 
-1. `wait_vbl_done()` to sync with VBlank
+1. `vsync()` to sync with VBlank
 2. `render_apply_scene_transition()` to apply palette fades
 
 This keeps palette changes synced to the VBlank window and prevents flicker.
@@ -43,6 +45,11 @@ This keeps palette changes synced to the VBlank window and prevents flicker.
 - stops at `\0` or when the line hits tile column 20
 
 This is safe for menus and HUDs that are BG-tile based.
+
+`render_clear_text` clears up to `RENDER_CLEAR_ROW_MAX` tiles by writing spaces.
+
+The render module also provides `render_typewriter_*` helpers for progressive
+text reveal in menu/combat UI.
 
 ## Transition Palette Behavior
 

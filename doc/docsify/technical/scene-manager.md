@@ -13,11 +13,12 @@ and the low-level video/audio work performed during scene switches.
 
 `scene_manager_t` stores:
 - `current_scene`, `pending_scene`
+- `current_scene_bank`, `pending_scene_bank`
 - transition phase and counters
 - source and target palettes (`BGP_REG`, `OBP0_REG`, `OBP1_REG`)
 
 Constants:
-- `SCENE_TRANSITION_STEP_FRAMES` (15)
+- `SCENE_TRANSITION_STEP_FRAMES` (10)
 - `SCENE_TRANSITION_HOLD_FRAMES` (10)
 - `SCENE_TRANSITION_MAX_STEP` (3)
 
@@ -35,10 +36,10 @@ stateDiagram-v2
 ```
 
 Phase behavior:
-- **FadeToBlack**: increment `transition_step` every 15 frames and play a
+- **FadeToBlack**: increment `transition_step` every 10 frames and play a
   short sound for each step.
 - **HoldBlack**: wait 10 frames at full black.
-- **FadeFromBlack**: decrement step every 15 frames and play reverse steps.
+- **FadeFromBlack**: decrement step every 10 frames and play reverse steps.
 - **Done**: regular scene update/render.
 
 ## What Happens at Full Black
@@ -64,7 +65,9 @@ capture scene-specific palette defaults.
 - clears all sprites by moving them offscreen
 - loads an empty tile into BG and sprite memory
 - writes a blank BG tile map
-- turns LCD back on
+
+The LCD is turned back on after the black hold when the fade-from-black phase
+begins.
 
 This avoids tile/sprite leakage across scenes.
 
@@ -77,7 +80,8 @@ During fade steps, it plays a short sound table for each palette step
 ## Update vs Render
 
 - `scene_manager_update` drives transitions and scene updates.
-- `scene_manager_render` always calls the active scene render.
+- `scene_manager_render` calls the active scene render only when no transition
+  is active.
 
 During transitions, update logic is frozen while palettes fade.
 

@@ -26,9 +26,11 @@
 #define TERMINA_ACTION_COUNT ((uint8_t)5u)
 #define TERMINA_ITEM_COUNT ((uint8_t)5u)
 #define TERMINA_RESULT_FRAMES ((uint8_t)55u)
+#define TERMINA_WAVE_SCALE_RESULT_FRAMES ((uint8_t)120u)
 #define TERMINA_PLAYER_MAX_HP ((uint8_t)100u)
 #define TERMINA_PLAYER_MAX_SP ((uint8_t)100u)
 #define TERMINA_ENEMY_MAX_HP ((uint8_t)80u)
+#define TERMINA_ENEMY_BASE_DAMAGE ((uint8_t)14u)
 #define TERMINA_ACTOR_SPRITE_COUNT ((uint8_t)16u)
 #define TERMINA_PLAYER_SPRITE_COUNT TERMINA_ACTOR_SPRITE_COUNT
 #define TERMINA_ENEMY_SPRITE_COUNT TERMINA_ACTOR_SPRITE_COUNT
@@ -37,6 +39,9 @@
 #define TERMINA_COIN_OPTION_COUNT ((uint8_t)2u)
 #define TERMINA_ULTIMATE_DAMAGE ((uint8_t)50u)
 #define TERMINA_ULTIMATE_CHANCE ((uint8_t)5u)
+#define TERMINA_WAVE_SCALE_INTERVAL ((uint8_t)5u)
+#define TERMINA_WAVE_SCALE_AMOUNT ((uint8_t)5u)
+#define TERMINA_DYNAMIC_MESSAGE_SIZE ((uint8_t)21u)
 #define TERMINA_HIT_EFFECT_FRAMES ((uint8_t)12u)
 #define TERMINA_BLOCK_EFFECT_FRAMES ((uint8_t)8u)
 
@@ -145,6 +150,8 @@ typedef struct termina_state_s {
     uint8_t result_timer;
     /** @brief Non-zero when an ultimate attack is awaiting target resolution. */
     uint8_t ultimate_pending;
+    /** @brief Non-zero while drawing the wave scaling notice. */
+    uint8_t wave_scale_notice;
     /** @brief Frame counter used by low-cost idle animation. */
     uint8_t anim_tick;
     /** @brief Remaining frames for the enemy hit feedback effect. */
@@ -157,6 +164,8 @@ typedef struct termina_state_s {
     const char *message;
     /** @brief Secondary status message. */
     const char *sub_message;
+    /** @brief Small reusable buffer for numeric combat messages. */
+    char dynamic_message[TERMINA_DYNAMIC_MESSAGE_SIZE];
     /** @brief Loaded Termina save/leaderboard payload. */
     termina_save_t data;
 } termina_state_t;

@@ -2,10 +2,12 @@
 
 ## Added
 
-- Enums in audio.h that defines the musics and sfx
+- `audio_track_t` and `audio_sfx_t` enums in `audio.h` for built-in music
+  tracks and sound effects.
 
 ## Changed
 
-- Games now call set music or play sound based on the enums and the audio module holds the right audio associated
+- Games now select music and sound effects through the audio module enums
+  instead of owning separate audio tables locally.
 
 ## Fixed
