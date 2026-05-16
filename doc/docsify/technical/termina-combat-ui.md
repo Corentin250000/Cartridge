@@ -68,10 +68,16 @@ from that move.
 Enemy attacks do not miss automatically.
 
 Henry's ultimate attack is telegraphed one enemy turn before it lands. The
-warning message is `ULT INCOMING`; the next unresolved enemy attack deals
-exactly `50` damage unless the player wins the dodge coinflip and avoids that
+warning message is `ULT INCOMING`; the next unresolved enemy attack uses the
+ultimate damage value unless the player wins the dodge coinflip and avoids that
 incoming move. Its chance is controlled by `TERMINA_ULTIMATE_CHANCE`, currently
 set to about `1/50`.
+
+Enemy difficulty scales every five cleared waves. Each scaling step adds `5`
+to Henry's max HP, base damage, and ultimate damage. The wave-up message uses
+three centered lines: `WAVE POWER UP`, `Henryk has now a`, then the new base
+damage. It uses a longer result timer than regular combat feedback so the
+increase is readable before the next action menu appears.
 
 ## Rendering strategy
 
@@ -121,7 +127,8 @@ message changes. This avoids clearing and redrawing the lower UI every frame.
 The active wave score is shown on the combat screen. Each defeated enemy adds
 one wave to the current run, updates the leaderboard entry for the selected
 tag when it improves the stored score, saves the Termina payload to SRAM, and
-starts the next fight after the result message.
+starts the next fight after the result message. When the score reaches a
+multiple of five, the next Henry spawns with the scaled HP and damage values.
 
 ## Combat states
 

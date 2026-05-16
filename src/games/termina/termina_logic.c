@@ -68,6 +68,42 @@ static void termina_sub_hp(uint8_t *value, uint8_t damage)
         *value = 0u;
 }
 
+static uint8_t termina_add_capped_damage(uint8_t base, uint8_t bonus)
+{
+    if ((uint8_t)(255u - base) < bonus)
+        return 255u;
+    return (uint8_t)(base + bonus);
+}
+
+static uint8_t termina_wave_bonus(uint8_t score)
+{
+    return (uint8_t)((score / TERMINA_WAVE_SCALE_INTERVAL) *
+        TERMINA_WAVE_SCALE_AMOUNT);
+}
+
+static uint8_t termina_enemy_max_hp(uint8_t score)
+{
+    return termina_add_capped_damage(TERMINA_ENEMY_MAX_HP,
+        termina_wave_bonus(score));
+}
+
+static uint8_t termina_enemy_base_damage(uint8_t score)
+{
+    return termina_add_capped_damage(TERMINA_ENEMY_BASE_DAMAGE,
+        termina_wave_bonus(score));
+}
+
+static uint8_t termina_enemy_ultimate_damage(uint8_t score)
+{
+    return termina_add_capped_damage(TERMINA_ULTIMATE_DAMAGE,
+        termina_wave_bonus(score));
+}
+
+static uint8_t termina_is_scaling_wave(uint8_t score)
+{
+    return score != 0u && (score % TERMINA_WAVE_SCALE_INTERVAL) == 0u;
+}
+
 static void termina_add_capped_u8(uint8_t *value, uint8_t amount,
     uint8_t maximum)
 {
@@ -122,16 +158,58 @@ static void termina_mark_player_hit(termina_state_t *state, uint8_t block)
         state->player_hit_timer = TERMINA_HIT_EFFECT_FRAMES;
 }
 
+static void termina_write_u8_text(char *line, uint8_t offset, uint8_t value)
+{
+    uint8_t hundreds = 0u;
+    uint8_t tens = 0u;
+
+    while (value >= 100u) {
+        hundreds++;
+        value = (uint8_t)(value - 100u);
+    }
+    while (value >= 10u) {
+        tens++;
+        value = (uint8_t)(value - 10u);
+    }
+    line[offset] = (char)('0' + hundreds);
+    line[(uint8_t)(offset + 1u)] = (char)('0' + tens);
+    line[(uint8_t)(offset + 2u)] = (char)('0' + value);
+}
+
+static const char *termina_set_numeric_message(termina_state_t *state,
+    const char *prefix, uint8_t value)
+{
+    uint8_t i = 0u;
+
+    while (prefix[i] != '\0' &&
+        i < (uint8_t)(TERMINA_DYNAMIC_MESSAGE_SIZE - 4u)) {
+        state->dynamic_message[i] = prefix[i];
+        i++;
+    }
+    termina_write_u8_text(state->dynamic_message, i, value);
+    state->dynamic_message[(uint8_t)(i + 3u)] = '\0';
+    return state->dynamic_message;
+}
+
+static void termina_set_wave_scale_message(termina_state_t *state)
+{
+    state->wave_scale_notice = 1u;
+    state->message = "Henryk has now a";
+    state->sub_message = termina_set_numeric_message(state,
+        "base damage of ", termina_enemy_base_damage(state->score));
+}
+
 void termina_game_reset(termina_state_t *state)
 {
     state->mode = TERMINA_MODE_ACTION;
     state->cursor = 0;
     state->player_hp = TERMINA_PLAYER_MAX_HP;
     state->player_sp = TERMINA_PLAYER_MAX_SP;
-    state->enemy_hp = TERMINA_ENEMY_MAX_HP;
     state->score = 0u;
+    state->enemy_hp = termina_enemy_max_hp(state->score);
     state->result_timer = 0;
     state->ultimate_pending = 0u;
+    state->wave_scale_notice = 0u;
     termina_reset_items(state);
     termina_reset_effects(state);
     state->message = "";
@@ -145,10 +223,11 @@ void termina_game_start_combat(termina_state_t *state)
     state->cursor = 0;
     state->player_hp = TERMINA_PLAYER_MAX_HP;
     state->player_sp = TERMINA_PLAYER_MAX_SP;
-    state->enemy_hp = TERMINA_ENEMY_MAX_HP;
     state->score = 0u;
+    state->enemy_hp = termina_enemy_max_hp(state->score);
     state->result_timer = 0;
     state->ultimate_pending = 0u;
+    state->wave_scale_notice = 0u;
     termina_reset_items(state);
     termina_reset_effects(state);
     state->message = "";
@@ -176,7 +255,8 @@ static void termina_move_cursor(termina_state_t *state, input_t *input,
 static const char *termina_enemy_attack(termina_state_t *state, uint8_t block,
     uint8_t dodge)
 {
-    uint8_t damage = 14u;
+    uint8_t damage = termina_enemy_base_damage(state->score);
+    uint8_t ultimate_damage = termina_enemy_ultimate_damage(state->score);
 
     if (dodge && termina_roll() < 154u) {
         audio_play_sfx(AUDIO_SFX_TERMINA_DODGE);
@@ -186,9 +266,9 @@ static const char *termina_enemy_attack(termina_state_t *state, uint8_t block,
         state->ultimate_pending = 0u;
         if (block)
             termina_sub_hp(&state->player_hp,
-                termina_block_damage(TERMINA_ULTIMATE_DAMAGE));
+                termina_block_damage(ultimate_damage));
         else
-            termina_sub_hp(&state->player_hp, TERMINA_ULTIMATE_DAMAGE);
+            termina_sub_hp(&state->player_hp, ultimate_damage);
         termina_mark_player_hit(state, block);
         audio_play_sfx(block ? AUDIO_SFX_TERMINA_BLOCK :
             AUDIO_SFX_TERMINA_PLAYER_HIT);
@@ -196,7 +276,8 @@ static const char *termina_enemy_attack(termina_state_t *state, uint8_t block,
             return "ULTIMATE KO";
         if (block)
             return "ULT BLOCK";
-        return "ULTIMATE 50";
+        return termina_set_numeric_message(state, "ULTIMATE ",
+            ultimate_damage);
     }
     if (termina_roll() < TERMINA_ULTIMATE_CHANCE) {
         state->ultimate_pending = 1u;
@@ -222,9 +303,16 @@ static void termina_finish_turn(termina_state_t *state)
         if (state->score < 255u)
             state->score++;
         termina_gain_random_items(state);
-        state->enemy_hp = TERMINA_ENEMY_MAX_HP;
+        state->enemy_hp = termina_enemy_max_hp(state->score);
+        state->ultimate_pending = 0u;
         state->mode = TERMINA_MODE_RESULT;
         state->result_timer = TERMINA_RESULT_FRAMES;
+        if (termina_is_scaling_wave(state->score)) {
+            state->result_timer = TERMINA_WAVE_SCALE_RESULT_FRAMES;
+            termina_set_wave_scale_message(state);
+            return;
+        }
+        state->wave_scale_notice = 0u;
         state->message = "WAVE CLEAR";
         state->sub_message = "GAIN 3 ITEMS";
         return;
@@ -238,6 +326,7 @@ static void termina_finish_turn(termina_state_t *state)
     }
     state->mode = TERMINA_MODE_RESULT;
     state->result_timer = TERMINA_RESULT_FRAMES;
+    state->wave_scale_notice = 0u;
 }
 
 static void termina_attack_enemy(termina_state_t *state)
@@ -405,6 +494,7 @@ static void termina_update_result(termina_state_t *state)
     state->cursor = 0;
     state->message = "";
     state->sub_message = "";
+    state->wave_scale_notice = 0u;
 }
 
 static void termina_update_target(termina_state_t *state, input_t *input)
