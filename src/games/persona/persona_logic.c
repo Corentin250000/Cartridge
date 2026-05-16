@@ -207,7 +207,6 @@ void gain_victory_rewards(persona_state_t *state)
     hp_restore = (uint16_t)state->data.max_hp + (uint16_t)state->data.hp;
     sp_restore = (uint16_t)state->data.max_sp + (uint16_t)state->data.sp;
     state->data.hp = (uint8_t)(hp_restore / 2u);
-    state->data.sp = (uint8_t)(sp_restore / 2u);
     for (i = 0u; i < 2u; i++) {
         item_idx = (uint8_t)gb_rand_range(0u, (unsigned int)(PERSONA_ITEM_COUNT - 1u));
         if (state->data.items[item_idx] < 10u)

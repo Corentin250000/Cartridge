@@ -16,10 +16,12 @@
 #include "persona_game.h"
 #include "banks.h"
 
-void persona_menu_scene_update(persona_menu_state_t *state, input_t *input, app_t *app)
+void persona_menu_scene_update(persona_menu_state_t *state, input_t *input,
+    app_t *app)
 {
     if (!state || !state->initialized || !input || !app)
         return;
+    audio_set_music_track(&app->audio, AUDIO_TRACK_PERSONA_MENU);
     if (input_pressed(input, J_UP)) {
         if (state->selected_option > (state->save_data_exists ? 0 : 1))
             state->selected_option--;
