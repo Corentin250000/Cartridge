@@ -13,6 +13,7 @@
 #include "termina_game.h"
 #include "gb_random.h"
 #include "memory.h"
+#include "audio.h"
 
 static void termina_copy_tag(char *dest, const char *source)
 {
@@ -177,8 +178,10 @@ static const char *termina_enemy_attack(termina_state_t *state, uint8_t block,
 {
     uint8_t damage = 14u;
 
-    if (dodge && termina_roll() < 154u)
+    if (dodge && termina_roll() < 154u) {
+        audio_play_sfx(AUDIO_SFX_TERMINA_DODGE);
         return "DODGED";
+    }
     if (state->ultimate_pending) {
         state->ultimate_pending = 0u;
         if (block)
@@ -187,6 +190,8 @@ static const char *termina_enemy_attack(termina_state_t *state, uint8_t block,
         else
             termina_sub_hp(&state->player_hp, TERMINA_ULTIMATE_DAMAGE);
         termina_mark_player_hit(state, block);
+        audio_play_sfx(block ? AUDIO_SFX_TERMINA_BLOCK :
+            AUDIO_SFX_TERMINA_PLAYER_HIT);
         if (state->player_hp == 0u)
             return "ULTIMATE KO";
         if (block)
@@ -195,12 +200,15 @@ static const char *termina_enemy_attack(termina_state_t *state, uint8_t block,
     }
     if (termina_roll() < TERMINA_ULTIMATE_CHANCE) {
         state->ultimate_pending = 1u;
+        audio_play_sfx(AUDIO_SFX_TERMINA_WARNING);
         return "ULT INCOMING";
     }
     if (block)
         damage = termina_block_damage(damage);
     termina_sub_hp(&state->player_hp, damage);
     termina_mark_player_hit(state, block);
+    audio_play_sfx(block ? AUDIO_SFX_TERMINA_BLOCK :
+        AUDIO_SFX_TERMINA_PLAYER_HIT);
     if (state->player_hp == 0u)
         return "YOU DIED";
     if (block)
@@ -234,6 +242,7 @@ static void termina_finish_turn(termina_state_t *state)
 
 static void termina_attack_enemy(termina_state_t *state)
 {
+    audio_play_sfx(AUDIO_SFX_TERMINA_ATTACK);
     if (state->ultimate_pending) {
         state->message = "ATTACK";
         state->sub_message = termina_enemy_attack(state, 0u, 0u);
@@ -242,6 +251,7 @@ static void termina_attack_enemy(termina_state_t *state)
     }
     termina_sub_hp(&state->enemy_hp, 22u);
     state->enemy_hit_timer = TERMINA_HIT_EFFECT_FRAMES;
+    audio_play_sfx(AUDIO_SFX_TERMINA_ENEMY_HIT);
     if (state->enemy_hp == 0u) {
         state->message = "ENEMY DOWN";
         termina_finish_turn(state);
@@ -292,6 +302,7 @@ static void termina_update_action(termina_state_t *state, input_t *input)
 
 static void termina_use_healing_item(termina_state_t *state, uint8_t item)
 {
+    audio_play_sfx(AUDIO_SFX_TERMINA_ITEM);
     if (item == TERMINA_ITEM_BLUE_VIAL) {
         termina_add_capped_u8(&state->player_hp, 30u, TERMINA_PLAYER_MAX_HP);
         state->message = "BLUE VIAL";
@@ -311,6 +322,7 @@ static void termina_use_healing_item(termina_state_t *state, uint8_t item)
 
 static void termina_use_damage_item(termina_state_t *state, uint8_t item)
 {
+    audio_play_sfx(AUDIO_SFX_TERMINA_ITEM);
     if (item == TERMINA_ITEM_MURKY_VIAL) {
         termina_sub_hp(&state->enemy_hp, 35u);
         state->message = "MURKY VIAL";
@@ -319,6 +331,7 @@ static void termina_use_damage_item(termina_state_t *state, uint8_t item)
         state->message = "GAS CAN";
     }
     state->enemy_hit_timer = TERMINA_HIT_EFFECT_FRAMES;
+    audio_play_sfx(AUDIO_SFX_TERMINA_ENEMY_HIT);
     if (state->enemy_hp == 0u) {
         state->sub_message = "ENEMY BURNS";
         return;

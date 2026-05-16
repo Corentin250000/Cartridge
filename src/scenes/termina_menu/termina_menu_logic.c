@@ -96,6 +96,7 @@ void termina_menu_scene_update(termina_menu_state_t *state, input_t *input,
 {
     if (!state || !state->initialized || !input || !app)
         return;
+    audio_set_music_track(&app->audio, AUDIO_TRACK_TERMINA_MENU);
     if (state->editing_tag) {
         termina_menu_update_tag(state, input);
         return;

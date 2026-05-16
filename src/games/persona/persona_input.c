@@ -11,7 +11,6 @@
  */
 
 #include "persona_game.h"
-
 static uint8_t persona_wrap_prev(uint8_t value, uint8_t count)
 {
     if (count == 0u)
@@ -26,7 +25,8 @@ static uint8_t persona_wrap_next(uint8_t value, uint8_t count)
     return (uint8_t)((value + 1u) % count);
 }
 
-static void persona_update_selection(uint8_t *value, uint8_t count, input_t *input)
+static void persona_update_selection(uint8_t *value, uint8_t count,
+    input_t *input)
 {
     if (!value || !input || count == 0u)
         return;
@@ -165,7 +165,8 @@ static void persona_handle_menu_input(battle_state_t *battle, input_t *input,
         persona_handle_root_menu(battle, input, state);
 }
 
-void persona_handle_input(battle_state_t *battle, input_t *input, persona_state_t *state)
+void persona_handle_input(battle_state_t *battle, input_t *input,
+    persona_state_t *state)
 {
     if (!battle || !input || !state)
         return;
