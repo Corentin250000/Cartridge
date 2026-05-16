@@ -15,6 +15,7 @@ Each changelog entry should be added as a dedicated page in `changelogs/`.
 - [2026-05-06 - Persona game and menu](changelogs/2026-05-06-persona-game.md)
 - [2026-05-14 - Qix menu, shared assets, and random module](changelogs/2026-05-014-qix-menu.md)
 - [2026-05-14 - Termina game](changelogs/2026-05-014-termina-game.md)
+- [2026-05-16 - Audio data in global module](changelogs/2026-05-016-all-audio-in-global-module.md)
 
 ## How to add a new changelog page
 
